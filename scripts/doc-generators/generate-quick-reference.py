@@ -59,6 +59,8 @@ d.table(['Do this', 'To'], [
      'or right.'],
     ['Show Axes, Show grid', "Show the x, y and z directions; show your printer's build plate "
      '(set its size in Settings > Grid).'],
+    ['Ruler', "Measure between parallel faces or edges, or a curve's radius, in mm and pixels. "
+     'Esc stops.'],
     ['Undo, Redo', 'Take back or redo a change to the settings.'],
 ], W, size=9)
 

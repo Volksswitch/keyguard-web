@@ -398,11 +398,29 @@ d.table(['Button', 'What it does'], [
     ['Show grid', "Shows a grid the size of your printer's build plate beneath the keyguard. Set "
      'its size in Settings > Grid.'],
     ['Custom Openings', 'Opens Custom Openings (Section 7).'],
+    ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3).'],
     ['STL, STL*, SVG, PNG', 'Export the design (Section 10).'],
     ['Undo, Redo', 'Undo and redo changes to the settings.'],
     ['?', 'Opens the Help menu (Section 13.1).'],
     ['Settings (gear)', 'Opens Settings (Section 12).'],
 ], [2.0, 4.5], size=10)
+
+d.h2('9.3  Measuring the keyguard')
+d.p("The **ruler** button, to the right of Custom Openings, measures the keyguard on screen, in "
+    "millimeters and in the tablet's screen pixels.")
+d.b("**Point** at a face, an edge or a curve and it lights up. Click it to keep it.")
+d.b("**A distance:** click a second face or edge. After a face, only faces parallel to it light "
+    "up; after an edge, only parallel edges. Clicking the kept one again lets it go.")
+d.b("**A radius:** click a curve, such as the rounded corner of an opening, the round end of a "
+    "slot, or the rim or wall of a round opening. You get its radius and diameter.")
+d.p("Each measurement appears in a pop-up, which you can drag by its title, and is written to the "
+    "Console. Dismissing the pop-up clears your picks so you can measure again. You can still drag "
+    "to turn the keyguard between clicks. Click the ruler button again, or press Esc, to stop.")
+d.p("Pointing within a few pixels of an edge picks the edge, so zoom in to pick a narrow face. A "
+    "distance straight through the keyguard's thickness has no size in pixels, and pixels need a "
+    "recent keyguard designer file. For two edges at different heights, such as the top of one "
+    "side of a sloped opening and the bottom of the other, you also get the distance split into "
+    "its part across the screen and its part through the thickness.")
 
 # =====================================================================
 d.h1('10.  Exporting')
