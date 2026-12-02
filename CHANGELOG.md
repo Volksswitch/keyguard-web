@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 136
+
 - **The 3D view now comes back by itself if the computer's graphics are interrupted.** When a graphics driver crashed or restarted, the model could vanish and leave an empty view with a tiny face in the corner, and only reloading the app brought it back. The app now says what happened and restores the view on its own, with your design, your angle and any unsaved custom openings as they were. It usually takes a few seconds, or two to three minutes if it has just happened before, because the browser makes the app wait. The Troubleshooting tab lists it under recent problems.
 - **Long sessions are easier on the computer's graphics.** Each time the keyguard was redrawn, the app held on to the graphics memory of the previous one. It now lets it go.
 
