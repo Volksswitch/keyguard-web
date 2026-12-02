@@ -263,6 +263,11 @@ folder and no settings — expect to open the project again.
   `history` in `keyguard:designer-history` (localStorage) to cover keyguard versions
   released since. Do not give the tab a request of its own; that would be a new network
   moment for `SECURITY.md` to declare.
+- **The viewport's canvas and renderer can be replaced while the app runs** (after a
+  graphics-driver crash; see "Losing the 3D view" in `app.html`). Never keep your own
+  reference to either, and add canvas listeners with `onCanvas()`, or they die with the old
+  canvas. Test with CDP `Browser.crashGpuProcess` twice: Chrome and Edge then refuse the
+  site WebGL for two minutes, and only a NEW canvas gets it back.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Changing origin empties localStorage, IndexedDB and OPFS for every user**, and

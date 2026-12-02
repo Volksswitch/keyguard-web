@@ -127,6 +127,8 @@
      the cream default but an obvious artifact on a dark viewport background.
      Collapse it whenever there's no text. */
   #viewport-status:empty { display: none; }
+  #viewport-lost { background: rgba(255,255,255,0.9); color: #333; padding: 8px 12px; border-radius: 3px;
+                   max-width: 420px; line-height: 1.4; }
   /* Screenshot picker (top-right of the viewport): only shown when
      include_screenshot="yes" and the folder has more than one image. */
   #screenshot-picker-wrap { position: absolute; top: 10px; right: 10px; display: none;
@@ -675,6 +677,10 @@
           <svg id="ruler-overlay"></svg>
           <div id="viewport-overlay">
             <div id="viewport-status">Click <b>Open Project…</b> to begin.</div>
+            <div id="viewport-lost" hidden>The 3D view stopped because the computer’s graphics were
+              interrupted. The app is bringing it back, which can take two or three minutes. Your design
+              is not affected, and you can still save it. To get the view back sooner, save your
+              design, then choose Reload the app in Settings → About.</div>
           </div>
           <!-- Shown only when include_screenshot="yes" AND the folder has 2+
                images, so the clinician can choose which one underlays. -->
@@ -1056,7 +1062,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { createOpenSCAD } from './openscad-wasm/openscad.js';
 import { addFonts } from './openscad-wasm/openscad.fonts.js';
 
-const canvas = document.getElementById('three-canvas');
+let canvas = document.getElementById('three-canvas');   // replaced if the browser drops it: see "Losing the 3D view"
 const viewport = document.getElementById('viewport');
 const statusEl = document.getElementById('viewport-status');
 
@@ -1072,19 +1078,95 @@ camera.up.set(0, 0, 1);   // Z-up to match OpenSCAD convention
 // preserveDrawingBuffer keeps the WebGL framebuffer readable after each frame
 // so canvas.toBlob() in exportPNG() captures the current view reliably across
 // browsers. The perf cost is negligible for this mostly-static viewport.
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+const RENDERER_OPTS = { antialias: true, preserveDrawingBuffer: true };
+let renderer = new THREE.WebGLRenderer({ canvas, ...RENDERER_OPTS });
 renderer.setPixelRatio(window.devicePixelRatio);
 
-canvas.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  console.warn('WebGL context lost — will restore when the browser recovers.');
-});
-canvas.addEventListener('webglcontextrestored', () => {
-  console.warn('WebGL context restored — re-rendering.');
+// Listeners on the canvas go through here, so a replacement canvas gets them too.
+const canvasListeners = [];
+function onCanvas(type, fn, opts) {
+  canvasListeners.push([type, fn, opts]);
+  canvas.addEventListener(type, fn, opts);
+}
+
+// ===== Losing the 3D view =====
+// When the graphics driver crashes or restarts, the browser throws away the
+// canvas's WebGL context and paints a small broken-picture face in its corner.
+// It normally hands the context back a second later, but after a repeat crash
+// Chrome refuses this site new contexts for a couple of minutes, and it never
+// goes back to a canvas it refused. Waiting for 'webglcontextrestored' alone
+// therefore left the viewport blank until the app was reloaded (Ken, 1 Dec 2026).
+// So give the browser a moment, then build a new canvas and renderer around the
+// same scene, and keep trying until the browser allows it.
+const GL_FIRST_RETRY_MS = 2500;
+const GL_RETRY_MS = 5000;
+let glLost = false;
+let glRetryTimer = 0;
+
+function onContextLost(e) {
+  e.preventDefault();                          // lets the browser restore it if it will
+  if (e.target !== canvas || glLost) return;
+  glLost = true;
+  canvas.style.visibility = 'hidden';          // hides the browser's broken-picture face
+  document.getElementById('viewport-lost').hidden = false;
+  logLine('The 3D view stopped: the computer’s graphics were interrupted. Bringing it back…');
+  clearTimeout(glRetryTimer);
+  glRetryTimer = setTimeout(retryGraphics, GL_FIRST_RETRY_MS);
+}
+function onContextRestored(e) {
+  if (e.target === canvas) graphicsBack();
+}
+function graphicsBack() {
+  clearTimeout(glRetryTimer);
+  glLost = false;
+  canvas.style.visibility = '';
+  document.getElementById('viewport-lost').hidden = true;
   renderer.setPixelRatio(window.devicePixelRatio);
   resize();
   renderer.render(scene, camera);
-});
+  logLine('The 3D view is back.');
+}
+function retryGraphics() {
+  if (!glLost) return;
+  const fresh = canvas.cloneNode(false);       // same id, so the same styling
+  let next;
+  try { next = new THREE.WebGLRenderer({ canvas: fresh, ...RENDERER_OPTS }); }
+  catch {                                      // still refused
+    glRetryTimer = setTimeout(retryGraphics, GL_RETRY_MS);
+    return;
+  }
+  const old = canvas, oldRenderer = renderer;
+  const controlsOn = controls.enabled;         // off during a by-eye drag
+  canvas = fresh;
+  renderer = next;
+  old.replaceWith(fresh);
+  watchContext();
+  for (const [type, fn, opts] of canvasListeners) canvas.addEventListener(type, fn, opts);
+  buildOrbitControls();                        // they listen on the canvas
+  controls.enabled = controlsOn;
+  try { oldRenderer.dispose(); } catch {}
+  graphicsBack();
+}
+function watchContext() {
+  canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
+}
+watchContext();
+
+// Frees a replaced model's graphics memory. Taking it out of the scene does not:
+// every render would otherwise leave its predecessor's buffers on the card. The
+// screenshot's texture is shared between renders and stays.
+function disposeModel(obj) {
+  if (!obj) return;
+  scene.remove(obj);
+  obj.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      if (o.userData.ownsMap && o.material.map) o.material.map.dispose();
+      o.material.dispose();
+    }
+  });
+}
 
 // ── App-mode lighting (camera-relative) ─────────────────────────────────────
 // Lights are children of the camera and orbit with the view, the way
@@ -1867,6 +1949,10 @@ const RELEASE_NOTES = {
   ],
   "135": [
     "A ruler for measuring the keyguard. The new ruler button, to the right of Custom Openings, lets you measure the model on screen. Point at a face, an edge or a curve and it lights up; click it to keep it. After a face, only faces parallel to it light up; after an edge, only parallel edges. Click a second one and a pop-up shows the distance between them in millimeters and in the tablet's screen pixels, with both items still lit; drag the pop-up by its title to move it out of the way. Click a curve, such as the rounded corner of an opening, the round end of a slot, or the rim or wall of a round opening (slanted walls and the funnel of an ambient light sensor opening included), and the pop-up shows its radius and diameter. Each measurement is also written to the Console. You can still drag to turn and move the model between clicks, and clicking the kept item again lets it go. Dismissing the pop-up clears your picks so you can measure again; click the ruler button again, or press Esc, to stop. Pixels need a recent keyguard designer file, and are left out for a distance that runs straight through the keyguard's thickness. Two edges at different heights, such as the top of one side of an opening and the bottom of the other on a sloped wall, show the whole distance and also its two parts: across the screen (with pixels) and through the thickness."
+  ],
+  "136": [
+    "The 3D view now comes back by itself if the computer's graphics are interrupted. When a graphics driver crashed or restarted, the model could vanish and leave an empty view with a tiny face in the corner, and only reloading the app brought it back. The app now says what happened and restores the view on its own, with your design, your angle and any unsaved custom openings as they were. It usually takes a few seconds, or two to three minutes if it has just happened before, because the browser makes the app wait. The Troubleshooting tab lists it under recent problems.",
+    "Long sessions are easier on the computer's graphics. Each time the keyguard was redrawn, the app held on to the graphics memory of the previous one. It now lets it go."
   ]
 };
 const RELEASE_DATES = {
@@ -2904,7 +2990,7 @@ async function resetToNoProject() {
   stopWatcher();
   project = null;
   try { await idbClearHandle(); } catch {}
-  if (currentMesh) { scene.remove(currentMesh); currentMesh = null; }
+  if (currentMesh) { disposeModel(currentMesh); currentMesh = null; }
   positionGrid();   // no model → grid returns to the z = 0 plane
   renderer.render(scene, camera);
   cameraFitOnce = false;
@@ -4454,6 +4540,7 @@ function buildSvgPlane(svgText) {
         new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })
       );
+      plane.userData.ownsMap = true;           // not shared: goes with the plane
       const g = new THREE.Group();
       g.add(plane);
       resolve(g);
@@ -4772,7 +4859,7 @@ async function doRender() {
       const svg = await runOnce([], '/kg.svg', 'SVG layer');
       if (!svg.bytes) throw new Error('no 2D layer produced — is the keyguard set to Laser-Cut?');
       const plane = await buildSvgPlane(new TextDecoder().decode(svg.bytes));
-      if (currentMesh) scene.remove(currentMesh);
+      disposeModel(currentMesh);
       currentMesh = plane;
       scene.add(currentMesh);
       positionGrid();
@@ -4938,7 +5025,7 @@ async function doRender() {
     // case where the first rescan ran before the customizer form existed.
     updateScreenshotPicker();
 
-    if (currentMesh) scene.remove(currentMesh);
+    disposeModel(currentMesh);
     currentMesh = group;
     scene.add(currentMesh);
     positionGrid();
@@ -5142,6 +5229,7 @@ async function writeSaveLocation(target, data, { suggestedName, mime }) {
 // dialog (defaults to the session/project folder).
 async function exportPNG() {
   if (!project) { alert('Open a project first.'); return; }
+  if (glLost) { alert('The 3D view has stopped, so there is no picture to save yet. Try again when it is back.'); return; }
   const blob = await captureViewportPNG();
   if (!blob) {
     logLine('PNG export failed: canvas.toBlob returned null');
@@ -8337,7 +8425,14 @@ async function runSetupCheck() {
     'It may be a private window, or set to clear site data. Your settings and remembered folder will be forgotten each time.');
 
   const c = document.createElement('canvas');
-  if (c.getContext('webgl2') || c.getContext('webgl')) add('ok', '3D drawing (WebGL) is working.');
+  const gl = c.getContext('webgl2') || c.getContext('webgl');
+  // Give it straight back: a browser allows only so many at once, and drops the
+  // oldest, which is the viewport's.
+  const glRelease = gl && gl.getExtension('WEBGL_lose_context');
+  if (glRelease) glRelease.loseContext();
+  if (glLost) add('bad', 'The 3D view has stopped, and the app is bringing it back.',
+    'Give it a few minutes. If it stays blank, save your design, then use Reload the app below.');
+  else if (gl) add('ok', '3D drawing (WebGL) is working.');
   else add('bad', 'The browser’s 3D drawing (WebGL) is off or unavailable.',
     'In the browser’s settings, turn on “Use graphics acceleration when available”, or ask IT.');
 
@@ -8365,8 +8460,12 @@ function setupCheckHTML() {
 }
 
 // ---- Recent problems ----
-const PROBLEM_RE = /\berror\b|failed|failure|out of bounds|out of memory|exception|damaged|couldn.t|could not|cannot|blocked|wasn.t saved|hasn.t let the app/i;
+const PROBLEM_RE = /\berror\b|3D view stopped|failed|failure|out of bounds|out of memory|exception|damaged|couldn.t|could not|cannot|blocked|wasn.t saved|hasn.t let the app/i;
 const PROBLEM_WHY = [
+  [/3D view stopped/i,
+   'The computer’s graphics driver crashed or restarted, so the browser dropped the 3D view. The app brings it '
+   + 'back by itself and your design is not affected. If it keeps happening, restart the computer and install any '
+   + 'waiting updates, which often include a newer graphics driver.'],
   [/hasn.t let the app/i,
    'The browser stopped answering when the app asked to use your project folder. If it happens again, '
    + 'try the same folder in a Chrome Guest window or in Microsoft Edge. If it opens there, Known issues '
@@ -13296,21 +13395,21 @@ function rulerClick() {
   rulerShowDistance(rulerSel, h);
 }
 
-canvas.addEventListener('pointermove', ev => {
+onCanvas('pointermove', ev => {
   if (!rulerOn) return;
   const r = canvas.getBoundingClientRect();
   rulerMouse = { x: ev.clientX - r.left, y: ev.clientY - r.top };
   if (ev.buttons) return;                      // turning or panning: look again on release
   rulerQueueHover();
 });
-canvas.addEventListener('pointerleave', () => {
+onCanvas('pointerleave', () => {
   // The pop-up covering the model also counts as leaving it; the second item
   // must stay lit until the pop-up is dismissed (Ken, 28 Nov 2026).
   if (!rulerOn || rulerDown || rulerPopOpen) return;
   rulerMouse = null;
   if (rulerHover) { rulerHover = null; rulerRefresh(); }
 });
-canvas.addEventListener('pointerdown', ev => {
+onCanvas('pointerdown', ev => {
   if (!rulerOn || ev.button !== 0) return;
   rulerDown = { x: ev.clientX, y: ev.clientY };
 }, true);
@@ -13324,7 +13423,7 @@ window.addEventListener('pointerup', ev => {
   if (moved <= RULER_CLICK_PX) rulerClick();
   else rulerQueueHover();
 });
-canvas.addEventListener('wheel', () => { if (rulerOn) rulerQueueHover(); }, { passive: true });
+onCanvas('wheel', () => { if (rulerOn) rulerQueueHover(); }, { passive: true });
 
 // Esc closes the pop-up first; with no pop-up it turns the ruler off — unless
 // some other window is up, which the Esc belongs to.
