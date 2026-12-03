@@ -22,13 +22,6 @@ quietly waits forever.
 
 ## Open
 
-### Designing for a tablet you don't have: say so on the website too
-- **Raised:** 2026-12-03 - the manual's section 4.7 covers it (published with release 137),
-  but many people look on the website first.
-- **What's wanted:** Ken's decision on putting the same advice at the end of the page "Using
-  App Screenshots to Determine the App Layout" (375).
-- **Why not now:** a public page, and Ken hasn't said.
-
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It
