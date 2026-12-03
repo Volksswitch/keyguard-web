@@ -572,6 +572,10 @@ d.table(['What you see', 'What to do'], [
     ['The keyguard stops updating, and the Console says memory access out of bounds',
      'A large design used up the 3D engine\'s working memory. Click Reload the app on the '
      'Troubleshooting or About tab, then open the project again. Your design is safe.'],
+    ["The app says the 3D view stopped because the computer's graphics were interrupted", 'Wait. The app '
+     'brings the view back by itself, usually in a few seconds but sometimes in two or three minutes. Your '
+     "design isn't affected, and you can still save it. If it keeps happening, restart the computer and "
+     'install any waiting updates.'],
     ['The keyguard looks wrong', 'Read the Console. It usually names a setting that is out of '
      'range, or a line in the openings-and-additions file the designer couldn\'t read.'],
     ['The openings don\'t line up with the screenshot', 'Check the bar heights, that only one of '
