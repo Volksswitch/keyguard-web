@@ -29,7 +29,9 @@ step backs a document up to `Documents/Doc Backups/` before changing it.
 1. **Text:** read `CHANGELOG.md` since each document's "Last updated" date and correct what
    the app now does differently.
 2. **The manual's pictures:** `node scripts/doc-generators/capture-manual-figures.mjs http://localhost:8077`,
-   the same with `https://keyguard.volksswitch.org --only um-check.png`,
+   the same with `https://keyguard.volksswitch.org --only um-check.png` and again with
+   `--only um-screen.png` (Figure 1's Console names the release, and this folder's copy is
+   pre-bumped to one nobody has yet; 3 Dec 2026),
    `python scripts/doc-generators/label-manual-figures.py`,
    `python scripts/doc-generators/update-manual-figures.py --apply` (each picture found by
    its caption). The first needs the `kgweb-live` preview server running on port 8077.
@@ -48,7 +50,7 @@ step backs a document up to `Documents/Doc Backups/` before changing it.
    letter and in IT departments' hands, and a new upload would get a new one, so it goes
    through WordPress's own screen, which no script can reach (the plugin has no REST route).
    Ask Ken to sign in to WordPress in Chrome (Claude in Chrome must be connected; Claude never
-   signs in itself), then open `wp-admin/post.php?post=23435&action=edit` → Replace Media
+   signs in itself; Ken may use the "Claude" editor login, which can replace media, 3 Dec 2026), then open `wp-admin/post.php?post=23435&action=edit` → Replace Media
    (the **enable-media-replace** panel, not the Folders one) → attach `SECURITY.pdf` with
    the file-upload tool → **Just replace the file** → Upload. Then run step 5's command
    again: it downloads the live file, says **CONFIRMED**, and the documents page shows the

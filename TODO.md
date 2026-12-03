@@ -22,14 +22,12 @@ quietly waits forever.
 
 ## Open
 
-### Publish the manual's new section 4.7, after release 137
-- **Raised:** 2026-12-03 - Ken asked for designing with another tablet's screenshot to be
-  documented where users can find it. Section 4.7, "Designing for a tablet you don't have",
-  and a Troubleshooting row are in the Word file, dated December 3, 2026.
-- **What's wanted:** "sync docs", which publishes it. Not yet decided: the same advice on the
-  website page "Using App Screenshots to Determine the App Layout" (page 375).
-- **Why not now:** the manual describes the "stretched to fit" note, which clinicians get
-  with release 137.
+### Designing for a tablet you don't have: say so on the website too
+- **Raised:** 2026-12-03 - the manual's section 4.7 covers it (published with release 137),
+  but many people look on the website first.
+- **What's wanted:** Ken's decision on putting the same advice at the end of the page "Using
+  App Screenshots to Determine the App Layout" (375).
+- **Why not now:** a public page, and Ken hasn't said.
 
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
