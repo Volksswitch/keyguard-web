@@ -6339,6 +6339,9 @@ function screenshotFitMessage() {
   if (!d || !img || !(d.swp > 0) || !(d.shp > 0)) return null;   // keyguard file too old to say
   const cur = currentFormValues();
   if (cur.include_screenshot !== 'yes') return null;
+  // "blank" (offered at Advanced) is a plain rectangle that openings are cut from, such
+  // as a laser-cut keyboard cover. It has no screen, so its pixel figures mean nothing.
+  if (cur.type_of_tablet === 'blank') return null;
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   const sw = Math.round(d.swp), sh = Math.round(d.shp);
   if (!(iw > 0) || !(ih > 0) || (iw === sw && ih === sh)) return null;
