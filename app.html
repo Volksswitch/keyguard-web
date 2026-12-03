@@ -131,11 +131,12 @@
                    max-width: 420px; line-height: 1.4; }
   /* The screenshot was stretched to fit the selected tablet's screen
      (updateScreenshotFitNote). Dismissed with its button. */
-  #screenshot-fit-note { display: flex; align-items: flex-start; gap: 10px; max-width: 430px; margin-bottom: 8px;
+  #screenshot-fit-note { box-sizing: border-box; width: fit-content; max-width: 460px; margin-bottom: 8px;
                          background: #fff6d6; color: #4a3a0d; border: 1px solid #e0c36a;
                          padding: 8px 10px; border-radius: 3px; line-height: 1.4; pointer-events: auto; }
   #screenshot-fit-note[hidden] { display: none; }
-  #screenshot-fit-note button { font-size: 12px; padding: 3px 10px; cursor: pointer; flex: 0 0 auto; }
+  #screenshot-fit-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #screenshot-fit-note button { font-size: 12px; padding: 3px 10px; cursor: pointer; }
   /* Screenshot picker (top-right of the viewport): only shown when
      include_screenshot="yes" and the folder has more than one image. */
   #screenshot-picker-wrap { position: absolute; top: 10px; right: 10px; display: none;
@@ -684,8 +685,8 @@
           <svg id="ruler-overlay"></svg>
           <div id="viewport-overlay">
             <div id="screenshot-fit-note" role="status" hidden>
-              <span id="screenshot-fit-text"></span>
-              <button id="screenshot-fit-ok" type="button">OK</button>
+              <div id="screenshot-fit-text"></div>
+              <div id="screenshot-fit-buttons"></div>
             </div>
             <div id="viewport-status">Click <b>Open Project…</b> to begin.</div>
             <div id="viewport-lost" hidden>The 3D view stopped because the computer’s graphics were
@@ -1966,7 +1967,9 @@ const RELEASE_NOTES = {
     "Long sessions are easier on the computer's graphics. Each time the keyguard was redrawn, the app held on to the graphics memory of the previous one. It now lets it go."
   ],
   "137": [
-    "The app now tells you when your screenshot isn't the size of the selected tablet's screen. It has always stretched the picture to fit, and between two tablets of nearly the same size, such as the iPad 11 and the iPad Pro 11-inch, you couldn't see that it had. A note in the 3D view, repeated in the Console, now gives both sizes. That helps if you picked the wrong tablet, or if the screenshot was cropped or was made smaller when it was emailed. If you are using another tablet's screenshot on purpose, click OK and carry on, and check your design against a screenshot from the real tablet before you print. The app also says when the screenshot is landscape and the design is portrait, or the other way around."
+    "You can now design for a tablet you don't have, using a screenshot from one that's nearly the same. Suppose the keyguard is for an iPad Pro 11-inch and all you have is an iPad 11th generation. Choose the Pro as the tablet, turn on include screenshot, and the app sees that the screenshot came from another tablet and asks what you want. Click Yes, make a copy that fits and it saves a copy, resized to the Pro's screen, in your project folder and leaves your original alone. The copy's name says it's a stand-in, and the app shows it again the next time you open the project. The AAC app may be laid out a little differently on the real tablet, so check your design against a real screenshot from it before you print; the app reminds you when you export.",
+    "The app now tells you when your screenshot isn't the size of the selected tablet's screen. It has always stretched the picture to fit, often by too little to see. A note in the 3D view now says whether the screenshot came from a different tablet, was probably cropped or made smaller on its way to you, or is landscape when the design is portrait.",
+    "With several screenshots in the folder, the app now starts with one that fits the selected tablet. It used to start with whichever came first by name. You can still choose another from the list in the 3D view."
   ]
 };
 const RELEASE_DATES = {
@@ -5016,6 +5019,7 @@ async function doRender() {
     // ("set unequal left side of case opening to <border + value>", in mm).
     const wantScreenshot = cur.include_screenshot === 'yes';
     if (wantScreenshot) {
+      await preferFittingScreenshot();     // this render just learned the tablet's screen size
       // Only warn when there are genuinely zero image files — not when an
       // image exists but its texture hasn't loaded yet (e.g. a OneDrive
       // placeholder mid-hydration), which would otherwise pop a false alarm.
@@ -5544,6 +5548,9 @@ async function exportCurrent(fmt) {
     const bytes = await renderExportBytes(fmt, backend);
     const saved = await writeSaveLocation(target, bytes, { suggestedName: fname, mime: spec.mime });
     if (saved) logLine(`Saved ${fmt} as "${saved}"`);
+    if (saved && standInInUse()) {
+      logLine('Before you print: this design was made with a stand-in screenshot. Check it against a real one from the tablet.');
+    }
     setStatus(prevStatusText, prevStatusKind);
   } catch (e) {
     if (e && e.cancelled) {
@@ -6323,56 +6330,282 @@ function updateScreenshotPicker() {
   wrap.style.display = 'flex';
 }
 
+// ----- A screenshot that isn't the size of the selected tablet's screen -----
 // The screenshot is always drawn at the size of the selected tablet's screen, so a
 // picture of any other size is stretched to fit, and between two tablets of nearly
 // the same size (iPad 11: 2360 × 1640, iPad Pro 11: 2388 × 1668) nobody can see it.
-// Say so (Ken, 3 Dec 2026). Not worded as a mistake: stretching another tablet's
-// screenshot is how a clinician designs for a tablet she doesn't have. A picture
-// already resized to the right number of pixels can't be told from a real one.
-//
-// Only a drawn screenshot counts, so this runs after a render, when both the picture
-// and the tablet's size are the ones on screen. Returns null when there is nothing to say,
-// else the note and a short line for the Console, which doesn't wrap.
-function screenshotFitMessage() {
+// The app says so, and says which kind of mismatch it is (Ken, 3 Dec 2026):
+//   * the size of another tablet with a nearly identical screen: perhaps the wrong
+//     tablet is selected, or perhaps she is designing for a tablet she doesn't have
+//     and this one is standing in for it. She is asked, and can have a resized copy.
+//   * the size of a quite different tablet: it can't stand in, so no copy is offered.
+//   * the size of no tablet: cropped or shrunk on the way, and stretching it would put
+//     everything in the wrong place.
+// A copy is named "<original> (stand-in for <tablet>, <w> x <h>).png". The name is how the
+// app knows it again, in any later session: it is always said to be a stand-in, a real
+// screenshot that fits is preferred to it, and an export reminds her to check the design.
+const STANDIN_RE = /\(stand-in for .+, \d+ x \d+\)(?: \d+)?\.png$/i;
+const STANDIN_TOLERANCE = 0.03;      // "nearly identical": within 3%, in pixels and in mm
+
+// Every tablet's screen, landscape, read from the keyguard file's own tables, so a tablet
+// added there is known here. [] if a file's tables can't be read, and then the app only
+// gives the two sizes.
+let tabletScreensCache = { text: null, list: [] };
+function tabletScreens() {
+  const text = (project && project.scadText) || '';
+  if (tabletScreensCache.text === text) return tabletScreensCache.list;
+  const data = new Map([...text.matchAll(/^(\w+_data)\s*=\s*([^;]+);/gm)].map(m => [m[1], m[2].trim()]));
+  const list = [];
+  for (const [, name, ref] of text.matchAll(/\[\s*"([^"]+)"\s*,\s*(\w+_data)\s*\]/g)) {
+    let v = ref;
+    for (let i = 0; i < 5 && data.has(v); i++) v = data.get(v);       // one table may name another
+    const px = v.match(/\[\s*(\d+)\s*,\s*(\d+)\s*,\s*\d*\.?\d+\s*\]/);
+    const mm = v.replace(/^\[/, '').split(',').slice(3, 5).map(Number);
+    if (!px || name === 'blank' || !(mm[0] > 0) || !(mm[1] > 0)) continue;
+    list.push({ name, pw: +px[2], ph: +px[1], mw: mm[0], mh: mm[1] });
+  }
+  tabletScreensCache = { text, list };
+  return list;
+}
+
+// The selected tablet's screen in pixels, the way round the design is, or null when there
+// is none to compare with: an old keyguard file doesn't report it, and "blank" (offered at
+// Advanced) is a plain rectangle that openings are cut from, such as a laser-cut keyboard
+// cover, whose pixel figures mean nothing.
+function selectedScreenPx() {
   const d = project && project.dims;
+  if (!d || !(d.swp > 0) || !(d.shp > 0)) return null;
+  if (currentFormValues().type_of_tablet === 'blank') return null;
+  return { w: Math.round(d.swp), h: Math.round(d.shp) };
+}
+function standInInUse() {
+  return !!(project && project.screenshotName && STANDIN_RE.test(project.screenshotName)
+            && currentFormValues().include_screenshot === 'yes'
+            && /keyguard/.test(currentFormValues().generate || ''));
+}
+
+// What to say about the screenshot on screen, or null: `note` for the 3D view (with its
+// `buttons`), and `line` for the Console, which doesn't wrap. Only a drawn screenshot
+// counts, so this is asked after a render, when the picture and the tablet's size are both
+// the ones on screen.
+function screenshotFit() {
   const img = project && project.screenshotTexture && project.screenshotTexture.image;
-  if (!d || !img || !(d.swp > 0) || !(d.shp > 0)) return null;   // keyguard file too old to say
-  const cur = currentFormValues();
-  if (cur.include_screenshot !== 'yes') return null;
-  // "blank" (offered at Advanced) is a plain rectangle that openings are cut from, such
-  // as a laser-cut keyboard cover. It has no screen, so its pixel figures mean nothing.
-  if (cur.type_of_tablet === 'blank') return null;
+  const cur = img ? currentFormValues() : {};
+  const scr = img && cur.include_screenshot === 'yes' ? selectedScreenPx() : null;
+  if (!scr) return null;
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-  const sw = Math.round(d.swp), sh = Math.round(d.shp);
-  if (!(iw > 0) || !(ih > 0) || (iw === sw && ih === sh)) return null;
+  if (!(iw > 0) || !(ih > 0)) return null;
+  const sw = scr.w, sh = scr.h, standIn = STANDIN_RE.test(project.screenshotName || '');
+  const tablet = cur.type_of_tablet && cur.type_of_tablet !== 'other tablet' ? cur.type_of_tablet : '';
+  const selected = tablet ? `the ${tablet}` : 'a tablet';
+  const line = `Screenshot: ${iw} × ${ih} pixels, stretched to fit the selected tablet's ${sw} × ${sh} screen.`;
+  const OK = { label: 'OK' }, CHANGE = { label: 'Change the tablet', act: goToTabletSetting };
+
+  if (iw === sw && ih === sh) {
+    if (!standIn) return null;
+    return {
+      line: 'Screenshot: this one is a stand-in from another tablet. Check the design against a real one before you print.',
+      note: project.standInMade === project.screenshotName
+        ? `Saved in your project folder as “${project.screenshotName}” and shown here. Your original is unchanged. `
+          + 'Its size in pixels is now right, but the AAC app may be laid out differently on '
+          + `${tablet ? selected : 'the real tablet'}. Check your design against a real screenshot from it before you print.`
+        : null,
+      buttons: [OK],
+    };
+  }
   if ((iw > ih) !== (sw > sh)) {
     const way = wide => wide ? 'landscape' : 'portrait';
     return {
       note: `This screenshot is ${way(iw > ih)}, but your design is ${way(sw > sh)}, so the picture has been `
         + `stretched out of shape. Use a ${way(sw > sh)} screenshot, or change the orientation setting.`,
       line: `Screenshot: it is ${way(iw > ih)} but your design is ${way(sw > sh)}, so it has been stretched out of shape.`,
+      buttons: [OK],
     };
   }
+  if (standIn) return {
+    note: `This picture was made to stand in for a screenshot from a different tablet, with a ${iw} × ${ih} screen. `
+      + `You selected ${selected} (${sw} × ${sh}), so it has been stretched to fit. Choose the original screenshot instead.`,
+    line, buttons: [CHANGE, OK],
+  };
+
+  const size = `This screenshot is ${iw} × ${ih} pixels`;
+  const all = tabletScreens();
+  const same = all.filter(t => t.pw === Math.max(iw, ih) && t.ph === Math.min(iw, ih));
+  const near = (a, b) => Math.abs(a / b - 1) <= STANDIN_TOLERANCE;
+  const d = project.dims, mw = Math.max(d.swm, d.shm), mh = Math.min(d.swm, d.shm);
+  const alike = near(iw, sw) && near(ih, sh) ? same.filter(t => near(t.mw, mw) && near(t.mh, mh)) : [];
+  const names = list => list.length === 1 ? list[0].name
+    : list.length === 2 ? `${list[0].name} and ${list[1].name}`
+    : `${list[0].name}, ${list[1].name} and ${list.length - 2} other${list.length === 3 ? '' : 's'}`;
+  const but = list => `${size}, the screen size of the ${names(list)}, but you selected ${selected} (${sw} × ${sh}), `
+    + 'so the picture has been stretched to fit. ';
+  if (alike.length) return {
+    note: but(alike) + 'Are you designing for a tablet you don’t have?',
+    line, copy: { sw, sh, tablet: tablet || 'other tablet' },
+    buttons: [{ label: 'Yes, make a copy that fits', act: makeStandIn },
+              { label: 'No, I’ll change the tablet', act: goToTabletSetting }, { label: 'Leave it as it is' }],
+  };
+  if (same.length) return {
+    note: but(same) + 'The two screens are too different for one to stand in for the other. '
+      + 'Use a screenshot from the tablet the keyguard is for.',
+    line, buttons: [CHANGE, OK],
+  };
+  if (all.length) return {
+    note: `${size}, which isn’t the screen size of any tablet on the list, so it was probably cropped or made smaller `
+      + `on its way to you. It has been stretched to fit the ${sw} × ${sh} screen of the tablet you selected, so it may `
+      + 'not line up with the real app. Ask for the original.',
+    line, buttons: [CHANGE, OK],
+  };
   return {
-    note: `This screenshot is ${iw} × ${ih} pixels, but the tablet you selected has a ${sw} × ${sh} screen, `
-      + 'so the picture has been stretched to fit. If it came from a different tablet, check your design '
-      + 'against a screenshot from the real one before you print.',
-    line: `Screenshot: ${iw} × ${ih} pixels, stretched to fit the selected tablet's ${sw} × ${sh} screen.`,
+    note: `${size}, but the tablet you selected has a ${sw} × ${sh} screen, so the picture has been stretched to fit. `
+      + 'If it came from a different tablet, check your design against a screenshot from the real one before you print.',
+    line, buttons: [OK],
   };
 }
-// In the 3D view until OK is clicked, and in the Console as long as it is true. OK lasts
-// until the message itself would change or the project is opened again.
+
+// In the 3D view until it is answered, and in the Console as long as it is true. An answer
+// lasts until the note itself would change or the project is opened again.
 function updateScreenshotFitNote() {
-  const msg = screenshotFitMessage();
-  if (msg) setStickyLine('screenshot-fit', msg.line);
+  const el = document.getElementById('screenshot-fit-note');
+  const fit = screenshotFit();
+  if (fit) setStickyLine('screenshot-fit', fit.line);
   else clearStickyLine('screenshot-fit');
-  document.getElementById('screenshot-fit-text').textContent = msg ? msg.note : '';
-  document.getElementById('screenshot-fit-note').hidden = !msg || project.screenshotFitOk === msg.note;
+  const note = (fit && fit.note !== project.screenshotFitOk && fit.note) || '';
+  el.hidden = !note;
+  const text = document.getElementById('screenshot-fit-text');
+  if (text.textContent === note) return;          // leave the buttons alone, one may be mid-click
+  text.textContent = note;
+  document.getElementById('screenshot-fit-buttons').replaceChildren(...(note ? fit.buttons : []).map(b => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = b.label;
+    btn.addEventListener('click', async () => {
+      if (!project) return;
+      if (b.act === makeStandIn) {
+        btn.disabled = true;
+        try { await makeStandIn(); } finally { btn.disabled = false; }
+        return;                                   // the copy brings its own note
+      }
+      project.screenshotFitOk = note;
+      updateScreenshotFitNote();
+      if (b.act) b.act();
+    });
+    return btn;
+  }));
 }
-document.getElementById('screenshot-fit-ok').addEventListener('click', () => {
-  if (project) project.screenshotFitOk = document.getElementById('screenshot-fit-text').textContent;
-  document.getElementById('screenshot-fit-note').hidden = true;
-});
+
+// Opens the Customizer at the type of tablet, ready to change.
+function goToTabletSetting() {
+  const ctl = paramControl('type_of_tablet');
+  if (!ctl) return;
+  const sec = ctl.closest('.section');
+  if (sec) sec.classList.add('open');
+  ctl.scrollIntoView({ block: 'center' });
+  ctl.focus();
+}
+
+// Saves a copy of the screenshot, resized to the selected tablet's screen, beside the
+// original, and shows it. The original is never touched, and no other file is replaced: a
+// name already taken gets a number, unless that file is this very picture.
+async function makeStandIn() {
+  const p = project, fit = screenshotFit();
+  if (!p || !p.dirHandle || !fit || !fit.copy || !p.screenshotBytes) return;
+  const { sw, sh, tablet } = fit.copy;
+  const from = p.screenshotName, bytes = p.screenshotBytes;
+  try {
+    const want = { mode: 'readwrite' };
+    if ((await p.dirHandle.queryPermission(want)) !== 'granted'
+        && (await p.dirHandle.requestPermission(want)) !== 'granted') {
+      throw new Error('the browser was not allowed to save in the project folder');
+    }
+    const bmp = await createImageBitmap(new Blob([bytes]));
+    const cv = document.createElement('canvas');
+    cv.width = sw; cv.height = sh;
+    const g = cv.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, sw, sh);
+    bmp.close();
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    if (!blob) throw new Error('the picture could not be resized');
+    const out = new Uint8Array(await blob.arrayBuffer());
+    const base = `${from.replace(IMAGE_EXT, '')} (stand-in for ${tablet.replace(/[\\/:*?"<>|]/g, '')}, ${sw} x ${sh})`;
+    let name = null, saved = false;
+    for (let i = 1; !name; i++) {
+      const tryName = `${base}${i > 1 ? ' ' + i : ''}.png`;
+      let there = null;
+      try { there = await p.dirHandle.getFileHandle(tryName); }
+      catch (e) { if (e.name !== 'NotFoundError') throw e; }
+      if (!there) {
+        const w = await (await p.dirHandle.getFileHandle(tryName, { create: true })).createWritable();
+        await w.write(out);
+        await w.close();
+        name = tryName; saved = true;
+      } else {
+        const old = new Uint8Array(await (await there.getFile()).arrayBuffer());
+        if (await sha1Hex(old) === await sha1Hex(out)) name = tryName;
+      }
+    }
+    logLine(saved ? `Saved a copy of "${from}" resized to ${sw} × ${sh} pixels as "${name}"`
+                  : `The copy of "${from}" is already in the folder as "${name}"`);
+    if (p !== project) return;                    // another project was opened meanwhile
+    p.standInMade = name;
+    p.selectedScreenshot = name;
+    p.screenshotChosen = true;
+    await rescanScreenshot();
+    ogeRefresh();
+    triggerWatchRerender();
+  } catch (e) {
+    logLine('Screenshot copy failed: ' + e.message);
+    alert('The copy of the screenshot could not be saved: ' + e.message + '. Your original is unchanged.');
+  }
+}
+
+// The size of a picture file in pixels: from a PNG's header, else by decoding it. Kept for
+// the session by name, date and length, so a folder of screenshots is read once.
+const pictureSizes = new Map();
+async function pictureSize(file) {
+  const key = `${file.name}|${file.lastModified}|${file.size}`;
+  if (pictureSizes.has(key)) return pictureSizes.get(key);
+  let size = null;
+  const head = new DataView(await file.slice(0, 24).arrayBuffer());
+  if (head.byteLength === 24 && head.getUint32(0) === 0x89504E47) {
+    size = { w: head.getUint32(16), h: head.getUint32(20) };
+  } else {
+    const bmp = await createImageBitmap(file);
+    size = { w: bmp.width, h: bmp.height };
+    bmp.close();
+  }
+  pictureSizes.set(key, size);
+  return size;
+}
+
+// With several pictures in the folder and none picked by hand, show one that fits the
+// selected tablet's screen rather than whichever name comes first, so a design made with a
+// stand-in opens with the stand-in again, and with a real screenshot once there is one.
+// Nothing changes when the picture showing already fits, or when none does.
+async function preferFittingScreenshot() {
+  const p = project, scr = selectedScreenPx();
+  if (!scr || !p.dirHandle || p.screenshotChosen || !p.imageNames || p.imageNames.length < 2) return;
+  const img = p.screenshotTexture && p.screenshotTexture.image;
+  const fits = s => !!s && s.w === scr.w && s.h === scr.h;
+  const shown = img && { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };
+  if (fits(shown) && !STANDIN_RE.test(p.screenshotName || '')) return;
+  let best = fits(shown) ? p.screenshotName : null;
+  try {
+    for (const { name, handle } of await listImageEntries()) {
+      let size = null;
+      try { size = await pictureSize(await handle.getFile()); } catch { continue; }   // unreadable: not a choice
+      if (!fits(size)) continue;
+      if (!STANDIN_RE.test(name)) { best = name; break; }
+      best = best || name;
+    }
+  } catch { return; }
+  // Nothing fits, and a stand-in for some other tablet is showing: back to the original.
+  if (!best && STANDIN_RE.test(p.screenshotName || '')) best = p.imageNames.find(n => !STANDIN_RE.test(n));
+  if (p !== project || !best || best === p.selectedScreenshot) return;
+  p.selectedScreenshot = best;
+  await rescanScreenshot();
+  ogeRefresh();
+}
 
 // Scans the project folder for the FIRST image and caches the bytes + a
 // Three.js texture. Called on Open Project, on preset change, when
@@ -6399,7 +6632,9 @@ async function rescanScreenshot() {
   // the first (numeric-aware sorted) image.
   let selName = project.selectedScreenshot;
   if (!selName || !project.imageNames.includes(selName)) {
-    selName = entries.length ? entries[0].name : null;
+    // The first by name, but a stand-in only when there is nothing else.
+    const first = entries.find(e => !STANDIN_RE.test(e.name)) || entries[0];
+    selName = first ? first.name : null;
   }
   project.selectedScreenshot = selName;
   updateScreenshotPicker();
@@ -6873,6 +7108,7 @@ container.addEventListener('change', async e => {
   if (picker) picker.addEventListener('change', async () => {
     if (!project) return;
     project.selectedScreenshot = picker.value;
+    project.screenshotChosen = true;       // her pick stands until the project is reopened
     await rescanScreenshot();
     ogeRefresh();          // a different picture, under the same openings
     if (currentFormValues().include_screenshot === 'yes') triggerWatchRerender();

@@ -45,7 +45,7 @@ quietly waits forever.
   sizes fit the screens' millimeters: Surface Pro X 2880 x 1920 (page: 2736 x 1824), Fire HD
   10 Plus 1920 x 1200 (2000 x 1200), Fire Max 11 2000 x 1200 (1024 x 768), Galaxy Tab S9 FE
   2304 x 1440 (2304 x 2304). Missing: the iPad Pro M5s, iPad Air M4s and a few others.
-- **What's wanted:** correct the page, which section 4.7 of the manual now links to.
+- **What's wanted:** correct the page.
 - **Why not now:** changes to the public website need Ken's OK.
 
 ### Ruler: spacing between round openings

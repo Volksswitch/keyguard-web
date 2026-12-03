@@ -25,9 +25,6 @@ O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-pri
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
 
-PIXELS_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
-               'grid-based-free-form-and-hybrid-aac-apps-on-tablets/using-app-screenshots-to-determine-the-'
-               'app-layout/tablet-pixel-dimensions/')
 
 
 def fig(name, caption, width=6.0):
@@ -187,7 +184,8 @@ d.p("In Special Actions and Settings, set **include screenshot** to *yes*. The s
 fig('um-underlay.png', 'Figure 2. The keyguard over the screenshot, seen from the top.', 5.5)
 d.p("If the openings drift away from the buttons across the screen, check the bar heights, and "
     "that only one of App Layout in px and App Layout in mm is filled in. If the whole grid is shifted, check the case opening. If you have "
-    "more than one screenshot in the folder, a picker in the 3D view lets you choose.")
+    "more than one screenshot in the folder, the app shows one that fits the selected tablet, and "
+    "a picker in the 3D view lets you choose another.")
 d.h2('4.5  Save the design')
 d.p("A red asterisk beside the preset box means you have changes that aren't saved. To keep the "
     "design under its own name:")
@@ -212,30 +210,26 @@ d.n("On the tablet you have, set the AAC app up as the student has it: the same 
     "number of buttons, the same settings and the same orientation. Take the screenshot.")
 d.n("In the Customizer, choose the tablet the keyguard will sit on, not the one you have. Use the "
     "measurements of the student's own case.")
-d.link(d.n("Resize the screenshot to the number of pixels on the student's tablet. In Microsoft Paint, "
-           "choose **Resize**, choose pixels, turn off the option that keeps the picture's proportions, "
-           "and enter the width and height. Save it under a name that says what it is, such as *stand-in "
-           "from iPad 11*. The sizes are listed on volksswitch.org: "),
-       'Tablet Pixel Dimensions', PIXELS_PAGE)
-d.n("Copy the resized screenshot into your project folder and design as usual. If you read positions "
-    "in pixels, read them from the resized picture, not from the original.")
+d.n("Copy the screenshot into your project folder and set **include screenshot** to *yes*. The app sees "
+    "that it came from another tablet and asks whether you're designing for a tablet you don't have. "
+    "Click **Yes, make a copy that fits**.")
+d.n("Design as usual. If you read positions in pixels, read them from the copy, not from the original.")
 d.n("Before you print, get a real screenshot from the student's tablet, copy it into the folder, choose "
     "it in the picker in the 3D view, and check every opening against it.")
-d.p("If you only place openings by eye, you can skip the resizing. The app stretches any screenshot to "
-    "fit the selected tablet's screen, and a note in the 3D view tells you when it has.")
-d.p("A stand-in can mislead you in these ways, which is why the last step matters:")
+d.p("The copy is saved in your project folder. Its name says *stand-in for* and the tablet, and your "
+    "original isn't changed. The next time you open the project, the app shows the copy again, or a real "
+    "screenshot from the student's tablet once the folder has one.")
+d.p("A stand-in can mislead you in two ways, which is why the last step matters:")
 d.b("**The AAC app may not stretch the way the picture did.** A grid of buttons usually grows to fill a "
     "larger screen, but toolbars, icons and the gaps between them often stay the same size. A button "
     "in a toolbar can be a millimeter or more from where the stretched picture shows it.")
 d.b("**The AAC app may be laid out differently on the other tablet.** A developer can move, add or remove "
     "buttons on a larger screen, and nothing on the tablet you have will show it.")
-d.b("**The Keyguard Designer can't tell a resized picture from a real one.** Its size matches the tablet's screen, so "
-    "no note appears.")
-d.b("**It only works between similar screens.** An iPad 9th generation is a different shape from an iPad "
-    "Pro 11-inch, so its screenshot can't stand in for one.")
-d.p("Don't resize anything when the keyguard will sit on the tablet you have. Choose that tablet and use "
-    "its screenshot as it is. If you choose a slightly larger tablet instead, the openings near the edges "
-    "of the screen end up a millimeter or more out of place.")
+d.p("The app offers a copy only when the two screens are nearly the same size and shape. An iPad 9th "
+    "generation is a different shape from an iPad Pro 11-inch, so its screenshot can't stand in for one.")
+d.p("If the keyguard will sit on the tablet you have, click **No, I'll change the tablet** and choose that "
+    "one. With a slightly larger tablet selected, the openings near the edges of the screen end up a "
+    "millimeter or more out of place.")
 
 # =====================================================================
 d.h1('5.  The Customizer')
@@ -584,9 +578,9 @@ d.table(['What you see', 'What to do'], [
      'App Layout in px and App Layout in mm is filled in, and the case opening. A screenshot from '
      'a different tablet or orientation won\'t line up.'],
     ['The app says your screenshot has been stretched to fit', 'The screenshot isn\'t the size of the '
-     'selected tablet\'s screen. Check the type of tablet first. If it\'s right, the screenshot came from '
-     'another tablet (Section 4.7), or was cropped or made smaller before it reached you; ask for the '
-     'original.'],
+     'selected tablet\'s screen, and the app says why. If the wrong tablet is selected, change it. If '
+     'you\'re designing for a tablet you don\'t have, see Section 4.7. If the screenshot was cropped or '
+     'made smaller before it reached you, ask for the original.'],
     ['An opening\'s size in pixels makes no difference', 'Set its size in millimeters, in Grid '
      'Info, to 0. The millimeter size is used whenever it isn\'t 0.'],
     ['The by eye tab won\'t place openings in pixels', 'Accept the keyguard designer update when '

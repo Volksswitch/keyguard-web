@@ -1,6 +1,6 @@
 # Keyguard Designer (web) — Security Overview for IT
 
-_Last updated: 2026-10-30_
+_Last updated: 2026-12-03_
 
 This document is written for IT / information-security teams evaluating whether the
 **Keyguard Designer** web app is safe for clinicians to use on managed workstations.
@@ -84,7 +84,7 @@ Nothing in this loop touches a network or a server.
 - **No collection.** The app does not collect, transmit, or log any personal,
   health, or usage data. There is no telemetry or analytics of any kind.
 - **No uploads.** Design files the clinician opens (`.scad`, `.json`,
-  `openings_and_additions.txt`, optional `.svg` screenshots) are read and processed
+  `openings_and_additions.txt`, optional `.png` or `.jpg` screenshots) are read and processed
   in-browser only. They are never sent anywhere.
 - **Local browser storage** is used only for convenience and stays on the device:
   - a reference to the **last-opened folder** (a browser "file handle") and its
@@ -193,7 +193,8 @@ them are to the single origin you allowlisted.
   files outside the chosen folder. It writes into that folder only the project's own
   files: the saved designs, when a design is saved; the openings-and-additions file,
   when openings are edited in the app; a copy of the clinician's settings, when they
-  ask for one; and the designer file and starter files described in §4.
+  ask for one; a resized copy of a screenshot already in the folder, when they ask for
+  one (made in the browser and saved under a new name, with the original unchanged); and the designer file and starter files described in §4.
 - **Standard file names.** The designer file is always named `keyguard.scad` and the
   saved designs `keyguard.json`. Releases before 116 put the designer's version in
   both names (`keyguard_v92.scad`), so the first time the app opens a folder that
