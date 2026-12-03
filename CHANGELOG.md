@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 137
+
 - **You can now design for a tablet you don't have, using a screenshot from one that's nearly the same.** Suppose the keyguard is for an iPad Pro 11-inch and all you have is an iPad 11th generation. Choose the Pro as the tablet, turn on **include screenshot**, and the app sees that the screenshot came from another tablet and asks what you want. Click **Yes, make a copy that fits** and it saves a copy, resized to the Pro's screen, in your project folder and leaves your original alone. The copy's name says it's a stand-in, and the app shows it again the next time you open the project. The AAC app may be laid out a little differently on the real tablet, so check your design against a real screenshot from it before you print; the app reminds you when you export.
 - **The app now tells you when your screenshot isn't the size of the selected tablet's screen.** It has always stretched the picture to fit, often by too little to see. A note in the 3D view now says whether the screenshot came from a different tablet, was probably cropped or made smaller on its way to you, or is landscape when the design is portrait.
 - **With several screenshots in the folder, the app now starts with one that fits the selected tablet.** It used to start with whichever came first by name. You can still choose another from the list in the 3D view.
