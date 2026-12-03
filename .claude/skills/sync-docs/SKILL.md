@@ -24,7 +24,7 @@ and the manual's contents are filled in by Word. Every change is a surgical edit
 .docx (Conversant's `docx_safe`), mirrored in its generator so the two don't drift. Every
 step backs a document up to `Documents/Doc Backups/` before changing it.
 
-## The eight steps, in order
+## The seven steps, in order
 
 1. **Text:** read `CHANGELOG.md` since each document's "Last updated" date and correct what
    the app now does differently.
@@ -45,21 +45,19 @@ step backs a document up to `Documents/Doc Backups/` before changing it.
    only the documents whose date changed. To do one or a few: `--only "<name>"`, repeated or
    comma-separated, matched against file names and titles (`--only manual --only security`);
    add `--force` for a second change the same day. For the security overview it builds
-   `SECURITY.docx` and `SECURITY.pdf` from the markdown and stops at **REPLACE IN PLACE**.
-6. **Replace the security overview in place**, when step 5 said so. Its address is in the IT
-   letter and in IT departments' hands, and a new upload would get a new one, so it goes
-   through WordPress's own screen, which no script can reach (the plugin has no REST route).
-   Ask Ken to sign in to WordPress in Chrome (Claude in Chrome must be connected; Claude never
-   signs in itself; Ken may use the "Claude" editor login, which can replace media, 3 Dec 2026), then open `wp-admin/post.php?post=23435&action=edit` → Replace Media
-   (the **enable-media-replace** panel, not the Folders one) → attach `SECURITY.pdf` with
-   the file-upload tool → **Just replace the file** → Upload. Then run step 5's command
-   again: it downloads the live file, says **CONFIRMED**, and the documents page shows the
-   new date. Close the tab. (Considered and declined, 30 Oct 2026: a permanent security
-   page that links the current PDF, or the overview as a web page, either of which would
-   end the sign-in. Ken chose to keep the file at its address and sign in the few times a
-   year it changes. Don't re-propose it.)
-7. `python scripts/wordpress/check-links.py`.
-8. Tell Ken which documents went up, and which old copies step 5 deleted. **Old copies are
+   `SECURITY.docx` and `SECURITY.pdf` from the markdown, puts the PDF at the address it has
+   always had (it is in the IT letter and in IT departments' hands), and says **REPLACED, and
+   confirmed live**. Nobody has to be signed in (Ken, 3 Dec 2026). It deletes the old file and
+   uploads the new one into the same month's folder, seconds apart, after a rehearsal with a
+   throwaway file; `replace_in_place` in `scripts/wordpress/wp.py` says how.
+   - **"STOPPED, nothing replaced"**: the rehearsal failed and the live file is untouched. Ask Ken
+     to sign in to WordPress in Chrome as "Claude" (Claude never types a password), then open that
+     media item (`mediaId` in `documents.json`) → Replace Media (the **enable-media-replace** panel,
+     not the Folders one) → attach `SECURITY.pdf` → **Just replace the file** → Replace, and run
+     this step again to confirm.
+   - **"IS EMPTY NOW"**: run this step again at once. It puts the file back.
+6. `python scripts/wordpress/check-links.py`.
+7. Tell Ken which documents went up, and which old copies step 5 deleted. **Old copies are
    deleted, not left for Ken (20 Nov 2026: "do the same for old document copies").** Every
    PDF or Word copy step 5 replaces is recorded in `documents.json`'s `oldCopies` and
    deleted at the end of the run, once the page points at the new files; each is checked

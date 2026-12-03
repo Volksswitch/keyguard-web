@@ -144,8 +144,9 @@ and it is the most complete description of how this repository works.
   The Word and PDF files beside them are deliberately not in the repository.
 - **The security overview must always tell the truth.** Whenever the app changes what it
   does on the network, in browser storage, or with the clinician's files, update
-  `SECURITY.md` in the same change and republish it **in place** in WordPress (a
-  re-upload gets a new file address and breaks the links to it).
+  `SECURITY.md` in the same change and republish it. The document publishing script puts
+  it back at the **same address**; an ordinary re-upload gets a new one and breaks the
+  links to it.
 
 ---
 

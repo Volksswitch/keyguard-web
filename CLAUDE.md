@@ -186,7 +186,7 @@ type.
 | **"apply skill config"** | `node scripts/apply-skill-config.mjs` | Regenerates the `SKILL_LEVEL_DESCS` and `SKILL_CONFIG` blocks in `app.html` from `skill-config.txt`, which decides which Customizer settings each skill level sees. Edit the .txt, never the generated blocks. Moved here from the sibling 17 Sep 2026 (it had stayed behind and could only write the RETIRED app). <1 s. |
 | **"make video &lt;number&gt;"** | `node scripts/video/render-video.mjs scripts/video/scripts/<id>.mjs` | Makes one how-to video from its script: the real app with the sample project open, a ring on what the narration names, the narrator's voice from Azure (Conversant's Andrew, using Conversant's `.azure-key`), and a one-page guide from the same pictures. Writes `Videos/<id>.mp4`, `.srt`, `.pdf` and `.json`. **Stops if a ring points at nothing on screen**, so a moved or renamed button can't slip into a video. Takes a few minutes; run in the background. |
 | **"sync videos"** | `node scripts/video/sync-videos.mjs --publish` | **RE-MAKES EVERY VIDEO AND PUBLISHES WHAT CHANGED** (and the guide book), then checks every link. Takes a while: run it in the background and report all of it. **Run it after any app release that changes what the videos show.** Step by step, in `scripts/video/CLAUDE.md`. |
-| **"sync docs"** | the **sync-docs** skill (`.claude/skills/sync-docs/SKILL.md`): eight steps, in order | **BRINGS THE FIVE PUBLISHED DOCUMENTS IN LINE WITH THE APP AND PUBLISHES WHAT CHANGED (Ken, 27 Oct 2026)**, then checks every link. ⚠ **Never regenerate a document from `scripts/doc-generators/`:** Ken edits the Word files; every change is a surgical edit to the .docx, backed up first and mirrored in its generator. |
+| **"sync docs"** | the **sync-docs** skill (`.claude/skills/sync-docs/SKILL.md`): seven steps, in order | **BRINGS THE FIVE PUBLISHED DOCUMENTS IN LINE WITH THE APP AND PUBLISHES WHAT CHANGED (Ken, 27 Oct 2026)**, then checks every link. ⚠ **Never regenerate a document from `scripts/doc-generators/`:** Ken edits the Word files; every change is a surgical edit to the .docx, backed up first and mirrored in its generator. |
 | **"publish app version"** | `node scripts/publish-app-version.mjs` | Rewrites `latest_app_version.json` from `APP_RELEASE`. **RELEASE-TIME ONLY** — part of the release merge, never day-to-day. |
 
 Because `CLAUDE.md` is auto-loaded per project, a new phrase only works after
@@ -350,7 +350,7 @@ NOT covered; teaching material stays private.
 - **The security document is settled (1 Sep 2026)** and now lives here. `SECURITY.md`
   is the source; "build the security document" renders `SECURITY.docx`; **"sync docs"
   makes the PDF and replaces the published file in place** (Ken, 30 Oct 2026; until then
-  he did both himself). That one step needs Ken signed in to WordPress in Chrome.
+  he did both himself), with nobody signed in since 3 Dec 2026.
   ⚠ **Whenever `app.html` changes what the app does on the network, in browser
   storage, or with the clinician's files, update `SECURITY.md` and rebuild in the same
   change** — the same lockstep rule as changelog-as-you-go, and for the same reason.
@@ -358,7 +358,7 @@ NOT covered; teaching material stays private.
   still promising IT teams the app contacted no third party after the designer update
   check had shipped. A security document that fails the test it invites the reader to
   run costs more trust than having none. **It is only correct once it is uploaded** —
-  replaced in place in WordPress, because a re-upload would be renamed and break the FAQ
+  at the same address, because an ordinary re-upload gets a new one and breaks the FAQ
   link and the IT letter's.
 - **WASM OOM on heavy / no-recess designs** — intermittent `memory access out of
   bounds` from wasm32 address-space fragmentation. Workaround for clinicians:

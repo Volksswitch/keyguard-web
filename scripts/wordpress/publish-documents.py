@@ -25,12 +25,11 @@ docs"). The IT letter, the documents page and every IT department that saved the
 point at wp-content/uploads/2026/08/SECURITY.pdf, and a new upload would get a new
 address. So it is listed with 'replaceInPlace': when SECURITY.md's "Last updated" date
 differs from the live PDF's, this builds SECURITY.docx from the markdown
-(build-security-docx.py), exports SECURITY.pdf through Word, and stops there, saying
-REPLACE IN PLACE. Nothing reachable by a script can replace a file at its address: the
-site's Enable Media Replace plugin has no REST route (checked 30 Oct 2026). Claude does it
-in that plugin's screen ("Just replace the file") in Ken's Chrome while he is signed in,
-then runs this again, which downloads the live file, confirms it is the one just made,
-and records its date.
+(build-security-docx.py), exports SECURITY.pdf through Word, puts it at the same address
+(wp.py's replace_in_place, which rehearses first), and downloads it back to confirm it is
+the one just made. Nobody has to be signed in (Ken, 3 Dec 2026). Until that day it was done
+by hand in the Enable Media Replace plugin's screen, which has no REST route; that is still
+the way out if the rehearsal ever stops a run.
 
 A FORM IS FILLED IN ON THE COMPUTER (Ken, 30 Oct 2026: "Fillable PDF and Word"). A
 document listed with "fillable": true has typing boxes and checkboxes added to its PDF
@@ -49,7 +48,7 @@ only listed, for Ken to delete by hand.
 
 ORDER: every upload first, the page once at the end, the local list after each upload.
 """
-import datetime, html, io, json, os, re, shutil, subprocess, sys, time, urllib.request
+import datetime, html, io, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 import docx
 import fitz
@@ -57,7 +56,7 @@ import fitz
 # The console on Windows is not UTF-8, and the messages carry ⚠ and →.
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from wp import ROOT, UA, call, delete_old_copies, media_folder, upload
+from wp import ROOT, UA, call, delete_old_copies, media_folder, replace_in_place, upload
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'doc-generators'))
 from fillable_form import make_fillable  # noqa: E402
@@ -204,8 +203,14 @@ def main():
 
     for d in docs:
         if d.get('replaceInPlace'):
-            live, live_date = live_pdf(d['url'])
-            if live_date is None:
+            try:
+                live, live_date = live_pdf(d['url'])
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                live, live_date = None, None     # a replacement that stopped half-way: finish it
+                print(f'  ⚠ NOTHING AT {d["url"]}: it will be put back.')
+            if live is not None and live_date is None:
                 raise SystemExit(f'No "Last updated" date found in {d["url"]}.')
             said = md_date(os.path.join(ROOT, d['source']))
             if said is None:
@@ -219,7 +224,7 @@ def main():
                     print(f'  CONFIRMED  {d["title"]}: the live copy is dated {said}')
                     d['date'] = said.isoformat()
                 continue
-            if wanted(d, only):
+            if wanted(d, only) or live is None:
                 in_place.append((d, said, live_date))
             continue
         if not wanted(d, only):
@@ -243,9 +248,13 @@ def main():
         for d, said, _ in in_place:
             pdf = build_from_markdown(d)
             print(f'  EXPORTED {pdf}')
-            print(f'  ⚠ NOW REPLACE IT IN PLACE: WordPress media item {d["mediaId"]}, Replace Media, '
-                  f'"Just replace the file", in Ken\'s Chrome with him signed in. Then run this again '
-                  f'to confirm the live copy. Its address stays {d["url"]}.')
+            d['mediaId'] = replace_in_place(d['mediaId'], d['url'], pdf, 'application/pdf', d['mediaTitle'], WEB_APP_FOLDER)
+            save(cfg)
+            if live_pdf(d['url'])[0] != open(pdf, 'rb').read():
+                raise SystemExit(f'⚠ {d["url"]} is not serving the file just put there. Look at it now.')
+            d['date'] = said.isoformat()
+            save(cfg)
+            print(f'  REPLACED, and confirmed live at the same address: {d["url"]}')
         if plan and not cfg.get('mediaFolder'):
             cfg['mediaFolder'] = media_folder('Documents', WEB_APP_FOLDER)
             print(f'  MEDIA FOLDER Customizable, 3D Printable Keyguard > Web App > Documents (id {cfg["mediaFolder"]})')

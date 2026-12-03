@@ -1,5 +1,5 @@
 {
-  "_about": "The documents published on https://volksswitch.org/index.php/keyguard-designer-documents/ - in the order they appear there. Maintained by scripts/wordpress/publish-documents.py; add or remove an entry to change what is published. 'date', 'mediaId' and 'url' record what is live now and are written by the script; do not edit those by hand. An entry with 'replaceInPlace': true (the security overview) is built from its 'source' markdown and must keep its address, so the script makes the PDF and Claude replaces the file in WordPress's own Replace Media screen, in Ken's Chrome while he is signed in; a re-run of the script then confirms the live copy and records its date.",
+  "_about": "The documents published on https://volksswitch.org/index.php/keyguard-designer-documents/ - in the order they appear there. Maintained by scripts/wordpress/publish-documents.py; add or remove an entry to change what is published. 'date', 'mediaId' and 'url' record what is live now and are written by the script; do not edit those by hand. An entry with 'replaceInPlace': true (the security overview) is built from its 'source' markdown and must keep its address, so the script deletes the old file and uploads the new one to the same address, then confirms the live copy.",
   "page": "keyguard-designer-documents",
   "pageTitle": "Keyguard Designer Documents",
   "mediaFolder": 109,
@@ -46,7 +46,8 @@
       "date": "2026-12-03",
       "source": "SECURITY.md",
       "replaceInPlace": true,
-      "mediaId": 23435,
+      "mediaId": 25853,
+      "mediaTitle": "SECURITY",
       "file": "SECURITY.pdf"
     }
   ],

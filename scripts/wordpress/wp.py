@@ -10,7 +10,7 @@ Two traps this file exists to absorb, so no script has to rediscover them:
   - The host's firewall (Mod_Security) answers 406 "Not Acceptable" to Python's and
     curl's default User-Agent. That reads like a permissions failure and is not one.
 """
-import base64, json, os, urllib.error, urllib.request
+import base64, json, os, re, time, urllib.error, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CONVERSANT = os.path.join(os.environ['OneDrive'], '4 T-Z', 'Volksswitch', 'AI-driven AAC')
@@ -36,19 +36,98 @@ def call(method, path, body=None, headers=None):
         raise SystemExit(f'WordPress refused {method} {path}: {e.code} {e.read()[:300]!r}')
 
 
-def upload(path, filename, mime, title, folder):
-    """Upload a file into a media folder. Returns {'id', 'url'}."""
+def _send_file(data, filename, mime, post=None):
+    """The upload itself. `post` attaches it to that post, whose date then chooses the
+    uploads/<year>/<month>/ folder the file lands in; without it, this month's."""
     # ⚠ A FORM UPLOAD, NOT A RAW BODY. The host's firewall answers 406 to a raw upload
     # with a Content-Disposition header (Conversant, measured Sep 14 2026) and lets
     # multipart/form-data through.
     boundary = 'KeyguardBoundary7f3a9c'
+    field = (f'--{boundary}\r\nContent-Disposition: form-data; name="post"\r\n\r\n{post}\r\n' if post else '')
+    body = (f'{field}--{boundary}\r\nContent-Disposition: form-data; name="file"; '
+            f'filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'
+            ).encode() + data + f'\r\n--{boundary}--\r\n'.encode()
+    return call('POST', '/wp/v2/media', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'})
+
+
+def upload(path, filename, mime, title, folder):
+    """Upload a file into a media folder. Returns {'id', 'url'}."""
     with open(path, 'rb') as f:
-        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
-                f'filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'
-                ).encode() + f.read() + f'\r\n--{boundary}--\r\n'.encode()
-    media = call('POST', '/wp/v2/media', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'})
+        media = _send_file(f.read(), filename, mime)
     call('POST', f'/wp/v2/media/{media["id"]}', {'title': title, 'media_folder': [folder]})
     return {'id': media['id'], 'url': media['source_url']}
+
+
+def replace_in_place(media_id, url, path, mime, title, folder):
+    """Put a new file at an address that must not change, and return its new media id.
+
+    WordPress has no "replace" a script can reach (the Enable Media Replace plugin works only
+    in its own screen), but an upload attached to a post goes into the folder of that post's
+    month. So: make a draft dated in the address's month, delete the old file, upload the new
+    one under the same name, delete the draft. Ken, 3 Dec 2026, so that this needs nobody
+    signed in; proved that day with a file nothing linked to, 1.4 seconds between the two.
+
+    ⚠ THE ADDRESS IS IN OTHER PEOPLE'S HANDS, so nothing is deleted until a rehearsal, with
+    the same file under a throwaway name, has landed in the right folder. If WordPress ever
+    changes how it chooses the folder, that stops here with the real file untouched."""
+    where = re.fullmatch(r'(https://.+/uploads/(\d{4})/(\d{2})/)([^/]+)', url)
+    if not where:
+        raise SystemExit(f'Not an uploads address, so it cannot be replaced in place: {url}')
+    base, year, month, name = where.groups()
+    with open(path, 'rb') as f:
+        data = f.read()
+    draft = call('POST', '/wp/v2/posts', {'title': f'Temporary, for replacing {name}', 'status': 'draft',
+                                          'date': f'{year}-{month}-15T12:00:00'})['id']
+    try:
+        trial = 'zz-address-test' + os.path.splitext(name)[1]
+        test = _send_file(data, trial, mime, draft)
+        call('DELETE', f'/wp/v2/media/{test["id"]}?force=true')
+        if test['source_url'] != base + trial:
+            raise SystemExit(f'STOPPED, nothing replaced: the rehearsal landed at {test["source_url"]}, not in {base}. '
+                             'Replace the file in WordPress\'s own Replace Media screen instead.')
+
+        def holding():
+            """Whatever media item is at the address now, or None."""
+            found = call('GET', f'/wp/v2/media?per_page=100&search={urllib.request.quote(os.path.splitext(name)[0])}')
+            return next((m for m in found if m['source_url'] == url), None)
+
+        old = holding()
+        if old and media_id and old['id'] != media_id:
+            raise SystemExit(f'STOPPED, nothing replaced: {url} belongs to media item {old["id"]}, not {media_id}.')
+        if not old:
+            # Nothing found there. Make sure of it, or the new file would be given another name.
+            try:
+                urllib.request.urlopen(urllib.request.Request(f'{url}?t={int(time.time())}', headers={'User-Agent': UA}),
+                                       timeout=60).close()
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+            else:
+                raise SystemExit(f'STOPPED, nothing replaced: {url} has a file, but no media item was found for it.')
+        if old:
+            call('DELETE', f'/wp/v2/media/{old["id"]}?force=true')
+        new, trouble = None, None
+        for _ in range(4):
+            try:
+                new = holding()                 # a try that failed late may have arrived after all
+                if new:
+                    break
+                got = _send_file(data, name, mime, draft)
+                if got['source_url'] == url:
+                    new = got
+                    break
+                trouble = f'it landed at {got["source_url"]}'
+                call('DELETE', f'/wp/v2/media/{got["id"]}?force=true')
+            except (SystemExit, OSError) as e:
+                trouble = e
+            time.sleep(5)
+        if not new:
+            raise SystemExit(f'⚠ {url} IS EMPTY NOW and must be filled: the new file would not go there ({trouble}). '
+                             'Run this again at once; it carries on from here.')
+        call('POST', f'/wp/v2/media/{new["id"]}', {'title': title, 'media_folder': [folder]})
+        return new['id']
+    finally:
+        call('DELETE', f'/wp/v2/posts/{draft}?force=true')
 
 
 def media_folder(name, parent):
