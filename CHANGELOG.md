@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **The app now tells you when your screenshot isn't the size of the selected tablet's screen.** It has always stretched the picture to fit, and between two tablets of nearly the same size, such as the iPad 11 and the iPad Pro 11-inch, you couldn't see that it had. A note in the 3D view, repeated in the Console, now gives both sizes. That helps if you picked the wrong tablet, or if the screenshot was cropped or was made smaller when it was emailed. If you are using another tablet's screenshot on purpose, click **OK** and carry on, and check your design against a screenshot from the real tablet before you print. The app also says when the screenshot is landscape and the design is portrait, or the other way around.
+
 ## Release 136
 
 - **The 3D view now comes back by itself if the computer's graphics are interrupted.** When a graphics driver crashed or restarted, the model could vanish and leave an empty view with a tiny face in the corner, and only reloading the app brought it back. The app now says what happened and restores the view on its own, with your design, your angle and any unsaved custom openings as they were. It usually takes a few seconds, or two to three minutes if it has just happened before, because the browser makes the app wait. The Troubleshooting tab lists it under recent problems.

@@ -129,6 +129,13 @@
   #viewport-status:empty { display: none; }
   #viewport-lost { background: rgba(255,255,255,0.9); color: #333; padding: 8px 12px; border-radius: 3px;
                    max-width: 420px; line-height: 1.4; }
+  /* The screenshot was stretched to fit the selected tablet's screen
+     (updateScreenshotFitNote). Dismissed with its button. */
+  #screenshot-fit-note { display: flex; align-items: flex-start; gap: 10px; max-width: 430px; margin-bottom: 8px;
+                         background: #fff6d6; color: #4a3a0d; border: 1px solid #e0c36a;
+                         padding: 8px 10px; border-radius: 3px; line-height: 1.4; pointer-events: auto; }
+  #screenshot-fit-note[hidden] { display: none; }
+  #screenshot-fit-note button { font-size: 12px; padding: 3px 10px; cursor: pointer; flex: 0 0 auto; }
   /* Screenshot picker (top-right of the viewport): only shown when
      include_screenshot="yes" and the folder has more than one image. */
   #screenshot-picker-wrap { position: absolute; top: 10px; right: 10px; display: none;
@@ -676,6 +683,10 @@
                the model. Never takes the mouse. -->
           <svg id="ruler-overlay"></svg>
           <div id="viewport-overlay">
+            <div id="screenshot-fit-note" role="status" hidden>
+              <span id="screenshot-fit-text"></span>
+              <button id="screenshot-fit-ok" type="button">OK</button>
+            </div>
             <div id="viewport-status">Click <b>Open Project…</b> to begin.</div>
             <div id="viewport-lost" hidden>The 3D view stopped because the computer’s graphics were
               interrupted. The app is bringing it back, which can take two or three minutes. Your design
@@ -1953,6 +1964,9 @@ const RELEASE_NOTES = {
   "136": [
     "The 3D view now comes back by itself if the computer's graphics are interrupted. When a graphics driver crashed or restarted, the model could vanish and leave an empty view with a tiny face in the corner, and only reloading the app brought it back. The app now says what happened and restores the view on its own, with your design, your angle and any unsaved custom openings as they were. It usually takes a few seconds, or two to three minutes if it has just happened before, because the browser makes the app wait. The Troubleshooting tab lists it under recent problems.",
     "Long sessions are easier on the computer's graphics. Each time the keyguard was redrawn, the app held on to the graphics memory of the previous one. It now lets it go."
+  ],
+  "137": [
+    "The app now tells you when your screenshot isn't the size of the selected tablet's screen. It has always stretched the picture to fit, and between two tablets of nearly the same size, such as the iPad 11 and the iPad Pro 11-inch, you couldn't see that it had. A note in the 3D view, repeated in the Console, now gives both sizes. That helps if you picked the wrong tablet, or if the screenshot was cropped or was made smaller when it was emailed. If you are using another tablet's screenshot on purpose, click OK and carry on, and check your design against a screenshot from the real tablet before you print. The app also says when the screenshot is landscape and the design is portrait, or the other way around."
   ]
 };
 const RELEASE_DATES = {
@@ -2990,6 +3004,7 @@ async function removeRecent(handle) {
 async function resetToNoProject() {
   stopWatcher();
   project = null;
+  updateScreenshotFitNote();
   try { await idbClearHandle(); } catch {}
   if (currentMesh) { disposeModel(currentMesh); currentMesh = null; }
   positionGrid();   // no model → grid returns to the z = 0 plane
@@ -5025,6 +5040,7 @@ async function doRender() {
     // Keep the picker in sync after every render — covers the open-project
     // case where the first rescan ran before the customizer form existed.
     updateScreenshotPicker();
+    updateScreenshotFitNote();
 
     disposeModel(currentMesh);
     currentMesh = group;
@@ -6307,6 +6323,54 @@ function updateScreenshotPicker() {
   wrap.style.display = 'flex';
 }
 
+// The screenshot is always drawn at the size of the selected tablet's screen, so a
+// picture of any other size is stretched to fit, and between two tablets of nearly
+// the same size (iPad 11: 2360 × 1640, iPad Pro 11: 2388 × 1668) nobody can see it.
+// Say so (Ken, 3 Dec 2026). Not worded as a mistake: stretching another tablet's
+// screenshot is how a clinician designs for a tablet she doesn't have. A picture
+// already resized to the right number of pixels can't be told from a real one.
+//
+// Only a drawn screenshot counts, so this runs after a render, when both the picture
+// and the tablet's size are the ones on screen. Returns null when there is nothing to say,
+// else the note and a short line for the Console, which doesn't wrap.
+function screenshotFitMessage() {
+  const d = project && project.dims;
+  const img = project && project.screenshotTexture && project.screenshotTexture.image;
+  if (!d || !img || !(d.swp > 0) || !(d.shp > 0)) return null;   // keyguard file too old to say
+  const cur = currentFormValues();
+  if (cur.include_screenshot !== 'yes') return null;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const sw = Math.round(d.swp), sh = Math.round(d.shp);
+  if (!(iw > 0) || !(ih > 0) || (iw === sw && ih === sh)) return null;
+  if ((iw > ih) !== (sw > sh)) {
+    const way = wide => wide ? 'landscape' : 'portrait';
+    return {
+      note: `This screenshot is ${way(iw > ih)}, but your design is ${way(sw > sh)}, so the picture has been `
+        + `stretched out of shape. Use a ${way(sw > sh)} screenshot, or change the orientation setting.`,
+      line: `Screenshot: it is ${way(iw > ih)} but your design is ${way(sw > sh)}, so it has been stretched out of shape.`,
+    };
+  }
+  return {
+    note: `This screenshot is ${iw} × ${ih} pixels, but the tablet you selected has a ${sw} × ${sh} screen, `
+      + 'so the picture has been stretched to fit. If it came from a different tablet, check your design '
+      + 'against a screenshot from the real one before you print.',
+    line: `Screenshot: ${iw} × ${ih} pixels, stretched to fit the selected tablet's ${sw} × ${sh} screen.`,
+  };
+}
+// In the 3D view until OK is clicked, and in the Console as long as it is true. OK lasts
+// until the message itself would change or the project is opened again.
+function updateScreenshotFitNote() {
+  const msg = screenshotFitMessage();
+  if (msg) setStickyLine('screenshot-fit', msg.line);
+  else clearStickyLine('screenshot-fit');
+  document.getElementById('screenshot-fit-text').textContent = msg ? msg.note : '';
+  document.getElementById('screenshot-fit-note').hidden = !msg || project.screenshotFitOk === msg.note;
+}
+document.getElementById('screenshot-fit-ok').addEventListener('click', () => {
+  if (project) project.screenshotFitOk = document.getElementById('screenshot-fit-text').textContent;
+  document.getElementById('screenshot-fit-note').hidden = true;
+});
+
 // Scans the project folder for the FIRST image and caches the bytes + a
 // Three.js texture. Called on Open Project, on preset change, when
 // include_screenshot flips to "yes", and by the folder watcher when the
@@ -6781,6 +6845,7 @@ container.addEventListener('change', async e => {
   // OFF → just hide the picker. updateScreenshotPicker reads the new value.
   if (e.target.dataset.paramName === 'include_screenshot') {
     if (e.target.value === 'yes') await rescanScreenshot();
+    else updateScreenshotFitNote();          // ON is handled by the render that follows
     updateScreenshotPicker();
   }
   // The Custom Openings panel can be open while these two are changed, and its
