@@ -20,10 +20,14 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'November 27, 2026'
+UPDATED = 'December 3, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
+
+PIXELS_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
+               'grid-based-free-form-and-hybrid-aac-apps-on-tablets/using-app-screenshots-to-determine-the-'
+               'app-layout/tablet-pixel-dimensions/')
 
 
 def fig(name, caption, width=6.0):
@@ -198,6 +202,40 @@ d.n("Open the STL file in your slicer and print it. A keyguard usually prints wi
     "material; the page Printing Your Keyguard on Its Face, on volksswitch.org, says when.")
 d.n("Try the keyguard on the tablet. Note what to change, change those settings, save the "
     "preset and export again. Most keyguards take a couple of tries.")
+d.h2("4.7  Designing for a tablet you don't have")
+d.p("The best way to design for a tablet you can't get hold of is to ask someone who has it for a "
+    "screenshot of each page that needs a keyguard. Until you have one, a screenshot from another "
+    "tablet can stand in for it, as long as the two screens are nearly the same size and shape. A "
+    "screenshot from an iPad 11th generation, for example, can stand in for one from an iPad Pro "
+    "11-inch.")
+d.n("On the tablet you have, set the AAC app up as the student has it: the same page set, the same "
+    "number of buttons, the same settings and the same orientation. Take the screenshot.")
+d.n("In the Customizer, choose the tablet the keyguard will sit on, not the one you have. Use the "
+    "measurements of the student's own case.")
+d.link(d.n("Resize the screenshot to the number of pixels on the student's tablet. In Microsoft Paint, "
+           "choose **Resize**, choose pixels, turn off the option that keeps the picture's proportions, "
+           "and enter the width and height. Save it under a name that says what it is, such as *stand-in "
+           "from iPad 11*. The sizes are listed on volksswitch.org: "),
+       'Tablet Pixel Dimensions', PIXELS_PAGE)
+d.n("Copy the resized screenshot into your project folder and design as usual. If you read positions "
+    "in pixels, read them from the resized picture, not from the original.")
+d.n("Before you print, get a real screenshot from the student's tablet, copy it into the folder, choose "
+    "it in the picker in the 3D view, and check every opening against it.")
+d.p("If you only place openings by eye, you can skip the resizing. The app stretches any screenshot to "
+    "fit the selected tablet's screen, and a note in the 3D view tells you when it has.")
+d.p("A stand-in can mislead you in these ways, which is why the last step matters:")
+d.b("**The AAC app may not stretch the way the picture did.** A grid of buttons usually grows to fill a "
+    "larger screen, but toolbars, icons and the gaps between them often stay the same size. A button "
+    "in a toolbar can be a millimeter or more from where the stretched picture shows it.")
+d.b("**The AAC app may be laid out differently on the other tablet.** A developer can move, add or remove "
+    "buttons on a larger screen, and nothing on the tablet you have will show it.")
+d.b("**The Keyguard Designer can't tell a resized picture from a real one.** Its size matches the tablet's screen, so "
+    "no note appears.")
+d.b("**It only works between similar screens.** An iPad 9th generation is a different shape from an iPad "
+    "Pro 11-inch, so its screenshot can't stand in for one.")
+d.p("Don't resize anything when the keyguard will sit on the tablet you have. Choose that tablet and use "
+    "its screenshot as it is. If you choose a slightly larger tablet instead, the openings near the edges "
+    "of the screen end up a millimeter or more out of place.")
 
 # =====================================================================
 d.h1('5.  The Customizer')
@@ -545,6 +583,10 @@ d.table(['What you see', 'What to do'], [
     ['The openings don\'t line up with the screenshot', 'Check the bar heights, that only one of '
      'App Layout in px and App Layout in mm is filled in, and the case opening. A screenshot from '
      'a different tablet or orientation won\'t line up.'],
+    ['The app says your screenshot has been stretched to fit', 'The screenshot isn\'t the size of the '
+     'selected tablet\'s screen. Check the type of tablet first. If it\'s right, the screenshot came from '
+     'another tablet (Section 4.7), or was cropped or made smaller before it reached you; ask for the '
+     'original.'],
     ['An opening\'s size in pixels makes no difference', 'Set its size in millimeters, in Grid '
      'Info, to 0. The millimeter size is used whenever it isn\'t 0.'],
     ['The by eye tab won\'t place openings in pixels', 'Accept the keyguard designer update when '

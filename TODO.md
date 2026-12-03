@@ -22,6 +22,32 @@ quietly waits forever.
 
 ## Open
 
+### Publish the manual's new section 4.7, after release 137
+- **Raised:** 2026-12-03 - Ken asked for designing with another tablet's screenshot to be
+  documented where users can find it. Section 4.7, "Designing for a tablet you don't have",
+  and a Troubleshooting row are in the Word file, dated December 3, 2026.
+- **What's wanted:** "sync docs", which publishes it. Not yet decided: the same advice on the
+  website page "Using App Screenshots to Determine the App Layout" (page 375).
+- **Why not now:** the manual describes the "stretched to fit" note, which clinicians get
+  with release 137.
+
+### Samsung Galaxy Tab Active 2: wrong pixel count in the keyguard designer
+- **Raised:** 2026-12-03 - while checking the tablet list behind the "stretched to fit" note.
+  `keyguard.scad` gives it 1920 x 1200 pixels at 0.1344 mm, which is 258 x 161 mm on a
+  172 x 107.5 mm screen. 1280 x 800 fits exactly. Every other tablet in the list agrees.
+- **What's wanted:** 1280 x 800 in `keyguard.scad` (the companion project), then "bump keyguard
+  designer". Until then pixel positions on that tablet come out wrong, and a true screenshot
+  of it sets off the note.
+- **Why not now:** it is a keyguard change, not an app change; Ken's call.
+
+### Tablet Pixel Dimensions page: four sizes to correct
+- **Raised:** 2026-12-03 - same check. The page (6530) disagrees with the designer, whose
+  sizes fit the screens' millimeters: Surface Pro X 2880 x 1920 (page: 2736 x 1824), Fire HD
+  10 Plus 1920 x 1200 (2000 x 1200), Fire Max 11 2000 x 1200 (1024 x 768), Galaxy Tab S9 FE
+  2304 x 1440 (2304 x 2304). Missing: the iPad Pro M5s, iPad Air M4s and a few others.
+- **What's wanted:** correct the page, which section 4.7 of the manual now links to.
+- **Why not now:** changes to the public website need Ken's OK.
+
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It
