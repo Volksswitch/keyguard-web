@@ -451,7 +451,7 @@
      behind the very panel it was asking about (Ken, 16 Oct 2026). */
   /* The Styles window: non-modal like Custom Openings, so the viewport and the
      Customizer stay usable while it is up. Draggable by its title bar. */
-  #styles-panel { position: fixed; top: 90px; left: 110px; z-index: 1200; width: 380px;
+  #styles-panel { position: fixed; top: 90px; left: 110px; z-index: 1200; width: 420px;
                   display: none; flex-direction: column;
                   background: #fafafa; border: 1px solid #888; border-radius: 4px;
                   box-shadow: 0 8px 24px rgba(0,0,0,0.3); font-size: 12px; }
@@ -467,7 +467,18 @@
   #styles-body .st-label:first-child { margin-top: 0; }
   #styles-body .st-line { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
   #styles-body .st-line select, #styles-body .st-line input { flex: 1; min-width: 0; font-size: 12px; padding: 3px; }
-  #styles-body .st-right { justify-content: flex-end; margin-top: 8px; }
+  /* The style lists are editable combo boxes, like the preset one. */
+  #styles-body .st-combo { position: relative; flex: 1; display: flex; min-width: 0; }
+  #styles-body .st-combo input { flex: 1 1 auto; }
+  #styles-body .st-drop { flex: 0 0 auto; margin-left: 2px; padding: 0 6px; cursor: pointer; }
+  #styles-body .st-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; margin: 2px 0 0;
+                          padding: 0; list-style: none; max-height: 240px; overflow-y: auto; background: #fff;
+                          border: 1px solid #888; box-shadow: 0 2px 6px rgba(0,0,0,.2); display: none; }
+  #styles-body .st-list.open { display: block; }
+  #styles-body .st-list li { padding: 3px 8px; cursor: pointer; white-space: nowrap;
+                             overflow: hidden; text-overflow: ellipsis; }
+  #styles-body .st-list li:hover { background: #e8f0fc; }
+  #styles-body .st-list li.active { background: #d6e6fb; font-weight: bold; }
   #styles-body .st-msg { color: #333; line-height: 1.4; min-height: 1.4em; margin-top: 4px; }
   #styles-body .st-msg.err { color: #b00; }
   #styles-body .st-sec { border-top: 1px solid #ddd; margin-top: 10px; padding-top: 6px; }
@@ -1098,18 +1109,29 @@
 <div id="styles-panel" role="dialog" aria-labelledby="styles-title">
   <div id="styles-title">Styles<span class="sp"></span><button id="styles-close" title="Close">✕</button></div>
   <div id="styles-body">
-    <label class="st-label" for="st-app">Tablet and App Settings</label>
+    <label class="st-label" for="st-app-input">Tablet and App Settings</label>
     <div class="st-line">
-      <select id="st-app"></select>
+      <div class="st-combo" id="st-app-combo">
+        <input type="text" id="st-app-input" autocomplete="off" spellcheck="false"
+               title="Style — Up/Down to switch; edit the name and press Enter to rename">
+        <button type="button" class="st-drop" id="st-app-drop" tabindex="-1"
+                aria-label="Show style list" title="Show style list">&#9662;</button>
+        <ul class="st-list" id="st-app-list" role="listbox"></ul>
+      </div>
+      <button id="st-app-apply" title="Copy this style's settings onto the design" disabled>Apply</button>
       <button id="st-app-del" title="Delete this style from the project folder" disabled>Delete</button>
     </div>
-    <label class="st-label" for="st-case">Tablet and Case Settings</label>
+    <label class="st-label" for="st-case-input">Tablet and Case Settings</label>
     <div class="st-line">
-      <select id="st-case"></select>
+      <div class="st-combo" id="st-case-combo">
+        <input type="text" id="st-case-input" autocomplete="off" spellcheck="false"
+               title="Style — Up/Down to switch; edit the name and press Enter to rename">
+        <button type="button" class="st-drop" id="st-case-drop" tabindex="-1"
+                aria-label="Show style list" title="Show style list">&#9662;</button>
+        <ul class="st-list" id="st-case-list" role="listbox"></ul>
+      </div>
+      <button id="st-case-apply" title="Copy this style's settings onto the design" disabled>Apply</button>
       <button id="st-case-del" title="Delete this style from the project folder" disabled>Delete</button>
-    </div>
-    <div class="st-line st-right">
-      <button id="st-apply" disabled>Apply Settings</button>
     </div>
     <div class="st-msg" id="st-msg"></div>
     <div class="st-sec">
@@ -2040,7 +2062,8 @@ const RELEASE_NOTES = {
     "With several screenshots in the folder, the app now starts with one that fits the selected tablet. It used to start with whichever came first by name. You can still choose another from the list in the 3D view."
   ],
   "138": [
-    "New: Styles, to start a design from settings you've already worked out. The new Styles button, to the right of the Measure button, opens a window you can leave open while you work. A Tablet and App style holds what is the same for one AAC app on one tablet (such as TouchChat on an iPad 10): the tablet, its orientation, the app's bars, inset, cell shape and slopes, padding, split line and your screen openings. A Tablet and Case style holds what is the same for one case on one tablet: the keyguard thickness, the case, how the keyguard mounts, the frame, the sloped edge and your case openings. Choose one of each, or just one, and click Apply Settings to copy them onto the design you have open. The settings are put back exactly as they were saved. One Undo takes it all back, and Save preset keeps it. To make a style, open a design that's right, give the style a name, and click Save Style. Styles are kept in your project folder in a file called keyguard-styles.json, so every design in the folder can use them, and Import Styles… adds the styles from another project folder. If one you're importing has the same name as a different style you already have, it gets a number, as an imported preset does. Styles don't include the grid (rows, columns, cell sizes, merged and covered cells), because that belongs to one page layout of the app, nor anything written in openings_and_additions.txt."
+    "New: Styles, to start a design from settings you've already worked out. The new Styles button, to the right of the Measure button at the Advanced skill level, opens a window you can leave open while you work. A Tablet and App style holds what is the same for one AAC app on one tablet (such as TouchChat on an iPad 10): the tablet, its orientation, the app's bars, inset, cell shape and slopes, padding, split line and your screen openings. A Tablet and Case style holds what is the same for one case on one tablet: the keyguard thickness, the case, how the keyguard mounts, the frame, the sloped edge and your case openings. Choose a style from either list and click the Apply beside it to copy its settings onto the design you have open; each list is applied on its own. The settings are put back exactly as they were saved. One Undo takes it all back, and Save preset keeps it. To make a style, open a design that's right, give the style a name, and click Save Style. The lists are in alphabetical order, and you rename a style the way you rename a preset: type the new name in its box and press Enter. Styles are kept in your project folder in a file called keyguard-styles.json, so every design in the folder can use them, and Import Styles… adds the styles from another project folder. If one you're importing has the same name as a different style you already have, it gets a number, as an imported preset does. Styles don't include the grid (rows, columns, cell sizes, merged and covered cells), because that belongs to one page layout of the app, nor anything written in openings_and_additions.txt.",
+    "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
   ]
 };
 const RELEASE_DATES = {
@@ -9162,20 +9185,24 @@ function ogFieldInput(name) {
 // param below its skill-config level), which also means the button follows any
 // later change to skill-config.txt on its own. It equally covers a .scad that
 // doesn't have the params at all.
+//
+// Each of the three tool buttons also has a skill level of its own (Ken, 8 Dec
+// 2026): Beginner sees none of them, Intermediate sees Custom Openings, and
+// Advanced sees Custom Openings, Measure and Styles. buildCustomizerForm calls this
+// after every skill change, so a tool that is put away is also closed.
 function updateOpeningsButton() {
-  const ok = !!project && OPENINGS_PARAMS.every(n => !!ogFieldInput(n));
+  const ok = !!project && meetsSkill('intermediate') && OPENINGS_PARAMS.every(n => !!ogFieldInput(n));
   const disp = ok ? '' : 'none';
   if (ogBtn) ogBtn.style.display = disp;
-  // The ruler sits between this button and the separator and is there whenever a
-  // project is open, so the separator now follows the project, not this button.
-  if (ogSep) ogSep.style.display = project ? '' : 'none';
+  const tools = !!project && meetsSkill('advanced');
   const rb = document.getElementById('ruler-btn');
-  if (rb) rb.style.display = project ? '' : 'none';
-  if (!project && rulerBooted) rulerSetOn(false);
-  // So is the Styles button, which needs nothing but an open project.
+  if (rb) rb.style.display = tools ? '' : 'none';
+  if (!tools && rulerBooted) rulerSetOn(false);
   const sb = document.getElementById('styles-btn');
-  if (sb) sb.style.display = project ? '' : 'none';
-  if (!project) closeStyles();
+  if (sb) sb.style.display = tools ? '' : 'none';
+  if (!tools) closeStyles();
+  // The separator after the three closes their group, so it goes when they all do.
+  if (ogSep) ogSep.style.display = (ok || tools) ? '' : 'none';
   if (!ok) closeOpenings(false);
 }
 
@@ -12773,39 +12800,118 @@ function stSayFault() {
     + `deleted or imported until it is repaired or removed.`, true);
 }
 
-function stSelected(selectId) {
-  const v = stEl(selectId).value;
-  return v ? (stStyles.find(s => stKey(s) === v) || null) : null;
+// Which style each list shows, by key. There is no "none": each list has its
+// own Apply, so one kind is applied without the other (Ken, 8 Dec 2026).
+var stCurrent = { 'tablet-app': '', 'tablet-case': '' };
+var ST_IDS = { 'tablet-app': 'st-app', 'tablet-case': 'st-case' };
+
+// A kind's styles in alphabetical order (numbers in number order: 800 before 1000).
+function stOfType(type) { return stStyles.filter(s => s.type === type).sort(stByName); }
+function stCurrentStyle(type) {
+  return stStyles.find(s => s.type === type && stKey(s) === stCurrent[type]) || null;
 }
 
-// Each list holds every style of its kind, by name. "— none —" stays first so
-// that one kind can be applied without the other.
-function stFillList(selectId, type) {
-  const sel = stEl(selectId);
-  const keep = sel.value;
-  sel.textContent = '';
-  sel.append(new Option('— none —', ''));
-  const mine = stStyles.filter(s => s.type === type).sort(stByName);
-  for (const s of mine) sel.append(new Option(s.name, stKey(s)));
-  sel.value = mine.some(s => stKey(s) === keep) ? keep : '';
+function stFillCombo(type) {
+  const id = ST_IDS[type];
+  const input = stEl(id + '-input'), list = stEl(id + '-list');
+  const mine = stOfType(type);
+  if (!mine.some(s => stKey(s) === stCurrent[type])) stCurrent[type] = mine.length ? stKey(mine[0]) : '';
+  const cur = stCurrentStyle(type);
+  input.value = cur ? cur.name : '';
+  input.disabled = !cur;
+  input.placeholder = cur ? '' : 'no styles saved yet';
+  list.textContent = '';
+  for (const st of mine) {
+    const li = document.createElement('li');
+    li.textContent = st.name;
+    if (stKey(st) === stCurrent[type]) li.classList.add('active');
+    li.addEventListener('mousedown', e => {
+      e.preventDefault();
+      stCloseList(type);
+      stChoose(type, stKey(st));
+    });
+    list.append(li);
+  }
 }
+
+function stChoose(type, key) {
+  stCurrent[type] = key;
+  stSay('');
+  stFillCombo(type);
+  stRefreshButtons();
+}
+// Up/Down: the previous or next style in the list.
+function stStep(type, delta) {
+  const mine = stOfType(type);
+  const i = mine.findIndex(s => stKey(s) === stCurrent[type]);
+  const j = Math.max(0, Math.min(mine.length - 1, i + delta));
+  if (mine[j] && j !== i) stChoose(type, stKey(mine[j]));
+}
+function stOpenList(type) {
+  const l = stEl(ST_IDS[type] + '-list');
+  if (!l.children.length) return;
+  l.classList.add('open');
+  const act = l.querySelector('li.active');
+  if (act) act.scrollIntoView({ block: 'nearest' });
+}
+function stCloseList(type) { stEl(ST_IDS[type] + '-list').classList.remove('open'); }
 
 function stRefreshLists() {
-  if (!stEl('st-app') || !project) return;
-  stFillList('st-app', 'tablet-app');
-  stFillList('st-case', 'tablet-case');
+  if (!stEl('st-app-input') || !project) return;
+  stFillCombo('tablet-app');
+  stFillCombo('tablet-case');
   stRefreshButtons();
 }
 
 function stRefreshButtons() {
-  if (!stEl('st-app')) return;
+  if (!stEl('st-app-input')) return;
   const canWrite = !!(project && project.dirHandle) && !stFault;
-  const app = stSelected('st-app'), cas = stSelected('st-case');
-  stEl('st-apply').disabled = !project || (!app && !cas);
-  stEl('st-app-del').disabled = !canWrite || !app;
-  stEl('st-case-del').disabled = !canWrite || !cas;
+  for (const [type, id] of Object.entries(ST_IDS)) {
+    const cur = stCurrentStyle(type);
+    stEl(id + '-apply').disabled = !project || !cur;
+    stEl(id + '-del').disabled = !canWrite || !cur;
+  }
   stEl('st-save').disabled = !canWrite || !stEl('st-new-name').value.trim();
   stEl('st-import').disabled = !canWrite;
+}
+
+// Rename the style a list shows (edit its name in the box + Enter), as a preset is
+// renamed. Only its name changes.
+async function stRename(type, newName) {
+  const cur = stCurrentStyle(type);
+  const input = stEl(ST_IDS[type] + '-input');
+  newName = (newName || '').trim();
+  if (!cur || !newName || newName === cur.name) { if (cur) input.value = cur.name; return; }
+  if (!(await stWritable())) {
+    input.value = cur.name;
+    stSay('The browser did not allow writing to the project folder.', true);
+    return;
+  }
+  try {
+    const oldKey = stKey(cur), oldName = cur.name;
+    await stLoad();
+    if (stFault) { stSayFault(); stRefreshLists(); return; }
+    const clash = stStyles.find(s => s.type === type && stKey(s) !== oldKey
+                                     && s.name.toLowerCase() === newName.toLowerCase());
+    if (clash) {
+      stRefreshLists();
+      stSay(`There is already a ${STYLE_LABELS[type]} style called "${clash.name}".`, true);
+      return;
+    }
+    const i = stStyles.findIndex(s => stKey(s) === oldKey);
+    if (i < 0) { stRefreshLists(); return; }
+    const next = stStyles.slice();
+    next[i] = { ...next[i], name: newName };
+    await stWrite(next);
+    stCurrent[type] = stKey(next[i]);
+    stRefreshLists();
+    logLine(`Styles: renamed "${oldName}" to "${newName}" in ${STYLES_FILE}.`);
+    stSay(`Renamed "${oldName}" to "${newName}".`);
+  } catch (e) {
+    input.value = cur.name;
+    stSay('Renaming the style failed: ' + e.message, true);
+    logLine('Styles: renaming failed — ' + e.message);
+  }
 }
 
 async function openStyles() {
@@ -12830,7 +12936,7 @@ function stFormChanged() {
   if (p && p.classList.contains('open') && stForProject !== project) openStyles();
 }
 
-function stApply() {
+function stApply(type) {
   if (!project) return;
   // Custom Openings holds its own unsaved copy of the openings; its Save would
   // write that copy back over the style's.
@@ -12838,10 +12944,10 @@ function stApply() {
     stSay('Close Custom Openings first (Save or Cancel), then apply the style.', true);
     return;
   }
-  const chosen = [stSelected('st-app'), stSelected('st-case')].filter(Boolean);
-  if (!chosen.length) return;
+  const st = stCurrentStyle(type);
+  if (!st) return;
   const vals = allParamValues();
-  for (const st of chosen) Object.assign(vals, st.values);
+  Object.assign(vals, st.values);
   applyValuesToForm(vals);
   captureHiddenValues(vals);      // settings this skill level hides are set too
   updateDirty();
@@ -12849,9 +12955,8 @@ function stApply() {
   ogSyncScreenUnits();
   ogeRefresh();
   doRender();
-  const names = chosen.map(s => `"${s.name}"`).join(' and ');
-  logLine(`Styles: applied ${names} to "${project.currentPreset}".`);
-  stSay(`Applied ${names}. Undo takes it back; Save preset keeps it.`);
+  logLine(`Styles: applied "${st.name}" to "${project.currentPreset}".`);
+  stSay(`Applied "${st.name}". Undo takes it back; Save preset keeps it.`);
 }
 
 async function stSave() {
@@ -12883,9 +12988,8 @@ async function stSave() {
     await stWrite(next);
     nameEl.value = '';
     logLine(`Styles: saved "${name}" (${STYLE_LABELS[type]}, ${Object.keys(values).length} settings) to ${STYLES_FILE}.`);
+    stCurrent[type] = stKey(st);
     stRefreshLists();
-    stEl(type === 'tablet-app' ? 'st-app' : 'st-case').value = stKey(st);
-    stRefreshButtons();
     stSay(`Saved "${name}".`);
   } catch (e) {
     stSay('Saving the style failed: ' + e.message, true);
@@ -12893,8 +12997,8 @@ async function stSave() {
   }
 }
 
-async function stDelete(selectId) {
-  const st = stSelected(selectId);
+async function stDelete(type) {
+  const st = stCurrentStyle(type);
   if (!st) return;
   const sure = await askConfirm({
     title: 'Delete style?',
@@ -12984,11 +13088,39 @@ async function stImport() {
     if (stEl('styles-panel').classList.contains('open')) closeStyles(); else openStyles();
   });
   stEl('styles-close').addEventListener('click', closeStyles);
-  stEl('st-app').addEventListener('change', () => { stSay(''); stRefreshButtons(); });
-  stEl('st-case').addEventListener('change', () => { stSay(''); stRefreshButtons(); });
-  stEl('st-apply').addEventListener('click', stApply);
-  stEl('st-app-del').addEventListener('click', () => stDelete('st-app'));
-  stEl('st-case-del').addEventListener('click', () => stDelete('st-case'));
+  for (const [type, id] of Object.entries(ST_IDS)) {
+    const input = stEl(id + '-input'), list = stEl(id + '-list');
+    stEl(id + '-apply').addEventListener('click', () => stApply(type));
+    stEl(id + '-del').addEventListener('click', () => stDelete(type));
+    stEl(id + '-drop').addEventListener('mousedown', e => {
+      e.preventDefault();
+      if (list.classList.contains('open')) stCloseList(type);
+      else if (!input.disabled) { stOpenList(type); input.focus(); }
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown')    { e.preventDefault(); stStep(type, 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); stStep(type, -1); }
+      else if (e.key === 'Enter')   { e.preventDefault(); stCloseList(type); stRename(type, input.value); }
+      else if (e.key === 'Escape')  {
+        e.preventDefault(); e.stopPropagation();
+        const cur = stCurrentStyle(type);
+        input.value = cur ? cur.name : '';
+        stCloseList(type); input.blur();
+      }
+    });
+    // Typing not committed with Enter is dropped when focus leaves. The short
+    // delay lets a click on a list item choose it first.
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        const cur = stCurrentStyle(type);
+        if (cur && document.activeElement !== input) input.value = cur.name;
+        stCloseList(type);
+      }, 150);
+    });
+    document.addEventListener('mousedown', e => {
+      if (!stEl(id + '-combo').contains(e.target)) stCloseList(type);
+    });
+  }
   stEl('st-new-name').addEventListener('input', stRefreshButtons);
   stEl('st-new-name').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !stEl('st-save').disabled) stSave();
