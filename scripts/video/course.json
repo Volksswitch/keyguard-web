@@ -54,7 +54,8 @@
       { "num": "7.10", "id": "7.10-dovetails", "title": "Getting the Dovetails Right", "learn": "Place the split, and tune the joint's fit." },
       { "num": "7.11", "id": "7.11-oa-variables", "title": "Variables in the Openings and Additions File", "learn": "Write openings that follow the grid." },
       { "num": "7.12", "id": "7.12-my-boxes", "title": "The \"My\" Openings and Additions Boxes", "learn": "Keep a design's own openings in its preset." },
-      { "num": "7.13", "id": "7.13-settings-text-or-json", "title": "Settings as Text, or as a .json File", "learn": "Choose how to write a design down or send it." }
+      { "num": "7.13", "id": "7.13-settings-text-or-json", "title": "Settings as Text, or as a .json File", "learn": "Choose how to write a design down or send it." },
+      { "num": "7.14", "id": "7.14-styles", "title": "Styles: Saving a Tablet, App or Case to Reuse", "learn": "Save a tablet and app, or a tablet and case, and copy it onto any design." }
     ] }
   ]
 }

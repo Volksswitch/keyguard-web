@@ -64,6 +64,7 @@ MAP = [
                                     '3.8-text-braille', '7.4-bar-edge-slope', '7.7-posts',
                                     '7.8-frame', '7.10-dovetails']),
     ('5.2  Skill levels', ['4.3-skill-levels']),
+    ('5.4  Styles', ['7.14-styles']),
     ('6.  Saving Designs as Presets', ['1.5-presets']),
     ('7.  Custom Openings', ['3.6-free-form']),
     ('7.1  The by eye tab', ['3.2-by-eye', '3.4-ridges-corners']),
