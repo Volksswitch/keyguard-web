@@ -12789,6 +12789,9 @@ async function stWrite(styles) {
   stStyles = styles;
 }
 
+// The window speaks only when something went wrong, or to say there is nothing
+// in it yet. What was done is in the Console, and is not repeated here (Ken,
+// 8 Dec 2026).
 function stSay(text, isError = false) {
   const m = stEl('st-msg');
   if (!m) return;
@@ -12906,7 +12909,7 @@ async function stRename(type, newName) {
     stCurrent[type] = stKey(next[i]);
     stRefreshLists();
     logLine(`Styles: renamed "${oldName}" to "${newName}" in ${STYLES_FILE}.`);
-    stSay(`Renamed "${oldName}" to "${newName}".`);
+    stSay('');   // the Console has said what happened
   } catch (e) {
     input.value = cur.name;
     stSay('Renaming the style failed: ' + e.message, true);
@@ -12956,7 +12959,7 @@ function stApply(type) {
   ogeRefresh();
   doRender();
   logLine(`Styles: applied "${st.name}" to "${project.currentPreset}".`);
-  stSay(`Applied "${st.name}". Undo takes it back; Save preset keeps it.`);
+  stSay('');   // the Console has said what happened
 }
 
 async function stSave() {
@@ -12990,7 +12993,7 @@ async function stSave() {
     logLine(`Styles: saved "${name}" (${STYLE_LABELS[type]}, ${Object.keys(values).length} settings) to ${STYLES_FILE}.`);
     stCurrent[type] = stKey(st);
     stRefreshLists();
-    stSay(`Saved "${name}".`);
+    stSay('');   // the Console has said what happened
   } catch (e) {
     stSay('Saving the style failed: ' + e.message, true);
     logLine('Styles: saving failed — ' + e.message);
@@ -13015,7 +13018,7 @@ async function stDelete(type) {
     if (next.length !== stStyles.length) await stWrite(next);
     logLine(`Styles: deleted "${st.name}" from ${STYLES_FILE}.`);
     stRefreshLists();
-    stSay(`Deleted "${st.name}".`);
+    stSay('');   // the Console has said what happened
   } catch (e) {
     stSay('Deleting the style failed: ' + e.message, true);
     logLine('Styles: deleting failed — ' + e.message);
@@ -13076,7 +13079,7 @@ async function stImport() {
     msg += '.';
     logLine('Styles: ' + msg);
     stRefreshLists();
-    stSay(msg);
+    stSay('');   // the Console has said what happened
   } catch (e) {
     stSay('Import failed: ' + e.message, true);
     logLine('Styles: import failed — ' + e.message);
