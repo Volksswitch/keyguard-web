@@ -79,9 +79,16 @@ await shot('um-presets.png', pad(await box('#cust-header'), 4));
 // ---- Figure 6: the toolbar ----
 // The strip is too long and thin to read at page width, so the label script joins its two
 // ends and leaves out the empty middle. Record where the ends are.
+// Taken at Advanced: from release 138 the ruler and Styles buttons show only there, and the
+// table under this figure describes them (8 Dec 2026). Back to Intermediate afterwards for
+// the figures that follow.
+await page.selectOption('#skill-select', 'advanced');
+await settled(800);
 await shot('um-toolbar.png', await box('#viewport-toolbar'));
 const tb = await box('#viewport-toolbar'), png = await box('#export-png'), undo = await box('#undo-btn');
 regions.toolbarCut = { leftEnd: png.x + png.w + 10 - tb.x, rightStart: undo.x - 10 - tb.x };
+await page.selectOption('#skill-select', 'intermediate');
+await settled(800);
 
 // ---- Figure 2: the keyguard over the screenshot, from the top ----
 await page.click('#view-top');

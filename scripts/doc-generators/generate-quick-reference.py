@@ -18,7 +18,7 @@ from kg_docstyle import DOCUMENTS, KgDoc, NAVY, GREY  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer Quick Reference Card.docx')
-UPDATED = 'November 27, 2026'
+UPDATED = 'December 8, 2026'
 W = [1.6, 5.7]          # two-column tables across the 7.3-inch measure
 
 d = KgDoc(footer='Keyguard Designer Quick Reference', body_pt=10, margin=0.6)
@@ -69,7 +69,10 @@ d.table(['Level', 'Shows'], [
     ['Beginner', 'The settings for a basic grid keyguard.'],
     ['Intermediate', 'Adds the screenshot, pixel measurements, more grid settings, mounting and '
      'split keyguards.'],
-    ['Advanced', 'Every setting, including frames, cell inserts and engraved text.'],
+    # Both sides of the card are full (8 Dec 2026): the ruler and Styles are named here, in
+    # one line, rather than in rows of their own, which pushed Help onto a third page.
+    ['Advanced', 'Every setting, including frames, cell inserts and engraved text, and the ruler '
+     'and Styles.'],
 ], W, size=9)
 
 d.h1('Help')

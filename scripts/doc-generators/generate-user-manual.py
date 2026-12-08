@@ -20,7 +20,7 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'December 3, 2026'
+UPDATED = 'December 8, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
@@ -266,8 +266,9 @@ d.p("The skill level decides how many settings the Customizer shows. Change it w
     "**Skill level** list below the preset box, or in Settings > General.")
 d.b("**Beginner:** the settings for a basic grid keyguard.")
 d.b("**Intermediate:** adds pixel measurements, more grid settings, mounting and split "
-    "keyguards.")
-d.b("**Advanced:** every setting, including frames, cell inserts and engraved text.")
+    "keyguards, and the Custom Openings button.")
+d.b("**Advanced:** every setting, including frames, cell inserts and engraved text, and the "
+    "ruler and Styles buttons.")
 d.p("A lower level hides settings without changing them, so a design made at Advanced keeps all "
     "its values when you switch to Beginner. At Beginner the screenshot and "
     "the pixel measurements are hidden, which is why Section 4 uses Intermediate.  You decide what "
@@ -275,6 +276,49 @@ d.p("A lower level hides settings without changing them, so a design made at Adv
 d.h2('5.3  Undo and redo')
 d.p("The curved arrows near the right end of the toolbar undo and redo changes to the settings. "
     "They work until you choose another preset or close the app.")
+d.h2('5.4  Styles')
+d.p("A style is a set of settings saved by name, so you can copy them onto another design in one "
+    "step. At the Advanced skill level, the Styles button in the toolbar opens the Styles window, "
+    "which you can leave open while you work. There are two kinds of style:")
+d.b("**Tablet and App:** what is the same for one AAC app on one tablet, such as TouchChat on an "
+    "iPad 10.")
+d.b("**Tablet and Case:** what is the same for one case on one tablet.")
+d.b("**To apply a style,** choose it in its list and click the Apply beside it. Each list is "
+    "applied on its own. The settings are copied exactly as they were saved, and Undo takes them "
+    "back. Click Save preset to keep them.")
+d.b("**To make a style,** open a design whose settings are right, choose the kind, type a name, "
+    "and click Save Style.")
+d.b("**To rename a style,** type the new name in its box and press Enter, as you rename a "
+    "preset. Delete removes the style.")
+d.b("**Import Styles…** adds the styles saved in another project folder. A style with the same "
+    "name as a different one you already have gets a number, such as EVA case (1).")
+d.p("Styles are kept in the project folder, in a file named keyguard-styles.json, so every design "
+    "in the folder can use them. Saving, renaming, applying and deleting a style are each "
+    "recorded in the Console.")
+# The two lists below are what "apply style config" prints from style-config.txt.
+d.p("A Tablet and App style holds these settings:")
+d.b("**Tablet:** type of tablet and orientation.")
+d.b("**App Layout in px, App Layout in mm and Bar Info:** all their settings.")
+d.b("**Keyguard Inset Info:** all but hide app region.")
+d.b("**Grid Info:** cell shape.")
+d.b("**Grid Special Settings:** cell edge slope, height of ridge, thickness of ridge, cell top "
+    "edge slope, cell bottom edge slope, and the top, bottom, left and right padding.")
+d.b("**Split Keyguard Info:** all but show split line.")
+d.b("**Free-form and Hybrid Keyguard Openings:** unit of measure for screen and starting corner "
+    "for screen measurements.")
+d.b("**Special Actions and Settings:** other tablet general sizes, other tablet pixel sizes and "
+    "my screen openings.")
+d.p("A Tablet and Case style holds these:")
+d.b("**Keyguard Basics:** keyguard thickness and screen area thickness.")
+d.b("**Tablet:** type of tablet, expose home button, home button edge slope, expose camera, "
+    "rotate tablet 180 degrees, add symmetric openings and expose ambient light sensors.")
+d.b("**Tablet Case, Mounting Method, Velcro Info, Clip-on Straps Info, Posts Info, Shelf Info, "
+    "Slide-in Tabs Info, Raised Tabs Info and Sloped Keyguard Edge Info:** all their settings.")
+d.b("**Keyguard Frame Info:** all but show keyguard with frame and rotate keyguard on posts.")
+d.b("**Special Actions and Settings:** the four unequal side settings, other tablet general "
+    "sizes, other tablet pixel sizes, my case openings, my case additions and my tablet openings.")
+d.p("Neither kind holds the grid's rows, columns and cell sizes, covered or merged cells, or "
+    "anything written in openings_and_additions.txt, because those belong to one layout of the app.")
 
 # =====================================================================
 d.h1('6.  Saving Designs as Presets')
@@ -310,7 +354,8 @@ d.callout("The preset file holds every design in the project. Copy it somewhere 
 d.h1('7.  Custom Openings')
 d.p("Custom Openings is for openings other than bars and the grid: a button outside the grid, a free-form "
     "app's scene, a ridge to find by touch, a rounded corner. Click the **Custom Openings** "
-    "button in the toolbar to open it. It has two tabs that show the same openings, so a change "
+    "button in the toolbar to open it; the button is there at the Intermediate and Advanced skill "
+    "levels. It has two tabs that show the same openings, so a change "
     "on one appears on the other.")
 d.h2('7.1  The by eye tab')
 d.p("On the **by eye** tab you work on the keyguard itself. Your screen openings appear as "
@@ -429,8 +474,9 @@ d.table(['Button', 'What it does'], [
     ['Show Axes', 'Shows a small marker of the x, y and z directions in the lower-left corner.'],
     ['Show grid', "Shows a grid the size of your printer's build plate beneath the keyguard. Set "
      'its size in Settings > Grid.'],
-    ['Custom Openings', 'Opens Custom Openings (Section 7).'],
-    ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3).'],
+    ['Custom Openings', 'Opens Custom Openings (Section 7). Shown at Intermediate and Advanced.'],
+    ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3). Shown at Advanced.'],
+    ['Styles', 'Applies a saved style to the design (Section 5.4). Shown at Advanced.'],
     ['STL, STL*, SVG, PNG', 'Export the design (Section 10).'],
     ['Undo, Redo', 'Undo and redo changes to the settings.'],
     ['?', 'Opens the Help menu (Section 13.1).'],
@@ -438,7 +484,7 @@ d.table(['Button', 'What it does'], [
 ], [2.0, 4.5], size=10)
 
 d.h2('9.3  Measuring the keyguard')
-d.p("The **ruler** button, to the right of Custom Openings, measures the keyguard on screen, in "
+d.p("At the Advanced skill level, the **ruler** button, to the right of Custom Openings, measures the keyguard on screen, in "
     "millimeters and in the tablet's screen pixels.")
 d.b("**Point** at a face, an edge or a curve and it lights up. Click it to keep it.")
 d.b("**A distance:** click a second face or edge. After a face, only faces parallel to it light "
@@ -638,6 +684,8 @@ for term, text in (
     ('Preset', 'A design saved by name, with all its settings.'),
     ('Project folder', 'The folder on your computer where the app reads and saves your work.'),
     ('Skill level', 'Beginner, Intermediate or Advanced: how many settings the Customizer shows.'),
+    ('Style', 'A set of settings saved by name, for a tablet and app or a tablet and case, copied '
+              'onto a design in one step.'),
     ('Slicer', 'The program that prepares a 3D file for a 3D printer.'),
     ('STL', 'The 3D file a slicer reads.'),
     ('SVG', 'The flat drawing a laser cutter reads.'),

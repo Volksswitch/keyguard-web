@@ -42,18 +42,6 @@ quietly waits forever.
 - **Why not now:** Ken, 8 Dec 2026: "skip trying to produce styles from the ready to print
   designs for now".
 
-### Styles in the User Manual
-- **Raised:** 2026-12-08 - the Styles window (release 138) shows no list of the settings a
-  style carries, on purpose; that list is for the documentation. "apply style config"
-  prints it from `style-config.txt` and the current `keyguard.scad`.
-- **What's wanted:** a Styles section in the User Manual with the two lists, at the next
-  "sync docs" after release 138. Also in 138: Measure and Styles show only at Advanced,
-  and Custom Openings at Intermediate and Advanced, so any place in the manual, the Quick
-  Reference Card or the videos that shows Measure at a lower level needs the skill level
-  named. (Checked 8 Dec 2026: no video or manual figure uses Measure, and they run at
-  Intermediate, which keeps Custom Openings.)
-- **Why not now:** the manual documents released features; 138 is not released.
-
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It
