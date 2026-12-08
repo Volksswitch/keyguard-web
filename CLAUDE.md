@@ -273,10 +273,10 @@ folder and no settings — expect to open the project again.
   `keyguard-styles.json` (`"kind": "keyguard-styles"`), never inside `keyguard.json`,
   which desktop OpenSCAD must go on reading. It must never gain a `parameterSets` key:
   in a folder without `keyguard.json`, `pickPresetsFile` adopts any `.json` that reads as
-  saved designs. Only the case list is filtered (by the tablet and orientation of the chosen
-  app style, or of the design), because `keyguard.scad` uses the case dimensions as they
-  appear on screen. A style is applied as one Undo step, settings hidden at the current skill
-  level included.
+  saved designs. **A style is just a basket of settings (Ken, 8 Dec 2026): no checking, no
+  filtering, no grouping.** Values are collected on save and put back exactly on apply; the
+  name is only a label. Applied as one Undo step, settings hidden at the current skill level
+  included.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Changing origin empties localStorage, IndexedDB and OPFS for every user**, and
