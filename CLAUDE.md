@@ -184,6 +184,7 @@ type.
 | **"bump keyguard web app"** | the ritual in `RELEASING.md` | **RELEASES THIS APP TO CLINICIANS, through the push, with no second confirmation.** For the app's OWN work. Bumps `CACHE_NAME`, finalizes the changelog, regenerates notes, writes `latest_app_version.json`, commits, pushes, then pre-bumps `APP_RELEASE`. Ken issues it only after reading `CHANGELOG.md`. The retiring sibling has its own deliberately different phrase, "patch the retiring keyguard address" — confirm which folder you are in first. |
 | **"apply release notes"** | `node scripts/apply-release-notes.mjs` | Regenerates the bundled `RELEASE_NOTES` block in `app.html` from `CHANGELOG.md`. Run after EVERY changelog edit. <1 s. |
 | **"apply skill config"** | `node scripts/apply-skill-config.mjs` | Regenerates the `SKILL_LEVEL_DESCS` and `SKILL_CONFIG` blocks in `app.html` from `skill-config.txt`, which decides which Customizer settings each skill level sees. Edit the .txt, never the generated blocks. Moved here from the sibling 17 Sep 2026 (it had stayed behind and could only write the RETIRED app). <1 s. |
+| **"apply style config"** | `node scripts/apply-style-config.mjs` | Regenerates the `STYLE_CONFIG` block in `app.html` from `style-config.txt`, which ties each Customizer section or setting to a concept (tablet, app, case, layout, design) and says which concepts each kind of style (Tablet and App, Tablet and Case) carries. Then lists what each style carries in the dev `keyguard.scad` and warns about any name it doesn't have. That listing is the documentation; the Styles window never shows it. Edit the .txt, never the generated block. <1 s. |
 | **"make video &lt;number&gt;"** | `node scripts/video/render-video.mjs scripts/video/scripts/<id>.mjs` | Makes one how-to video from its script: the real app with the sample project open, a ring on what the narration names, the narrator's voice from Azure (Conversant's Andrew, using Conversant's `.azure-key`), and a one-page guide from the same pictures. Writes `Videos/<id>.mp4`, `.srt`, `.pdf` and `.json`. **Stops if a ring points at nothing on screen**, so a moved or renamed button can't slip into a video. Takes a few minutes; run in the background. |
 | **"sync videos"** | `node scripts/video/sync-videos.mjs --publish` | **RE-MAKES EVERY VIDEO AND PUBLISHES WHAT CHANGED** (and the guide book), then checks every link. Takes a while: run it in the background and report all of it. **Run it after any app release that changes what the videos show.** Step by step, in `scripts/video/CLAUDE.md`. |
 | **"sync docs"** | the **sync-docs** skill (`.claude/skills/sync-docs/SKILL.md`): seven steps, in order | **BRINGS THE FIVE PUBLISHED DOCUMENTS IN LINE WITH THE APP AND PUBLISHES WHAT CHANGED (Ken, 27 Oct 2026)**, then checks every link. ⚠ **Never regenerate a document from `scripts/doc-generators/`:** Ken edits the Word files; every change is a surgical edit to the .docx, backed up first and mirrored in its generator. |
@@ -268,6 +269,14 @@ folder and no settings — expect to open the project again.
   reference to either, and add canvas listeners with `onCanvas()`, or they die with the old
   canvas. Test with CDP `Browser.crashGpuProcess` twice: Chrome and Edge then refuse the
   site WebGL for two minutes, and only a NEW canvas gets it back.
+- **Styles (release 138, Ken, 8 Dec 2026)** live in the project folder as
+  `keyguard-styles.json` (`"kind": "keyguard-styles"`), never inside `keyguard.json`,
+  which desktop OpenSCAD must go on reading. It must never gain a `parameterSets` key:
+  in a folder without `keyguard.json`, `pickPresetsFile` adopts any `.json` that reads as
+  saved designs. Only the case list is filtered (by the tablet and orientation of the chosen
+  app style, or of the design), because `keyguard.scad` uses the case dimensions as they
+  appear on screen. A style is applied as one Undo step, settings hidden at the current skill
+  level included.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Changing origin empties localStorage, IndexedDB and OPFS for every user**, and

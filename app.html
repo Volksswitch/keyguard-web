@@ -449,6 +449,30 @@
      on screen, so it must never open underneath it. At 1100 it sat below the
      Custom Openings panel (1200), and "discard your changes?" opened hidden
      behind the very panel it was asking about (Ken, 16 Oct 2026). */
+  /* The Styles window: non-modal like Custom Openings, so the viewport and the
+     Customizer stay usable while it is up. Draggable by its title bar. */
+  #styles-panel { position: fixed; top: 90px; left: 110px; z-index: 1200; width: 380px;
+                  display: none; flex-direction: column;
+                  background: #fafafa; border: 1px solid #888; border-radius: 4px;
+                  box-shadow: 0 8px 24px rgba(0,0,0,0.3); font-size: 12px; }
+  #styles-panel.open { display: flex; }
+  #styles-title { margin: 0; padding: 8px 12px; border-bottom: 1px solid #ccc;
+                  background: #e8e8e8; font-size: 14px; font-weight: bold;
+                  cursor: move; user-select: none; display: flex; align-items: center; }
+  #styles-title .sp { margin-left: auto; }
+  #styles-close { border: none; background: none; font-size: 16px; line-height: 1;
+                  cursor: pointer; color: #555; padding: 0 2px; }
+  #styles-body { padding: 10px 12px 12px; }
+  #styles-body .st-label { display: block; font-weight: bold; margin: 8px 0 4px; }
+  #styles-body .st-label:first-child { margin-top: 0; }
+  #styles-body .st-line { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+  #styles-body .st-line select, #styles-body .st-line input { flex: 1; min-width: 0; font-size: 12px; padding: 3px; }
+  #styles-body .st-right { justify-content: flex-end; margin-top: 8px; }
+  #styles-body .st-hint { color: #777; min-height: 0; }
+  #styles-body .st-msg { color: #333; line-height: 1.4; min-height: 1.4em; margin-top: 4px; }
+  #styles-body .st-msg.err { color: #b00; }
+  #styles-body .st-sec { border-top: 1px solid #ddd; margin-top: 10px; padding-top: 6px; }
+
   #confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35);
                      display: none; align-items: center; justify-content: center; z-index: 1300; }
   #confirm-overlay.open { display: flex; }
@@ -784,6 +808,14 @@
               <path d="M6.5 12 9 14.5M9 9.5 10.5 11M11.5 7 14 9.5M14 4.5 15.5 6"/>
             </svg>
           </button>
+          <button class="vp-btn" id="styles-btn"
+                  title="Styles: apply the saved settings for a tablet and app, or a tablet and case">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3.5 21 8 12 12.5 3 8Z"/>
+              <path d="M3 12 12 16.5 21 12"/>
+              <path d="M3 16 12 20.5 21 16"/>
+            </svg>
+          </button>
           <div class="vp-sep" id="openings-sep"></div>
           <span class="export-group">
             <button class="vp-btn" id="export-stl" title="Export as STL (3D print)">STL</button>
@@ -1062,6 +1094,44 @@
     <button id="openings-cancel">Cancel</button>
   </div>
   <div id="openings-grip" title="Resize"></div>
+</div>
+
+<div id="styles-panel" role="dialog" aria-labelledby="styles-title">
+  <div id="styles-title">Styles<span class="sp"></span><button id="styles-close" title="Close">✕</button></div>
+  <div id="styles-body">
+    <label class="st-label" for="st-app">Tablet and App Settings</label>
+    <div class="st-line">
+      <select id="st-app"></select>
+      <button id="st-app-del" title="Delete this style from the project folder" disabled>Delete</button>
+    </div>
+    <label class="st-label" for="st-case">Tablet and Case Settings</label>
+    <div class="st-line">
+      <select id="st-case"></select>
+      <button id="st-case-del" title="Delete this style from the project folder" disabled>Delete</button>
+    </div>
+    <div class="st-hint" id="st-case-hint"></div>
+    <div class="st-line st-right">
+      <button id="st-apply" disabled>Apply Settings</button>
+    </div>
+    <div class="st-msg" id="st-msg"></div>
+    <div class="st-sec">
+      <div class="st-label">Save this design's settings as a new style</div>
+      <div class="st-line">
+        <select id="st-new-kind">
+          <option value="tablet-app">Tablet and App Settings</option>
+          <option value="tablet-case">Tablet and Case Settings</option>
+        </select>
+      </div>
+      <div class="st-line">
+        <input type="text" id="st-new-name" spellcheck="false" autocomplete="off"
+               placeholder="a name, such as TouchChat on iPad 10">
+        <button id="st-save" disabled>Save Style</button>
+      </div>
+    </div>
+    <div class="st-sec st-line">
+      <button id="st-import" title="Add the styles saved in another project folder to this one">Import Styles…</button>
+    </div>
+  </div>
 </div>
 
 <script type="module">
@@ -1970,6 +2040,9 @@ const RELEASE_NOTES = {
     "You can now design for a tablet you don't have, using a screenshot from one that's nearly the same. Suppose the keyguard is for an iPad Pro 11-inch and all you have is an iPad 11th generation. Choose the Pro as the tablet, turn on include screenshot, and the app sees that the screenshot came from another tablet and asks what you want. Click Yes, make a copy that fits and it saves a copy, resized to the Pro's screen, in your project folder and leaves your original alone. The copy's name says it's a stand-in, and the app shows it again the next time you open the project. The AAC app may be laid out a little differently on the real tablet, so check your design against a real screenshot from it before you print; the app reminds you when you export.",
     "The app now tells you when your screenshot isn't the size of the selected tablet's screen. It has always stretched the picture to fit, often by too little to see. A note in the 3D view now says whether the screenshot came from a different tablet, was probably cropped or made smaller on its way to you, or is landscape when the design is portrait.",
     "With several screenshots in the folder, the app now starts with one that fits the selected tablet. It used to start with whichever came first by name. You can still choose another from the list in the 3D view."
+  ],
+  "138": [
+    "New: Styles, to start a design from settings you've already worked out. The new Styles button, to the right of the Measure button, opens a window you can leave open while you work. A Tablet and App style holds what is the same for one AAC app on one tablet (such as TouchChat on an iPad 10): the tablet, its orientation, the app's bars, inset, cell shape and slopes, padding, split line and your screen openings. A Tablet and Case style holds what is the same for one case on one tablet: the keyguard thickness, the case, how the keyguard mounts, the frame, the sloped edge and your case openings. Choose one of each, or just one, and click Apply Settings to copy them onto the design you have open. One Undo takes it all back, and Save preset keeps it. The case list shows only cases saved for the same tablet and orientation, so a case can't be applied to the wrong tablet. To make a style, open a design that's right, give the style a name, and click Save Style. Styles are kept in your project folder in a file called keyguard-styles.json, so every design in the folder can use them, and Import Styles… adds the styles from another project folder. If one you're importing has the same name as a different style you already have, it gets a number, as an imported preset does. Styles don't include the grid (rows, columns, cell sizes, merged and covered cells), because that belongs to one page layout of the app, nor anything written in openings_and_additions.txt."
   ]
 };
 const RELEASE_DATES = {
@@ -2010,6 +2083,13 @@ const RELEASE_DATES = {
   "137": "2026-12-03"
 };
 const DESIGNER_NOTES = [
+  {
+    "version": 107,
+    "date": "2026-12-03",
+    "notes": [
+      "**Pixel measurements now work on the Samsung Galaxy Tab Active 2.** The designer had the wrong number of pixels for its screen, 1920 x 1200 instead of 1280 x 800, so openings and bars measured in pixels landed in the wrong place. Designs for this tablet measured in millimeters were right and haven't changed. If you measured one in pixels, open it again and check it against your screenshot, because its openings will move."
+    ]
+  },
   {
     "version": 106,
     "date": "2026-11-27",
@@ -2544,6 +2624,76 @@ const SKILL_CONFIG = {
   ]),
 };
 // @@SKILL_CONFIG_END@@
+
+// ===== Styles: which settings each kind of style carries =====
+// Generated from style-config.txt by "apply style config"
+// (node scripts/apply-style-config.mjs). Edit the .txt, never this block.
+// @@STYLE_CONFIG_START@@
+const STYLE_CONFIG = {
+  styles: {
+    'tablet-app': ['tablet', 'app'],
+    'tablet-case': ['tablet', 'case'],
+  },
+  sections: {
+    'Tablet Case': 'case',
+    'App Layout in px': 'app',
+    'App Layout in mm': 'app',
+    'Keyguard Inset Info': 'app',
+    'Bar Info': 'app',
+    'Grid Info': 'layout',
+    'Grid Special Settings': 'layout',
+    'Mounting Method': 'case',
+    'Velcro Info': 'case',
+    'Clip-on Straps Info': 'case',
+    'Posts Info': 'case',
+    'Shelf Info': 'case',
+    'Slide-in Tabs Info': 'case',
+    'Raised Tabs Info': 'case',
+    'Keyguard Frame Info': 'case',
+    'Split Keyguard Info': 'app',
+    'Sloped Keyguard Edge Info': 'case',
+  },
+  params: {
+    'keyguard_thickness': 'case',
+    'screen_area_thickness': 'case',
+    'type_of_tablet': 'tablet',
+    'orientation': 'app',
+    'expose_home_button': 'case',
+    'home_button_edge_slope': 'case',
+    'expose_camera': 'case',
+    'rotate_tablet_180_degrees': 'case',
+    'add_symmetric_openings': 'case',
+    'expose_ambient_light_sensors': 'case',
+    'hide_app_region': 'design',
+    'cell_shape': 'app',
+    'cell_edge_slope': 'app',
+    'height_of_ridge': 'app',
+    'thickness_of_ridge': 'app',
+    'cell_top_edge_slope': 'app',
+    'cell_bottom_edge_slope': 'app',
+    'top_padding': 'app',
+    'bottom_padding': 'app',
+    'left_padding': 'app',
+    'right_padding': 'app',
+    'hide_grid_region': 'design',
+    'show_keyguard_with_frame': 'design',
+    'rotate_keyguard_on_posts': 'design',
+    'show_split_line': 'design',
+    'unit_of_measure_for_screen': 'app',
+    'starting_corner_for_screen_measurements': 'app',
+    'unequal_left_side_of_case_opening': 'case',
+    'unequal_bottom_side_of_case_opening': 'case',
+    'unequal_left_side_of_case': 'case',
+    'unequal_bottom_side_of_case': 'case',
+    'other_tablet_general_sizes': 'tablet',
+    'other_tablet_pixel_sizes': 'tablet',
+    'my_screen_openings': 'app',
+    'my_case_openings': 'case',
+    'my_case_additions': 'case',
+    'my_tablet_openings': 'case',
+  },
+};
+// @@STYLE_CONFIG_END@@
 
 function skillRank(level) {
   return SKILL_LEVELS.indexOf(level);
@@ -6035,6 +6185,7 @@ function populateFormFromPreset(presetName) {
   // Snapshot the baseline so dirty-state comparisons work
   project.baselineParams = currentFormValues();
   updateDirty();
+  stFormChanged();   // an open Styles window follows the design's tablet
 }
 
 // ===== Undo / redo history for customizer param changes =====
@@ -6095,6 +6246,7 @@ async function applyHistory(from, to) {
   updateDirty();
   isApplyingHistory = false;
   updateHistButtons();
+  stFormChanged();
   await doRender();
 }
 
@@ -7580,9 +7732,9 @@ document.getElementById('export-preset-btn').addEventListener('click', async () 
 });
 
 // ===== Pick a JSON preset file (shared by Open and Import) =====
-async function pickJsonFile() {
+async function pickJsonFile(description = 'JSON preset file') {
   const pickerOpts = {
-    types: [{ description: 'JSON preset file', accept: { 'application/json': ['.json'] } }],
+    types: [{ description, accept: { 'application/json': ['.json'] } }],
     multiple: false,
   };
   if (project && project.dirHandle) pickerOpts.startIn = project.dirHandle;
@@ -9023,6 +9175,10 @@ function updateOpeningsButton() {
   const rb = document.getElementById('ruler-btn');
   if (rb) rb.style.display = project ? '' : 'none';
   if (!project && rulerBooted) rulerSetOn(false);
+  // So is the Styles button, which needs nothing but an open project.
+  const sb = document.getElementById('styles-btn');
+  if (sb) sb.style.display = project ? '' : 'none';
+  if (!project) closeStyles();
   if (!ok) closeOpenings(false);
 }
 
@@ -12500,6 +12656,418 @@ document.addEventListener('keydown', e => {
     ogPanel.style.height = Math.max(MIN_H, Math.min(sh + (e.clientY - sy), maxH)) + 'px';
   });
   document.addEventListener('mouseup', () => { sizing = false; });
+}());
+
+// ===== Styles: saved settings for a tablet and app, or a tablet and case =====
+// (Ken, 8 Dec 2026.) A style is a set of Customizer values saved from one design
+// and applied over another in one step, which one Undo takes back. Which settings
+// each kind of style carries is STYLE_CONFIG, generated from style-config.txt;
+// sections are resolved against the keyguard file in hand, so a setting added to
+// a section in a later keyguard file joins that section's styles by itself.
+//
+// Styles live in the project folder as keyguard-styles.json, beside keyguard.json
+// and never inside it: that file is OpenSCAD's own, and desktop OpenSCAD must go
+// on reading it. The styles file has no "parameterSets", so pickPresetsFile can
+// never take it for a file of saved designs.
+//
+// Only the CASE list is filtered. A case is built for one tablet in one
+// orientation — keyguard.scad uses case_width and case_height as they appear on
+// screen and never swaps them — so the list offers only the cases saved for the
+// tablet and orientation of the chosen app style, or of the design when no app
+// style is chosen. A mismatched case cannot be chosen, so applying both never has
+// to decide whose tablet wins, and orientation is mentioned only when the list
+// comes up empty.
+//
+// Module-level state is `var` and the elements are looked up when needed:
+// updateOpeningsButton() calls closeStyles() and can run before this code has.
+var STYLES_FILE = 'keyguard-styles.json';
+var STYLES_KIND = 'keyguard-styles';
+var STYLE_LABELS = { 'tablet-app': 'Tablet and App', 'tablet-case': 'Tablet and Case' };
+var stStyles = [];        // the styles in this project's file, as last read
+var stFault = null;       // why that file could not be read; nothing is written while set
+var stForProject = null;  // the project they were read for
+function stEl(id) { return document.getElementById(id); }
+
+function stConcept(sectionName, paramName) {
+  return STYLE_CONFIG.params[paramName] || STYLE_CONFIG.sections[sectionName] || 'design';
+}
+
+// The settings a kind of style carries, in the keyguard file in hand.
+function stParamsFor(type) {
+  const concepts = STYLE_CONFIG.styles[type] || [];
+  const out = [];
+  if (!project || !project.customizer) return out;
+  for (const sec of project.customizer) {
+    for (const p of sec.params) if (concepts.includes(stConcept(sec.name, p.name))) out.push(p.name);
+  }
+  return out;
+}
+
+// Which tablet a set of values describes. Each "other tablet" is its own tablet,
+// told apart by its sizes.
+function stTabletKey(v) {
+  const t = String(v.type_of_tablet ?? '');
+  const squeeze = s => String(s ?? '').replace(/\s+/g, '');
+  return t === 'other tablet'
+    ? `${t}|${squeeze(v.other_tablet_general_sizes)}|${squeeze(v.other_tablet_pixel_sizes)}`
+    : t;
+}
+// A case style is for one orientation; an app style carries its own.
+const stOrientation = st => st.type === 'tablet-case' ? st.orientation : (st.values.orientation ?? st.orientation);
+// Two styles can share a name only if they can never appear in the same list.
+function stSameSlot(a, b) {
+  if (a.type !== b.type || stTabletKey(a.values) !== stTabletKey(b.values)) return false;
+  return a.type !== 'tablet-case' || a.orientation === b.orientation;
+}
+const stKey = st => [st.type, stTabletKey(st.values), st.type === 'tablet-case' ? st.orientation : '',
+                     st.name.toLowerCase()].join('\u0001');
+const stByName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+
+function stParse(text) {
+  let j;
+  try { j = JSON.parse(text); } catch (e) { return { fault: `it is not valid JSON (${e.message}).` }; }
+  if (j && j.parameterSets) return { fault: 'it is a file of saved designs, not of styles.' };
+  if (!j || j.kind !== STYLES_KIND || !Array.isArray(j.styles)) return { fault: 'it is not a file of keyguard styles.' };
+  const styles = [];
+  let bad = 0;
+  for (const s of j.styles) {
+    const ok = s && STYLE_CONFIG.styles[s.type] && typeof s.name === 'string' && s.name.trim()
+      && s.values && typeof s.values === 'object' && !Array.isArray(s.values);
+    if (!ok) { bad++; continue; }
+    const values = {};
+    for (const [k, v] of Object.entries(s.values)) values[k] = String(v);
+    styles.push({ type: s.type, name: s.name.trim(), orientation: String(s.orientation ?? values.orientation ?? ''),
+                  savedAt: s.savedAt || null, designerVersion: s.designerVersion ?? null, values });
+  }
+  return { styles, bad };
+}
+
+function stFileText(styles) {
+  const out = styles.map(s => {
+    const values = {};
+    for (const k of Object.keys(s.values).sort((a, b) => a.localeCompare(b))) values[k] = s.values[k];
+    return { type: s.type, name: s.name, orientation: s.orientation, savedAt: s.savedAt,
+             designerVersion: s.designerVersion, values };
+  });
+  return JSON.stringify({ kind: STYLES_KIND, version: 1, styles: out }, null, 4) + '\n';
+}
+
+// Read the project's styles afresh. A missing file is simply no styles yet.
+async function stLoad() {
+  stStyles = []; stFault = null; stForProject = project;
+  if (!project || !project.dirHandle) return;
+  let text;
+  try {
+    const fh = await project.dirHandle.getFileHandle(STYLES_FILE);
+    text = await (await fh.getFile()).text();
+  } catch (e) {
+    if (e && e.name === 'NotFoundError') return;
+    stFault = `it could not be read (${e.message}).`;
+    return;
+  }
+  const r = stParse(text);
+  if (r.fault) stFault = r.fault; else stStyles = r.styles;
+}
+
+async function stWritable() {
+  const h = project && project.dirHandle;
+  if (!h) return false;
+  if ((await h.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
+  return (await h.requestPermission({ mode: 'readwrite' })) === 'granted';
+}
+
+async function stWrite(styles) {
+  const fh = await project.dirHandle.getFileHandle(STYLES_FILE, { create: true });
+  const w = await fh.createWritable();
+  await w.write(stFileText(styles));
+  await w.close();
+  stStyles = styles;
+}
+
+function stSay(text, isError = false) {
+  const m = stEl('st-msg');
+  if (!m) return;
+  m.textContent = text || '';
+  m.classList.toggle('err', !!isError);
+}
+function stSayFault() {
+  stSay(`${STYLES_FILE} in this folder can't be used: ${stFault} Styles can't be saved, `
+    + `deleted or imported until it is repaired or removed.`, true);
+}
+
+function stSelected(selectId) {
+  const v = stEl(selectId).value;
+  return v ? (stStyles.find(s => stKey(s) === v) || null) : null;
+}
+
+// The tablet and orientation the case list follows.
+function stCaseTarget() {
+  const app = stSelected('st-app');
+  const v = app ? app.values : allParamValues();
+  return { tablet: stTabletKey(v), tabletName: v.type_of_tablet || 'this tablet',
+           orientation: app ? stOrientation(app) : String(v.orientation ?? '') };
+}
+
+function stRefreshLists() {
+  const appSel = stEl('st-app'), caseSel = stEl('st-case');
+  if (!appSel || !project) return;
+  const keepApp = appSel.value, keepCase = caseSel.value;
+
+  appSel.textContent = '';
+  appSel.append(new Option('— none —', ''));
+  const groups = new Map();
+  for (const s of stStyles.filter(s => s.type === 'tablet-app')) {
+    const t = s.values.type_of_tablet || '(no tablet)';
+    if (!groups.has(t)) groups.set(t, []);
+    groups.get(t).push(s);
+  }
+  for (const t of [...groups.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
+    const og = document.createElement('optgroup');
+    og.label = t;
+    for (const s of groups.get(t).sort(stByName)) og.append(new Option(s.name, stKey(s)));
+    appSel.append(og);
+  }
+  appSel.value = stStyles.some(s => stKey(s) === keepApp) ? keepApp : '';
+
+  const tgt = stCaseTarget();
+  const cases = stStyles.filter(s => s.type === 'tablet-case' && stTabletKey(s.values) === tgt.tablet
+                                     && s.orientation === tgt.orientation).sort(stByName);
+  caseSel.textContent = '';
+  caseSel.append(new Option('— none —', ''));
+  for (const s of cases) caseSel.append(new Option(s.name, stKey(s)));
+  caseSel.value = cases.some(s => stKey(s) === keepCase) ? keepCase : '';
+  stEl('st-case-hint').textContent =
+    (!cases.length && stStyles.some(s => s.type === 'tablet-case'))
+      ? `No case styles saved for ${tgt.tabletName} in ${tgt.orientation}.` : '';
+  stRefreshButtons();
+}
+
+function stRefreshButtons() {
+  if (!stEl('st-app')) return;
+  const canWrite = !!(project && project.dirHandle) && !stFault;
+  const app = stSelected('st-app'), cas = stSelected('st-case');
+  stEl('st-apply').disabled = !project || (!app && !cas);
+  stEl('st-app-del').disabled = !canWrite || !app;
+  stEl('st-case-del').disabled = !canWrite || !cas;
+  stEl('st-save').disabled = !canWrite || !stEl('st-new-name').value.trim();
+  stEl('st-import').disabled = !canWrite;
+}
+
+async function openStyles() {
+  if (!project) return;
+  stEl('styles-panel').classList.add('open');
+  await stLoad();
+  stRefreshLists();
+  if (stFault) stSayFault();
+  else if (!project.dirHandle) stSay('Styles are kept in the project folder, and this project was not opened from a folder.', true);
+  else if (!stStyles.length) stSay('No styles are saved in this project folder yet. Save one below, or import the styles of another project.');
+  else stSay('');
+}
+
+function closeStyles() {
+  const p = stEl('styles-panel');
+  if (p) p.classList.remove('open');
+}
+
+// Called whenever the design's values change under the window (an edit, a preset
+// switch, Undo, another project): the case list follows the design's tablet.
+function stFormChanged() {
+  const p = stEl('styles-panel');
+  if (!p || !p.classList.contains('open')) return;
+  if (stForProject !== project) { openStyles(); return; }
+  stRefreshLists();
+}
+
+function stApply() {
+  if (!project) return;
+  if (ogPanel.classList.contains('open')) {
+    stSay('Close Custom Openings first (Save or Cancel), then apply the style.', true);
+    return;
+  }
+  const chosen = [stSelected('st-app'), stSelected('st-case')].filter(Boolean);
+  if (!chosen.length) return;
+  const known = new Set(project.customizer.flatMap(s => s.params.map(p => p.name)));
+  const vals = allParamValues();
+  const left = new Set();
+  for (const st of chosen) {
+    for (const [k, v] of Object.entries(st.values)) {
+      if (known.has(k)) vals[k] = v; else left.add(k);
+    }
+  }
+  applyValuesToForm(vals);
+  captureHiddenValues(vals);      // settings this skill level hides are set too
+  updateDirty();
+  commitHistory();                // one Undo takes the whole style back
+  ogSyncScreenUnits();
+  ogeRefresh();
+  doRender();
+  const names = chosen.map(s => `"${s.name}"`).join(' and ');
+  logLine(`Styles: applied ${names} to "${project.currentPreset}".`
+    + (left.size ? ` Left out ${left.size} setting(s) this keyguard file does not have: ${[...left].join(', ')}.` : ''));
+  stSay(`Applied ${names}. Undo takes it back; Save preset keeps it.`);
+  stRefreshLists();
+}
+
+async function stSave() {
+  if (!project) return;
+  const nameEl = stEl('st-new-name');
+  const name = nameEl.value.trim();
+  const type = stEl('st-new-kind').value;
+  if (!name || !STYLE_CONFIG.styles[type]) return;
+  if (!(await stWritable())) { stSay('The browser did not allow writing to the project folder.', true); return; }
+  try {
+    await stLoad();
+    if (stFault) { stSayFault(); return; }
+    const all = allParamValues();
+    const values = {};
+    for (const n of stParamsFor(type)) values[n] = String(all[n] ?? '');
+    const st = { type, name, orientation: String(all.orientation ?? ''), savedAt: new Date().toISOString(),
+                 designerVersion: parseDesignerVersion(project.scadText), values };
+    const clash = stStyles.findIndex(s => stKey(s) === stKey(st));
+    if (clash >= 0) {
+      const replace = await askConfirm({
+        title: 'Replace style?',
+        message: `This project already has a ${STYLE_LABELS[type]} style called "${stStyles[clash].name}" `
+          + `for ${all.type_of_tablet}. Replace it with this design's settings?`,
+        ok: 'Replace', cancel: 'Cancel' });
+      if (!replace) return;
+    }
+    const next = stStyles.slice();
+    if (clash >= 0) next[clash] = st; else next.push(st);
+    await stWrite(next);
+    nameEl.value = '';
+    logLine(`Styles: saved "${name}" (${STYLE_LABELS[type]}, ${Object.keys(values).length} settings) to ${STYLES_FILE}.`);
+    stRefreshLists();
+    const sel = stEl(type === 'tablet-app' ? 'st-app' : 'st-case');
+    if ([...sel.options].some(o => o.value === stKey(st))) { sel.value = stKey(st); stRefreshLists(); }
+    stSay(`Saved "${name}".`);
+  } catch (e) {
+    stSay('Saving the style failed: ' + e.message, true);
+    logLine('Styles: saving failed — ' + e.message);
+  }
+}
+
+async function stDelete(selectId) {
+  const st = stSelected(selectId);
+  if (!st) return;
+  const sure = await askConfirm({
+    title: 'Delete style?',
+    message: `Delete the ${STYLE_LABELS[st.type]} style "${st.name}" from this project folder? `
+      + `Designs it was applied to keep their settings. This cannot be undone.`,
+    ok: 'Delete', cancel: 'Cancel' });
+  if (!sure) return;
+  if (!(await stWritable())) { stSay('The browser did not allow writing to the project folder.', true); return; }
+  try {
+    const key = stKey(st);
+    await stLoad();
+    if (stFault) { stSayFault(); return; }
+    const next = stStyles.filter(s => stKey(s) !== key);
+    if (next.length !== stStyles.length) await stWrite(next);
+    logLine(`Styles: deleted "${st.name}" from ${STYLES_FILE}.`);
+    stRefreshLists();
+    stSay(`Deleted "${st.name}".`);
+  } catch (e) {
+    stSay('Deleting the style failed: ' + e.message, true);
+    logLine('Styles: deleting failed — ' + e.message);
+  }
+}
+
+// Add another project's styles to this one. A style already here is skipped; one
+// whose name is taken here by a different style gets the next free number, as an
+// imported preset does: "EVA case (1)", "EVA case (2)".
+async function stImport() {
+  if (!project) return;
+  // Permission BEFORE the picker: the picker uses up the click that allows asking.
+  if (!(await stWritable())) { stSay('The browser did not allow writing to the project folder.', true); return; }
+  let picked;
+  try {
+    picked = await pickJsonFile('Keyguard styles file');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    stSay('Import failed: ' + e.message, true);
+    return;
+  }
+  try {
+    if (picked.handle) {
+      let mine = null;
+      try { mine = await project.dirHandle.getFileHandle(STYLES_FILE); } catch {}
+      if (mine && await picked.handle.isSameEntry(mine)) {
+        stSay(`That is this project's own ${STYLES_FILE}, so there is nothing to import.`);
+        return;
+      }
+    }
+    const r = stParse(picked.text);
+    if (r.fault) { stSay(`"${picked.name}" can't be imported: ${r.fault}`, true); return; }
+    await stLoad();
+    if (stFault) { stSayFault(); return; }
+    const next = stStyles.slice();
+    let added = 0, numbered = 0, already = 0;
+    for (const st of r.styles) {
+      const slot = next.filter(s => stSameSlot(s, st));
+      const lower = st.name.toLowerCase();
+      const isCopyName = n => n.toLowerCase() === lower
+        || (n.toLowerCase().startsWith(lower + ' (') && /^\(\d+\)$/.test(n.slice(st.name.length + 1)));
+      if (slot.some(s => isCopyName(s.name) && sameValues(s.values, st.values))) { already++; continue; }
+      let name = st.name;
+      const taken = n => slot.some(s => s.name.toLowerCase() === n.toLowerCase());
+      if (taken(name)) {
+        let n = 1;
+        while (taken(`${st.name} (${n})`)) n++;
+        name = `${st.name} (${n})`;
+        numbered++;
+      }
+      next.push({ ...st, name });
+      added++;
+    }
+    if (added) await stWrite(next);
+    let msg = `Imported ${added} style(s) from "${picked.name}"`;
+    if (numbered) msg += `, ${numbered} given a number because this project already has a different style of that name`;
+    if (already) msg += `; skipped ${already} already here`;
+    if (r.bad) msg += `; ignored ${r.bad} damaged entr${r.bad === 1 ? 'y' : 'ies'}`;
+    msg += '.';
+    logLine('Styles: ' + msg);
+    stRefreshLists();
+    stSay(msg);
+  } catch (e) {
+    stSay('Import failed: ' + e.message, true);
+    logLine('Styles: import failed — ' + e.message);
+  }
+}
+
+(function wireStyles() {
+  stEl('styles-btn').addEventListener('click', () => {
+    if (stEl('styles-panel').classList.contains('open')) closeStyles(); else openStyles();
+  });
+  stEl('styles-close').addEventListener('click', closeStyles);
+  stEl('st-app').addEventListener('change', () => { stSay(''); stRefreshLists(); });
+  stEl('st-case').addEventListener('change', () => { stSay(''); stRefreshButtons(); });
+  stEl('st-apply').addEventListener('click', stApply);
+  stEl('st-app-del').addEventListener('click', () => stDelete('st-app'));
+  stEl('st-case-del').addEventListener('click', () => stDelete('st-case'));
+  stEl('st-new-name').addEventListener('input', stRefreshButtons);
+  stEl('st-new-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !stEl('st-save').disabled) stSave();
+  });
+  stEl('st-save').addEventListener('click', stSave);
+  stEl('st-import').addEventListener('click', stImport);
+  container.addEventListener('change', e => { if (e.target.dataset.paramName) stFormChanged(); });
+
+  // Drag by the title bar, kept on screen.
+  const panel = stEl('styles-panel');
+  let dragging = false, ox = 0, oy = 0;
+  stEl('styles-title').addEventListener('mousedown', e => {
+    if (e.target.id === 'styles-close') return;
+    dragging = true;
+    ox = e.clientX - panel.offsetLeft;
+    oy = e.clientY - panel.offsetTop;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    panel.style.left = Math.max(0, Math.min(e.clientX - ox, window.innerWidth - panel.offsetWidth)) + 'px';
+    panel.style.top  = Math.max(0, Math.min(e.clientY - oy, window.innerHeight - panel.offsetHeight)) + 'px';
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
 }());
 
 // ===== Ruler: measure between parallel faces or edges, or a curve's radius =====

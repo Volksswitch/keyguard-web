@@ -1,6 +1,6 @@
 # Keyguard Designer (web) — Security Overview for IT
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-08_
 
 This document is written for IT / information-security teams evaluating whether the
 **Keyguard Designer** web app is safe for clinicians to use on managed workstations.
@@ -192,7 +192,8 @@ them are to the single origin you allowlisted.
   visits). The app does **not** and **cannot** silently scan the filesystem or read
   files outside the chosen folder. It writes into that folder only the project's own
   files: the saved designs, when a design is saved; the openings-and-additions file,
-  when openings are edited in the app; a copy of the clinician's settings, when they
+  when openings are edited in the app; the saved styles (`keyguard-styles.json`), when
+  a style is saved, deleted or imported; a copy of the clinician's settings, when they
   ask for one; a resized copy of a screenshot already in the folder, when they ask for
   one (made in the browser and saved under a new name, with the original unchanged); and the designer file and starter files described in §4.
 - **Standard file names.** The designer file is always named `keyguard.scad` and the

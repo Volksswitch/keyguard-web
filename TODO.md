@@ -22,6 +22,34 @@ quietly waits forever.
 
 ## Open
 
+### Variables in the "my … openings" settings
+- **Raised:** 2026-12-08 - Ken, while specifying Styles. He wants to explore using
+  variables in the `my_screen_openings`, `my_case_openings`, `my_case_additions` and
+  `my_tablet_openings` settings on their own.
+- **What's wanted:** not yet specified; an exploration first.
+- **Why not now:** Ken asked for it to be explored separately from the Styles feature.
+
+### Styles: ready-to-print styles, and openings kept in openings_and_additions.txt
+- **Raised:** 2026-12-08 - while designing Styles. The ready-to-print collection
+  (`OTS Designs/ready_to_print_designs`, 292 presets named "tablet - case - app layout")
+  could be the source of a published set of styles. But its case and app openings live in
+  `openings_and_additions.txt` files under `Cases and App Specifics`, not in the
+  "my … openings" settings, and a style copies only settings, so the openings would have to
+  be converted into those settings first.
+- **Also:** saving a style from a design whose openings are in the folder's
+  `openings_and_additions.txt` silently leaves those openings out. A warning when saving
+  was suggested.
+- **Why not now:** Ken, 8 Dec 2026: "skip trying to produce styles from the ready to print
+  designs for now".
+
+### Styles in the User Manual
+- **Raised:** 2026-12-08 - the Styles window (release 138) shows no list of the settings a
+  style carries, on purpose; that list is for the documentation. "apply style config"
+  prints it from `style-config.txt` and the current `keyguard.scad`.
+- **What's wanted:** a Styles section in the User Manual with the two lists, at the next
+  "sync docs" after release 138.
+- **Why not now:** the manual documents released features; 138 is not released.
+
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It

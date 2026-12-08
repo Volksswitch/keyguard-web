@@ -1,0 +1,122 @@
+# ================================================================
+# Keyguard Designer — Style Configuration
+# ================================================================
+# Ties every Customizer setting to the CONCEPT it describes, and says which
+# concepts each kind of style carries. The Styles window (the button to the
+# right of the Measure button) copies exactly these settings.
+#
+# After saving, say "apply style config", which runs:
+#   node scripts/apply-style-config.mjs
+# That rewrites the STYLE_CONFIG block in app.html and lists, for each kind of
+# style, the settings it carries in the current keyguard.scad. That list is the
+# documentation: the Styles window itself never shows it.
+# ================================================================
+
+# Concepts:
+#   tablet  the tablet itself — carried by BOTH kinds of style
+#   app     the AAC app on that tablet (TouchChat, LAMP WFL, ...)
+#   case    the case the tablet sits in, and how the keyguard mounts to it
+#   layout  one page layout of an app (84 locations, merged cells, ...) —
+#           no style carries it yet
+#   design  everything else: belongs to the one design. The default for
+#           any section or setting not named below.
+#
+# A setting takes the concept of its own line under [params] if it has one,
+# otherwise the concept of its section. So a NEW setting added to a section
+# in a later keyguard.scad joins that section's styles automatically.
+# View-only switches (hide ... region, show ...) are tagged design: they say
+# how to look at a design, not what it is.
+
+
+# ---------------------------------------------------------------
+# Kinds of style, and the concepts each one carries
+# ---------------------------------------------------------------
+
+[styles]
+tablet-app  = tablet, app
+tablet-case = tablet, case
+
+
+# ---------------------------------------------------------------
+# Sections
+# ---------------------------------------------------------------
+
+[sections]
+Tablet Case                              = case
+App Layout in px                         = app
+App Layout in mm                         = app
+Keyguard Inset Info                      = app
+Bar Info                                 = app
+Grid Info                                = layout
+Grid Special Settings                    = layout
+Mounting Method                          = case
+Velcro Info                              = case
+Clip-on Straps Info                      = case
+Posts Info                               = case
+Shelf Info                               = case
+Slide-in Tabs Info                       = case
+Raised Tabs Info                         = case
+Keyguard Frame Info                      = case
+Split Keyguard Info                      = app
+Sloped Keyguard Edge Info                = case
+
+
+# ---------------------------------------------------------------
+# Settings that differ from their section (or whose section is design)
+# ---------------------------------------------------------------
+
+[params]
+# Keyguard Basics
+keyguard_thickness                       = case
+screen_area_thickness                    = case
+
+# Tablet
+type_of_tablet                           = tablet
+orientation                              = app
+expose_home_button                       = case
+home_button_edge_slope                   = case
+expose_camera                            = case
+rotate_tablet_180_degrees                = case
+add_symmetric_openings                   = case
+expose_ambient_light_sensors             = case
+
+# Keyguard Inset Info
+hide_app_region                          = design
+
+# Grid Info
+cell_shape                               = app
+
+# Grid Special Settings
+cell_edge_slope                          = app
+height_of_ridge                          = app
+thickness_of_ridge                       = app
+cell_top_edge_slope                      = app
+cell_bottom_edge_slope                   = app
+top_padding                              = app
+bottom_padding                           = app
+left_padding                             = app
+right_padding                            = app
+hide_grid_region                         = design
+
+# Keyguard Frame Info
+show_keyguard_with_frame                 = design
+rotate_keyguard_on_posts                 = design
+
+# Split Keyguard Info
+show_split_line                          = design
+
+# Free-form and Hybrid Keyguard Openings
+unit_of_measure_for_screen               = app
+starting_corner_for_screen_measurements  = app
+
+# Special Actions and Settings
+unequal_left_side_of_case_opening        = case
+unequal_bottom_side_of_case_opening      = case
+unequal_left_side_of_case                = case
+unequal_bottom_side_of_case              = case
+other_tablet_general_sizes               = tablet
+other_tablet_pixel_sizes                 = tablet
+my_screen_openings                       = app
+my_case_openings                         = case
+my_case_additions                        = case
+my_tablet_openings                       = case
