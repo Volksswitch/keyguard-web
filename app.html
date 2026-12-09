@@ -2090,7 +2090,7 @@ const RELEASE_NOTES = {
     "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
   ],
   "139": [
-    "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box. It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
+    "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
   ]
 };
 const RELEASE_DATES = {
@@ -9664,7 +9664,10 @@ function ogExNote(td, inp, row, key, grid, vals) {
   const warn = isPx ? ogMMWarning(st.text) : '';
   if (warn) add('og-exwarn', warn);
   if (st.err) add('og-exbad', st.err);
-  else if (st.v !== undefined) add('og-exval', `= ${ogFmt(Number(st.v.toFixed(isPx ? 0 : 2)))}`);
+  // With the unit the box is in (Ken, 9 Dec 2026): case openings are always mm.
+  else if (st.v !== undefined) {
+    add('og-exval', `= ${ogFmt(Number(st.v.toFixed(isPx ? 0 : 2)))} ${isPx ? 'px' : 'mm'}`);
+  }
 }
 
 function ogRenderGrid(grid) {
