@@ -2090,7 +2090,7 @@ const RELEASE_NOTES = {
     "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
   ],
   "139": [
-    "Snap on the \"by eye\" tab now lines up any part of a shape with any line. When you move a shape, its middle, each of its edges, and the ends of a ridge or a support can each line up with the middle or the edges of the screen, the grid or another opening, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame. Until now edges lined up only with edges, and middles only with middles. So you can now put the side of a ridge on the middle of the grid, or an opening's center exactly on the right edge of the screen. Whichever line is nearest wins, the dashed line says which it is, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. When you size a shape by one of its handles, or drag the end of a ridge or a support, only the edge or end you are dragging lines up, with whichever line is nearest; the middle of the shape does not.",
+    "Snap on the \"by eye\" tab now lines up any part of a shape with any line. When you move a shape, its middle, each of its edges, and the ends of a ridge or a support can each line up with the middle or the edges of the screen, the grid or another opening, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame. Until now edges lined up only with edges, and middles only with middles. So you can now put the side of a ridge on the middle of the grid, or an opening's center exactly on the right edge of the screen. Whichever line is nearest wins, the dashed line says which it is, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. Sizes and positions Snap builds from two lines are written as simply as they can be: an opening from the middle of the screen to its right edge is sw/2 wide, not sw-(sw/2), and the note under that width now says \"middle of screen to right edge of screen\" instead of wrongly calling it the width of the screen. When you size a shape by one of its handles, or drag the end of a ridge or a support, only the edge or end you are dragging lines up, with whichever line is nearest; the middle of the shape does not.",
     "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. A name that Snap writes on the \"by eye\" tab now shows the same way: the box shows it as it is saved, such as sw or gb, instead of a number, and the line underneath gives the number and says which line it is, such as \"= 207.79 mm, right edge of screen\". It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
   ]
 };
@@ -10159,7 +10159,8 @@ function ogFlipRows(rows, span, unit) {
       if (n.y) m.y = { t: flip(n.y.t), part: n.y.part };
       if (n.sy) m.sy = { lo: flip(n.sy.lo), hi: flip(n.sy.hi) };
       if (m.y && m.y.t === '0' && !m.sy) delete m.y;      // 0 needs no name
-      row.named = Object.keys(m).length ? m : undefined;
+      delete m.ly;                    // rewritten from the other corner anyway
+      row.named = ogNamedKept(m);
     }
   }
   return letGo;
@@ -10603,6 +10604,12 @@ function ogExDropMoved(row, vals) {
     if (st && st.v !== undefined && !(k in held)) ogExSet(row, k, undefined);
   }
 }
+// A name record as kept: undefined when nothing is named, and without the
+// older-wording mark (lx, ly) of an axis that no longer has a name.
+function ogNamedKept(n) {
+  for (const A of ['x', 'y']) if (!n[A] && !n['s' + A]) delete n['l' + A];
+  return Object.keys(n).length ? n : undefined;
+}
 // A box written as an expression is not also named by Snap.
 function ogExClean(row) {
   if (!row.ex || !row.named) return;
@@ -10612,7 +10619,7 @@ function ogExClean(row) {
     const sk = ogSizeKey(row, A);
     if (sk && ogExText(row, sk) !== undefined) delete n['s' + A];
   }
-  row.named = Object.keys(n).length ? n : undefined;
+  row.named = ogNamedKept(n);
 }
 // The texts to write for a row's expressions: all of them with `keepBad`, else
 // those that can be worked out (or can't be checked yet). One the keyguard file
@@ -10771,16 +10778,23 @@ function ogJoin(base, sign, term) {
 }
 // The size from line lo to line hi (lo left or below hi), or null if it can't
 // be written. gr-gl is written gw, which it is by definition.
-function ogSizeExpr(axis, origin, lo, hi) {
+// The texts as written before 9 Dec 2026 (ogSizeExprLong, ogPosExprLong) are
+// still recognised when a file is read; Snap now writes them in their simplest
+// form (ogSimplest).
+function ogSizeExprLong(axis, origin, lo, hi) {
   const [a, b] = ogDir(axis, origin) > 0 ? [hi, lo] : [lo, hi];   // a - b
   if (a === b || a === '0') return null;
   if (b === '0') return a;
   if (a === 'gr' && b === 'gl') return 'gw';
   return `${ogWrap(a)}-${ogWrap(b)}`;
 }
+function ogSizeExpr(axis, origin, lo, hi) {
+  const e = ogSizeExprLong(axis, origin, lo, hi);
+  return e === null ? null : ogSimplest(e);
+}
 // The position text that puts `part` of the row on line t; S is the row's size
 // along the axis as text.
-function ogPosExpr(row, axis, origin, t, part, S) {
+function ogPosExprLong(row, axis, origin, t, part, S) {
   const s = ogDir(axis, origin);
   if (ogAxisRole(row, axis) === 'along') {
     if (part === 'lo') return t;
@@ -10788,6 +10802,138 @@ function ogPosExpr(row, axis, origin, t, part, S) {
   }
   if (part === 'mid') return t;
   return ogJoin(t, part === 'lo' ? s : -s, ogTerm(S, true));
+}
+const ogPosExpr = (row, axis, origin, t, part, S) =>
+  ogSimplest(ogPosExprLong(row, axis, origin, t, part, S));
+
+// ---- Writing Snap's sums simply (Ken, 9 Dec 2026) ----------------------------
+// Snap builds a size or a position by putting lines and sizes together, which can
+// read oddly: from the middle of the screen to its right edge is sw-(sw/2), and
+// the middle of that sw/2+(sw-(sw/2))/2. Here such a sum is written as the
+// fewest names and numbers that say the same — sw/2 and 3*sw/4 — using plain
+// arithmetic and the one thing true of every design, gr = gl + gw. Only ever
+// applied to what Snap builds, never to a clinician's own typing. A sum is left
+// exactly as built unless the simpler one is shorter in names and numbers, and
+// works out the same for any values of its names (checked with the panel's own
+// evaluator); anything other than adding names, and multiplying or dividing them
+// by numbers, is left alone.
+function ogSimplest(text) {
+  if (typeof text !== 'string' || !/[A-Za-z_]/.test(text)) return text;
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  const fr = (n, d = 1) => {
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d);
+    n /= g; d /= g;
+    if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d) || d > 1e9) throw 0;
+    return [n, d];
+  };
+  const fadd = (a, b) => fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+  const fmul = (a, b) => fr(a[0] * b[0], a[1] * b[1]);
+  // A sum as { c: constant, t: Map name → coefficient }, every number a fraction.
+  const order = [];
+  const lin = (c, t = new Map()) => ({ c, t });
+  const plus = (A, B, k = [1, 1]) => {
+    const t = new Map(A.t);
+    for (const [n, v] of B.t) {
+      const s = fadd(t.get(n) || [0, 1], fmul(v, k));
+      if (s[0]) t.set(n, s); else t.delete(n);
+    }
+    return lin(fadd(A.c, fmul(B.c, k)), t);
+  };
+  const scale = (A, k) => plus(lin([0, 1]), A, k);
+  let p;
+  try {
+    const s = text.replace(/\s+/g, '');
+    let i = 0;
+    const expr = () => {
+      let v = term();
+      while (s[i] === '+' || s[i] === '-') { const sg = s[i++] === '-' ? -1 : 1; v = plus(v, term(), [sg, 1]); }
+      return v;
+    };
+    const term = () => {
+      let v = unary();
+      while (s[i] === '*' || s[i] === '/') {
+        const op = s[i++], w = unary();
+        if (op === '*') {
+          if (!w.t.size) v = scale(v, w.c); else if (!v.t.size) v = scale(w, v.c); else throw 0;
+        } else {
+          if (w.t.size || !w.c[0]) throw 0;
+          v = scale(v, fr(w.c[1], w.c[0]));
+        }
+      }
+      return v;
+    };
+    const unary = () => {
+      if (s[i] === '-') { i++; return scale(unary(), [-1, 1]); }
+      if (s[i] === '+') { i++; return unary(); }
+      if (s[i] === '(') { i++; const v = expr(); if (s[i++] !== ')') throw 0; return v; }
+      const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)) || /^[A-Za-z_]\w*/.exec(s.slice(i));
+      if (!m) throw 0;
+      i += m[0].length;
+      if (/^[A-Za-z_]/.test(m[0])) {
+        if (!order.includes(m[0])) order.push(m[0]);
+        return lin([0, 1], new Map([[m[0], [1, 1]]]));
+      }
+      const [w, f = ''] = m[0].split('.');
+      return lin(fr(Number((w || '0') + f), 10 ** f.length));
+    };
+    p = expr();
+    if (i !== s.length) throw 0;
+  } catch (e) { return text; }
+
+  const fmtC = c => String(Number((c[0] / c[1]).toFixed(6)));
+  const render = (L, grouped) => {
+    const names = order.concat(['gl', 'gr', 'gw'].filter(n => !order.includes(n))).filter(n => L.t.has(n));
+    const parts = names.map(n => [L.t.get(n), n]);
+    // Lead with a name added rather than taken away: gr-gw/4, not -gw/4+gr.
+    const lead = parts.findIndex(([v]) => v[0] > 0);
+    if (lead > 0) parts.unshift(...parts.splice(lead, 1));
+    if (L.c[0]) parts.push([L.c, null]);
+    if (!parts.length) return '0';
+    let q = 1;
+    if (grouped) {
+      q = parts[0][0][1];
+      if (q === 1 || parts.length < 2 || L.c[0] || parts.some(([v]) => v[1] !== q)) return null;
+    }
+    const str = parts.map(([v, n], k) => {
+      const neg = v[0] < 0, a = Math.abs(v[0]), d = grouped ? 1 : v[1];
+      let body;
+      if (!n) body = fmtC([a, v[1]]);
+      else body = (a === 1 ? n : `${a}*${n}`) + (d === 1 ? '' : `/${d}`);
+      return (neg ? '-' : k ? '+' : '') + body;
+    }).join('');
+    return grouped ? `(${str})/${q}` : str;
+  };
+  const weight = t => (t.match(/[A-Za-z_]\w*|\d+\.?\d*|\.\d+/g) || []).length;
+  // gr = gl + gw: the same sum with any one of the three taken out.
+  const forms = [p];
+  const id = lin([0, 1], new Map([['gr', [1, 1]], ['gl', [-1, 1]], ['gw', [-1, 1]]]));   // = 0
+  if (['gl', 'gr', 'gw'].some(n => p.t.has(n))) {
+    for (const [n, sg] of [['gr', -1], ['gl', 1], ['gw', 1]]) {
+      const k = p.t.get(n);
+      if (k) forms.push(plus(p, id, fmul(k, [sg, 1])));
+    }
+  }
+  let best = text;
+  for (const L of forms) {
+    for (const g of [false, true]) {
+      const c = render(L, g);
+      if (c === null) continue;
+      if (weight(c) < weight(best) || (weight(c) === weight(best) && best !== text && c.length < best.length)) best = c;
+    }
+  }
+  if (best === text) return text;
+  // Worked out by the panel's own evaluator, for two sets of made-up values
+  // (with gr = gl + gw), the simple form must give what the built one gives.
+  for (const seed of [1, 2]) {
+    const v = Object.create(null);
+    order.forEach((n, k) => { v[n] = 17.3 * seed + 5.1 * k + k * k * 0.7; });
+    for (const n of ['gl', 'gw']) if (!(n in v)) v[n] = 11.9 * seed + n.length;
+    v.gr = v.gl + v.gw;
+    const a = ogEval(text, v), b = ogEval(best, v);
+    if (a === null || b === null || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(a))) return text;
+  }
+  return best;
 }
 // The texts a row is written with: {x, y, w, h, len} for the fields named, each
 // absent when the field is a plain number.
@@ -10804,12 +10950,13 @@ function ogRowTexts(row, origin, E = {}) {
     const spanKey = role === 'along' ? 'len' : role === 'across' ? 'th'
                   : row.shape === 'c' ? 'h' : A === 'x' ? 'w' : 'h';
     let S = E[spanKey] !== undefined ? E[spanKey] : ogFmt(ogAxisSpan(row, A) || 0);
+    const long = !!n['l' + A];
     if (sk && sz) {
-      const e = ogSizeExpr(A, origin, sz.lo, sz.hi);
+      const e = (long ? ogSizeExprLong : ogSizeExpr)(A, origin, sz.lo, sz.hi);
       if (e) { out[sk] = e; S = e; }
     }
     const p = n[A];
-    if (p) out[A] = ogPosExpr(row, A, origin, p.t, p.part, S);
+    if (p) out[A] = (long ? ogPosExprLong : ogPosExpr)(row, A, origin, p.t, p.part, S);
   }
   return out;
 }
@@ -10832,29 +10979,38 @@ function ogDecodeNames(row, raw, origin, vals) {
     const sk = ogSizeKey(row, A);
     if (!role) { if (raw[A] !== undefined) return null; continue; }
     const tpls = ogTemplates(A, vals);
-    let sizeOpts = [null];
-    if (sk && raw[sk] !== undefined) {
-      sizeOpts = [];
-      for (const lo of tpls) for (const hi of tpls) {
-        if (ogSizeExpr(A, origin, lo, hi) === raw[sk]) sizeOpts.push({ lo, hi });
-      }
-      if (!sizeOpts.length) return null;
-    }
+    // Written simply (from 9 Dec 2026) or as Snap wrote it before then.
     let found = false;
-    for (const so of sizeOpts) {
-      const S = so ? ogSizeExpr(A, origin, so.lo, so.hi) : ogFmt(ogAxisSpan(row, A) || 0);
-      if (raw[A] === undefined) {
-        if (so) named['s' + A] = so;
-        found = true;
-        break;
+    // One read in the older wording keeps it (named.lx / named.ly), since it may
+    // be what the clinician typed; once Snap places the shape again, it is
+    // written simply.
+    for (const [sizeFn, posFn, long] of [[ogSizeExpr, ogPosExpr, false], [ogSizeExprLong, ogPosExprLong, true]]) {
+      let sizeOpts = [null];
+      if (sk && raw[sk] !== undefined) {
+        sizeOpts = [];
+        for (const lo of tpls) for (const hi of tpls) {
+          if (sizeFn(A, origin, lo, hi) === raw[sk]) sizeOpts.push({ lo, hi });
+        }
+        if (!sizeOpts.length) continue;
       }
-      for (const t of tpls) {
-        for (const part of ['mid', 'lo', 'hi']) {
-          if (ogPosExpr(row, A, origin, t, part, S) !== raw[A]) continue;
-          named[A] = { t, part };
+      for (const so of sizeOpts) {
+        const S = so ? sizeFn(A, origin, so.lo, so.hi) : ogFmt(ogAxisSpan(row, A) || 0);
+        if (raw[A] === undefined) {
           if (so) named['s' + A] = so;
+          if (long && so) named['l' + A] = true;
           found = true;
           break;
+        }
+        for (const t of tpls) {
+          for (const part of ['mid', 'lo', 'hi']) {
+            if (posFn(row, A, origin, t, part, S) !== raw[A]) continue;
+            named[A] = { t, part };
+            if (so) named['s' + A] = so;
+            if (long) named['l' + A] = true;
+            found = true;
+            break;
+          }
+          if (found) break;
         }
         if (found) break;
       }
@@ -10984,7 +11140,7 @@ function ogTypedOver(row, key) {
     if (key === 'x' || key === 'y') delete n[key];
     if (key === 'w' || (key === 'len' && row.ang === 0)) delete n.sx;
     if (key === 'h' || (key === 'len' && row.ang === 90)) delete n.sy;
-    row.named = Object.keys(n).length ? n : undefined;
+    row.named = ogNamedKept(n);
   }
   const g = ogNameGeom();
   if (g && row.named) ogNameRow(row, g);
@@ -11047,7 +11203,10 @@ function ogNamedNote(row, key, origin) {
   if (!sz || ogSizeKey(row, A) !== key) return '';
   const lo = ogLineWords(sz.lo, A, origin), hi = ogLineWords(sz.hi, A, origin);
   const of = s => s.replace(/^.* of /, '');
-  if (of(lo) === of(hi)) return `= ${A === 'x' ? 'width' : 'height'} of ${of(lo)}`;
+  // Edge to edge of one thing is its width or height; from its middle, it isn't.
+  if (of(lo) === of(hi) && !/^middle/.test(lo) && !/^middle/.test(hi)) {
+    return `= ${A === 'x' ? 'width' : 'height'} of ${of(lo)}`;
+  }
   return `= ${lo} to ${hi}`;
 }
 
