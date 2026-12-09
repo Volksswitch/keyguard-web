@@ -1114,7 +1114,7 @@
       <button id="oge-add-support" type="button" title="Then click on the keyguard for a 10 mm support, or drag to draw one across an opening">+ Support</button>
       <button id="oge-add-arc" type="button" title="Then click one of the ringed square corners to round it, or drag from it to set how much">+ Rounded corner</button>
       <button id="oge-del" type="button" title="Delete the selected opening(s)">Delete</button>
-      <label id="oge-snap-label" title="Line shapes up with the middle of the screen, the grid or another opening, and their edges, or their middle, with the edges of the screen, the grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
+      <label id="oge-snap-label" title="Line shapes up with the middle of the screen, the grid or another opening, and their edges, or their middle, with the edges of the screen, the grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. Sizing by a handle lines up only the edge or end you drag, with any of those lines. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
     </div>
     <div id="oge-blocked"></div>
    </div>
@@ -2090,7 +2090,7 @@ const RELEASE_NOTES = {
     "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
   ],
   "139": [
-    "Snap on the \"by eye\" tab now also lines up the middle of a shape with an edge. A shape's middle used to line up only with the middle of the screen, the grid or another opening. It now lines up with their edges too, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame, so you can put an opening's center exactly on the right edge of the screen or the top of the grid. The dashed line says which edge, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. The middle of a ridge or a support lines up with edges the same way. Edges still line up with edges, and whichever line is nearest wins.",
+    "Snap on the \"by eye\" tab now also lines up the middle of a shape with an edge. A shape's middle used to line up only with the middle of the screen, the grid or another opening. It now lines up with their edges too, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame, so you can put an opening's center exactly on the right edge of the screen or the top of the grid. The dashed line says which edge, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. The middle of a ridge or a support lines up with edges the same way. Edges still line up with edges when you move a shape, and whichever line is nearest wins. When you size a shape by one of its handles, or drag the end of a ridge or a support, only the edge or end you are dragging lines up now, with whichever line is nearest, a middle or an edge; the middle of the shape no longer does.",
     "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. A name that Snap writes on the \"by eye\" tab now shows the same way: the box shows it as it is saved, such as sw or gb, instead of a number, and the line underneath gives the number and says which line it is, such as \"= 207.79 mm, right edge of screen\". It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
   ]
 };
@@ -11332,43 +11332,39 @@ function ogeSnapMove(drag, dx, dy, g, ev, lockX, lockY) {
   return { dx, dy };
 }
 
-// Sizing by a handle: where to treat the pointer as being, so that the shape's
-// middle lands on a middle line, or the edge being dragged lands on an edge,
-// whichever is nearer. The side not dragged stays put, so the middle moves at
-// half the handle's pace. Not when Ctrl sizes about the middle (it stays where
-// it is), nor on a corner whose proportions are held, where one side is worked
-// out from the other.
+// Sizing by a handle: where to treat the pointer as being, so that the edge
+// being dragged lands on the nearest line, a middle line or an edge line alike.
+// Only the handle snaps (Ken, 9 Dec 2026): the shape's middle, which moves at
+// half the handle's pace, no longer does. Not when Ctrl sizes about the middle,
+// nor on a corner whose proportions are held, where one side is worked out from
+// the other.
 function ogeSnapResize(row, drag, p, g, ev) {
   if (ev.ctrlKey || ev.metaKey) return p;
-  const pos = drag.pos, b = drag.model;
+  const pos = drag.pos;
   const hasW = pos.indexOf('w') >= 0, hasE = pos.indexOf('e') >= 0;
   const hasS = pos.indexOf('s') >= 0, hasN = pos.indexOf('n') >= 0;
   const horiz = hasE || hasW, vert = hasN || hasS;
   if (horiz && vert && (ev.shiftKey || row.shape === 'c')) return p;
   const L = ogeDragLines(drag, g), tol = ogeSnapTol(g, p), q = { ...p };
-  const side = (v, fixed, lines, elines) => {
-    // The middle onto a middle line or an edge line.
-    const mid = ogeNearer(ogeSnapShift([(v + fixed) / 2], lines, tol, 'middle'),
-                          ogeSnapShift([(v + fixed) / 2], elines, tol, 'edge'));
-    const edge = ogeSnapShift([v], elines, tol, 'edge');
-    const s = ogeNearer(mid, edge);
-    return !s ? null : { to: v + (s === mid ? 2 * s.d : s.d), at: s.at, kind: s.kind };
+  const side = (v, lines, elines) => {
+    const s = ogeNearer(ogeSnapShift([v], lines, tol, 'middle'), ogeSnapShift([v], elines, tol, 'edge'));
+    return !s ? null : { to: v + s.d, at: s.at, kind: s.kind };
   };
   if (horiz) {
-    const s = side(p.x, hasE ? b.cx - b.w / 2 : b.cx + b.w / 2, L.xs, L.ex);
+    const s = side(p.x, L.xs, L.ex);
     if (s) { q.x = s.to; ogeGuides.push({ axis: 'x', at: s.at, kind: s.kind }); }
   }
   if (vert) {
-    const s = side(p.y, hasN ? b.cy - b.h / 2 : b.cy + b.h / 2, L.ys, L.ey);
+    const s = side(p.y, L.ys, L.ey);
     if (s) { q.y = s.to; ogeGuides.push({ axis: 'y', at: s.at, kind: s.kind }); }
   }
   return q;
 }
 
 // Dragging a ridge's or support's end: where to treat the pointer as being, so
-// that the dragged end lands on a middle line or an edge, or the middle lands on
-// a middle line, along the way it runs — so a support can be stopped exactly at
-// an opening's wall. `row` has already been drawn to the pointer once, which
+// that the dragged end lands on a middle line or an edge along the way it runs,
+// so a support can be stopped exactly at an opening's wall. Only the end snaps,
+// never the middle (Ken, 9 Dec 2026). `row` has already been drawn to the pointer once, which
 // settles that way. Only across or up and down; Ctrl, which holds the middle, is
 // left alone.
 function ogeSnapLineEnd(row, drag, p, g, ev) {
@@ -11378,12 +11374,9 @@ function ogeSnapLineEnd(row, drag, p, g, ev) {
   if (!axis) return p;
   const L = ogeDragLines(drag, g), tol = ogeSnapTol(g, p);
   const lines = axis === 'x' ? L.xs : L.ys, elines = axis === 'x' ? L.ex : L.ey;
-  const v = p[axis], f = drag.fixed[axis];
+  const v = p[axis];
   const end = ogeNearer(ogeSnapShift([v], lines, tol, 'middle'), ogeSnapShift([v], elines, tol, 'edge'));
-  const mid = ogeNearer(ogeSnapShift([(v + f) / 2], lines, tol, 'middle'),
-                        ogeSnapShift([(v + f) / 2], elines, tol, 'edge'));
-  const pick = (end && (!mid || Math.abs(end.d) <= Math.abs(mid.d))) ? { to: v + end.d, at: end.at, kind: end.kind }
-             : mid ? { to: v + 2 * mid.d, at: mid.at, kind: mid.kind } : null;
+  const pick = end ? { to: v + end.d, at: end.at, kind: end.kind } : null;
   if (!pick) return p;
   ogeGuides.push({ axis, at: pick.at, kind: pick.kind });
   return { ...p, [axis]: pick.to };
