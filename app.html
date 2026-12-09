@@ -2090,7 +2090,7 @@ const RELEASE_NOTES = {
     "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
   ],
   "139": [
-    "Snap on the \"by eye\" tab now lines up any part of a shape with any line. When you move a shape, its middle, each of its edges, and the ends of a ridge or a support can each line up with the middle or the edges of the screen, the grid or another opening, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame. Until now edges lined up only with edges, and middles only with middles. So you can now put the side of a ridge on the middle of the grid, or an opening's center exactly on the right edge of the screen. Whichever line is nearest wins, the dashed line says which it is, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. Sizes and positions Snap builds from two lines are written as simply as they can be: an opening from the middle of the screen to its right edge is sw/2 wide, not sw-(sw/2), and the note under that width now says \"middle of screen to right edge of screen\" instead of wrongly calling it the width of the screen. When you size a shape by one of its handles, or drag the end of a ridge or a support, only the edge or end you are dragging lines up, with whichever line is nearest; the middle of the shape does not.",
+    "Snap on the \"by eye\" tab now lines up any part of a shape with any line. When you move a shape, its middle, each of its edges, and the ends of a ridge or a support can each line up with the middle or the edges of the screen, the grid or another opening, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame. Until now edges lined up only with edges, and middles only with middles. So you can now put the side of a ridge on the middle of the grid, or an opening's center exactly on the right edge of the screen. Whichever line is nearest wins, the dashed line says which it is, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. Sizes and positions Snap builds from two lines are written as simply as they can be: an opening from the middle of the screen to its right edge is sw/2 wide, not sw-(sw/2). One written the long way by an earlier release is shown the short way when you open Custom Openings, and saved that way when you next save there; any other sum of your own, such as cw*2, is left exactly as you typed it. And the note under that width now says \"middle of screen to right edge of screen\" instead of wrongly calling it the width of the screen. When you size a shape by one of its handles, or drag the end of a ridge or a support, only the edge or end you are dragging lines up, with whichever line is nearest; the middle of the shape does not.",
     "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. A name that Snap writes on the \"by eye\" tab now shows the same way: the box shows it as it is saved, such as sw or gb, instead of a number, and the line underneath gives the number and says which line it is, such as \"= 207.79 mm, right edge of screen\". It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
   ]
 };
@@ -10159,8 +10159,7 @@ function ogFlipRows(rows, span, unit) {
       if (n.y) m.y = { t: flip(n.y.t), part: n.y.part };
       if (n.sy) m.sy = { lo: flip(n.sy.lo), hi: flip(n.sy.hi) };
       if (m.y && m.y.t === '0' && !m.sy) delete m.y;      // 0 needs no name
-      delete m.ly;                    // rewritten from the other corner anyway
-      row.named = ogNamedKept(m);
+      row.named = Object.keys(m).length ? m : undefined;
     }
   }
   return letGo;
@@ -10604,12 +10603,6 @@ function ogExDropMoved(row, vals) {
     if (st && st.v !== undefined && !(k in held)) ogExSet(row, k, undefined);
   }
 }
-// A name record as kept: undefined when nothing is named, and without the
-// older-wording mark (lx, ly) of an axis that no longer has a name.
-function ogNamedKept(n) {
-  for (const A of ['x', 'y']) if (!n[A] && !n['s' + A]) delete n['l' + A];
-  return Object.keys(n).length ? n : undefined;
-}
 // A box written as an expression is not also named by Snap.
 function ogExClean(row) {
   if (!row.ex || !row.named) return;
@@ -10619,7 +10612,7 @@ function ogExClean(row) {
     const sk = ogSizeKey(row, A);
     if (sk && ogExText(row, sk) !== undefined) delete n['s' + A];
   }
-  row.named = ogNamedKept(n);
+  row.named = Object.keys(n).length ? n : undefined;
 }
 // The texts to write for a row's expressions: all of them with `keepBad`, else
 // those that can be worked out (or can't be checked yet). One the keyguard file
@@ -10950,13 +10943,12 @@ function ogRowTexts(row, origin, E = {}) {
     const spanKey = role === 'along' ? 'len' : role === 'across' ? 'th'
                   : row.shape === 'c' ? 'h' : A === 'x' ? 'w' : 'h';
     let S = E[spanKey] !== undefined ? E[spanKey] : ogFmt(ogAxisSpan(row, A) || 0);
-    const long = !!n['l' + A];
     if (sk && sz) {
-      const e = (long ? ogSizeExprLong : ogSizeExpr)(A, origin, sz.lo, sz.hi);
+      const e = ogSizeExpr(A, origin, sz.lo, sz.hi);
       if (e) { out[sk] = e; S = e; }
     }
     const p = n[A];
-    if (p) out[A] = (long ? ogPosExprLong : ogPosExpr)(row, A, origin, p.t, p.part, S);
+    if (p) out[A] = ogPosExpr(row, A, origin, p.t, p.part, S);
   }
   return out;
 }
@@ -10981,9 +10973,10 @@ function ogDecodeNames(row, raw, origin, vals) {
     const tpls = ogTemplates(A, vals);
     // Written simply (from 9 Dec 2026) or as Snap wrote it before then.
     let found = false;
-    // One read in the older wording keeps it (named.lx / named.ly), since it may
-    // be what the clinician typed; once Snap places the shape again, it is
-    // written simply.
+    // One read in the older wording is written simply from then on (Ken, 9 Dec
+    // 2026: "Shorten on open"), as the same name record — but only if the short
+    // form works out to exactly the same number in this design; otherwise the
+    // row is kept as typed.
     for (const [sizeFn, posFn, long] of [[ogSizeExpr, ogPosExpr, false], [ogSizeExprLong, ogPosExprLong, true]]) {
       let sizeOpts = [null];
       if (sk && raw[sk] !== undefined) {
@@ -10997,7 +10990,6 @@ function ogDecodeNames(row, raw, origin, vals) {
         const S = so ? sizeFn(A, origin, so.lo, so.hi) : ogFmt(ogAxisSpan(row, A) || 0);
         if (raw[A] === undefined) {
           if (so) named['s' + A] = so;
-          if (long && so) named['l' + A] = true;
           found = true;
           break;
         }
@@ -11006,7 +10998,6 @@ function ogDecodeNames(row, raw, origin, vals) {
             if (posFn(row, A, origin, t, part, S) !== raw[A]) continue;
             named[A] = { t, part };
             if (so) named['s' + A] = so;
-            if (long) named['l' + A] = true;
             found = true;
             break;
           }
@@ -11014,7 +11005,19 @@ function ogDecodeNames(row, raw, origin, vals) {
         }
         if (found) break;
       }
-      if (found) break;
+      if (found) {
+        if (long) {
+          const texts = ogRowTexts({ ...row, named: { ...named } }, origin);
+          // The same number, to far below anything a printer or the panel shows.
+          const same = k => {
+            if (raw[k] === undefined || texts[k] === undefined) return true;
+            const a = ogEval(texts[k], vals), b = ogEval(raw[k], vals);
+            return a !== null && b !== null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+          };
+          if (![A, sk].filter(Boolean).every(same)) return null;
+        }
+        break;
+      }
     }
     if (!found) return null;
   }
@@ -11140,7 +11143,7 @@ function ogTypedOver(row, key) {
     if (key === 'x' || key === 'y') delete n[key];
     if (key === 'w' || (key === 'len' && row.ang === 0)) delete n.sx;
     if (key === 'h' || (key === 'len' && row.ang === 90)) delete n.sy;
-    row.named = ogNamedKept(n);
+    row.named = Object.keys(n).length ? n : undefined;
   }
   const g = ogNameGeom();
   if (g && row.named) ogNameRow(row, g);
