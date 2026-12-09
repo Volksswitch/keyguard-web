@@ -595,7 +595,16 @@ if (echo_dims=="yes") echo("__KG_DIMS__", swm=swm, shm=shm, awm=awm, ahm=ahm, sa
                            koy0=has_frame ? kg_slide[1] - ((mount_keyguard_with=="posts" && post_overhang > 0)
                                                            ? kg_post_cl + post_hole_dia/2 : keyguard_height/2) : undef,
                            koy1=has_frame ? kg_slide[1] + ((mount_keyguard_with=="posts")
-                                                           ? max(keyguard_height/2, kg_post_cl + post_hole_dia/2) : keyguard_height/2) : undef);
+                                                           ? max(keyguard_height/2, kg_post_cl + post_hole_dia/2) : keyguard_height/2) : undef,
+                           // and every name the "my ... openings" settings accept, with the
+                           // value this render gives it, in the unit and from the corner
+                           // named alongside. The web app's Custom Openings panel works out
+                           // any expression a clinician types with these, exactly as this
+                           // file will, so it can draw the opening and check the names
+                           // (Ken, 9 Dec 2026). Keep these last on the line: the apps read
+                           // the fields above by name, and these hold the same names.
+                           vunit=unit_of_measure_for_screen, vcorner=starting_corner_for_screen_measurements,
+                           vnames=RESOLVE_NAMES, vvals=RESOLVE_VALUES);
 
 // IMPORTANT — DECLARATION ORDER IN THIS SECTION
 // ----------------------------------------------
@@ -615,7 +624,7 @@ if (echo_dims=="yes") echo("__KG_DIMS__", swm=swm, shm=shm, awm=awm, ahm=ahm, sa
 //   tablet selection → screen/case geometry → grid geometry → bar geometry →
 //   cell geometry → opening/addition helpers → mounting geometry → text/SVG helpers
 
-keyguard_designer_version = 107; //*****************************
+keyguard_designer_version = 108; //*****************************
 
 
 // Boolean shorthands for the most-used string comparisons.
@@ -1838,8 +1847,8 @@ ttao =
 // All variables that can be used in the openings an additions file called out here for Customizer parameters
 // Put this *above* where you parse user input.
 // Add every variable name you want resolvable.
-RESOLVE_NAMES  = ["ab","ah","at","aw","bcoh","bp","bw","c_cr","c_h","c_w","ccr","ch","cloc","cmd","cmh","cmw","cocr","coh","cow","ctsd","cw","gb","gh","gl","gr","gt","gw","hbd","hbh","hbw","hloc","hor","hrw","kcr","kh","kw","lcbb","lcbh","lcow","lmbb","lmbh","lmbt","lp","mpp","nc","nr","ppm","r180","rp","sbb","sbh","sew","sh","shp","sw","swm","swp","sxo","syo","tcr","th","tor","tp","tw","ucbb","ucbh","umbb","umbh","vrw","xols","xors","yobs","yots"];
-RESOLVE_VALUES = [ab,ah,at,aw,bcoh,bp,bw,c_cr,c_h,c_w,ccr,ch,cloc,cmd,cmh,cmw,cocr,coh,cow,ctsd,cw,gb,gh,gl,gr,gt,gw,hbd,hbh,hbw,hloc,hor,hrw,kcr,kh,kw,lcbb,lcbh,lcow,lmbb,lmbh,lmbt,lp,mpp,nc,nr,ppm,r180,rp,sbb,sbh,sew,sh,shp,sw,awm,swp,sxo,syo,tcr,th,tor,tp,tw,ucbb,ucbh,umbb,umbh,vrw,xols,xors,yobs,yots]; 
+RESOLVE_NAMES  = ["ab","ah","at","aw","bcoh","bp","bw","c_cr","c_h","c_w","ccr","ch","cloc","cmd","cmh","cmw","cocr","coh","cow","ctsd","cw","gb","gh","gl","gr","gt","gw","hbd","hbh","hbw","hloc","hor","hrw","kcr","kh","kw","lcbb","lcbh","lcow","lmbb","lmbh","lmbt","lp","mpp","nc","nr","ppm","r180","rp","sat","sbb","sbh","sew","sh","shp","sw","swm","swp","sxo","syo","tcr","th","tor","tp","tw","ucbb","ucbh","umbb","umbh","vrw","xols","xors","yobs","yots"];
+RESOLVE_VALUES = [ab,ah,at,aw,bcoh,bp,bw,c_cr,c_h,c_w,ccr,ch,cloc,cmd,cmh,cmw,cocr,coh,cow,ctsd,cw,gb,gh,gl,gr,gt,gw,hbd,hbh,hbw,hloc,hor,hrw,kcr,kh,kw,lcbb,lcbh,lcow,lmbb,lmbh,lmbt,lp,mpp,nc,nr,ppm,r180,rp,sat,sbb,sbh,sew,sh,shp,sw,awm,swp,sxo,syo,tcr,th,tor,tp,tw,ucbb,ucbh,umbb,umbh,vrw,xols,xors,yobs,yots]; 
 
 m_s_o = parse_user_vector(my_screen_openings, /*strict=*/true);
 m_c_o = parse_user_vector(my_case_openings, /*strict=*/true);

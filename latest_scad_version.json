@@ -1,13 +1,22 @@
 {
-  "version": 107,
-  "scad_filename": "keyguard_v107.scad",
-  "scad_url": "./keyguard_v107.scad",
+  "version": 108,
+  "scad_filename": "keyguard_v108.scad",
+  "scad_url": "./keyguard_v108.scad",
   "oa_filename": "openings_and_additions.txt",
   "oa_url": "./openings_and_additions.txt",
   "notes": [
-    "**Pixel measurements now work on the Samsung Galaxy Tab Active 2.** The designer had the wrong number of pixels for its screen, 1920 x 1200 instead of 1280 x 800, so openings and bars measured in pixels landed in the wrong place. Designs for this tablet measured in millimeters were right and haven't changed. If you measured one in pixels, open it again and check it against your screenshot, because its openings will move."
+    "**New variable sat: the screen area thickness.** You can use it in the \"my … openings\" settings and in `openings_and_additions.txt`. The notes in `openings_and_additions.txt` no longer list rh, which had stopped working.",
+    "The designer now tells the Keyguard Designer web app the value of every variable you can use in the \"my … openings\" settings, so its Custom Openings panel can show and draw an opening written with any of them, and check the names you type. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
   ],
   "history": [
+    {
+      "version": 108,
+      "date": "2026-12-09",
+      "notes": [
+        "**New variable sat: the screen area thickness.** You can use it in the \"my … openings\" settings and in `openings_and_additions.txt`. The notes in `openings_and_additions.txt` no longer list rh, which had stopped working.",
+        "The designer now tells the Keyguard Designer web app the value of every variable you can use in the \"my … openings\" settings, so its Custom Openings panel can show and draw an opening written with any of them, and check the names you type. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
+      ]
+    },
     {
       "version": 107,
       "date": "2026-12-03",
@@ -183,14 +192,6 @@
         "\"First two layers only\" now applies to the keyguard **frame** as well as the keyguard, so you can print a quick two-layer test of a frame to check its fit before committing to the full print. It carries through to the two halves of a split frame as well.",
         "Fixed: with the number of rows or columns set to 0 there is no grid, so \"hide the grid region\" now leaves your design alone. It used to cut out the area the grid *would* have occupied.",
         "\"Hide the grid region\" and \"hide the screen region\" now apply to the keyguard **frame** as well as the keyguard. Previously the frame kept that material even though the keyguard had it removed."
-      ]
-    },
-    {
-      "version": 84,
-      "date": "2026-08-05",
-      "notes": [
-        "Removed `tab1-4` from the list of case addition shapes in `openings_and_additions.txt`. The designer has never supported a shape by that name, so asking for one simply produced nothing.",
-        "If you use a case addition shape name the designer doesn't recognise, it now tells you so instead of quietly leaving that item out of your design."
       ]
     }
   ]

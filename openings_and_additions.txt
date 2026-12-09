@@ -175,7 +175,7 @@ These special variables can be used to locate openings and place additions relat
 	kh	keyguard height - specified in Keyguard Frame Info
 	kw	keyguard width - specified in Keyguard Frame Info
 	kcr	keyguard corner radius - specified in Keyguard Frame Info
-	rh	rail height (also keyguard thickness)
+	sat	screen area thickness
 	hrw	horizontal rail width
 	vrw	vertical rail width
 
