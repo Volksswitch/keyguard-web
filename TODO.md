@@ -47,10 +47,11 @@ quietly waits forever.
   box marked red with a plain reason, and Save refused until it is fixed, since an unknown
   name stops the keyguard rendering. A warning when a camera or home-button name (always
   mm) is used in a pixel design. Clinicians' own variables (`c1 = gw/nc`) left out at first.
-- **`rh` DECIDED (Ken, 2026-12-09): "sat is the right one for rh".** `rh` is dropped from
-  openings_and_additions.txt, `sat` (screen area thickness, never more than the keyguard
-  thickness) is documented in its place and is resolvable in the settings. `kt` was not
-  asked for.
+- **`rh` DECIDED (Ken, 2026-12-09): "we don't have to provide a 'rail height' variable at
+  all. sat can be provided but it should be described as screen area thickness."** `rh` is
+  gone from openings_and_additions.txt; `sat` is resolvable in the settings and described
+  only as "screen area thickness" (notes, Insert a name). No rail-height variable of any
+  name; `kt` was not asked for.
 - **BUILT 2026-12-09, unreleased:** keyguard file v108 (local commit eec16f7 in its own
   repo) reports every name in the dims echo and adds `sat`; the panel takes names and
   sums in the grid tab's boxes, with Insert a name, the worked-out number, red boxes that
