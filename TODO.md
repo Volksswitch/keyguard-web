@@ -38,12 +38,15 @@ quietly waits forever.
   it and keep the name when saving. Needs a keyguard release; older keyguard files keep
   today's behavior. (Rejected: keeping expressions as unevaluated text, which can't be
   shown on the "by eye" tab.)
-- **Still to settle with Ken:** where names may be typed (proposed: the "pixels or
-  millimeters" boxes only); an "insert a name" list grouped as the notes group them; the
-  worked-out number shown beside an expression; checking each expression as it is typed,
-  since an unknown name stops the keyguard rendering; a warning for the camera and
-  home-button names (always mm) in a pixel design; clinicians' own variables (`c1 = gw/nc`)
-  left out at first.
+- **Also DECIDED (Ken, 2026-12-09, "use your leans"):** names may be typed in the
+  "pixels or millimeters" boxes only; the "by eye" tab keeps writing names through Snap,
+  and dragging off a line writes a plain number (Undo brings the name back). An "insert a
+  name" list beside the boxes, grouped as the notes group them, each name described in
+  words (screen names for screen openings, case names for case openings). The worked-out
+  number shown faintly beside an expression. Each expression checked as it is typed, the
+  box marked red with a plain reason, and Save refused until it is fixed, since an unknown
+  name stops the keyguard rendering. A warning when a camera or home-button name (always
+  mm) is used in a pixel design. Clinicians' own variables (`c1 = gw/nc`) left out at first.
 - **`rh` in openings_and_additions.txt is stale:** no variable of that name exists in the
   keyguard file any more, so it fails in the file as well as in the settings. Its note says
   "also keyguard thickness", which today is `kt`; screen area thickness is `sat`. Neither
