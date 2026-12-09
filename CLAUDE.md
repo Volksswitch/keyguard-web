@@ -279,6 +279,16 @@ folder and no settings — expect to open the project again.
   included.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
+- **Names and sums in Custom Openings (Ken, 9 Dec 2026, keyguard file v108).** The echo
+  ends with `vunit`, `vcorner`, `vnames` (= `RESOLVE_NAMES`) and `vvals` (=
+  `RESOLVE_VALUES`), kept LAST because the apps find the other fields by name and these
+  hold the same names. The panel checks and works out any typed expression with them
+  (`ogExprCheck` mirrors the keyguard file's own evaluator: no exponents, no unknown
+  names, only plain-number values usable), keeps it in `row.ex`, and writes it as typed.
+  A name added to `RESOLVE_NAMES` is usable in the panel at once; give it a line in
+  `OG_NAME_GROUPS` (and `OG_MM_NAMES` if always millimeters) so Insert a name lists it.
+  Without the four fields the panel behaves exactly as before (number boxes, eight line
+  names). Expressions let go to numbers on a change of screen unit or starting corner.
 - **Changing origin empties localStorage, IndexedDB and OPFS for every user**, and
   `FileSystemDirectoryHandle` cannot cross origins at all. This is what the whole
   migration hand-off exists to work around — never treat an origin change as routine.

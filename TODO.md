@@ -47,10 +47,21 @@ quietly waits forever.
   box marked red with a plain reason, and Save refused until it is fixed, since an unknown
   name stops the keyguard rendering. A warning when a camera or home-button name (always
   mm) is used in a pixel design. Clinicians' own variables (`c1 = gw/nc`) left out at first.
-- **`rh` in openings_and_additions.txt is stale:** no variable of that name exists in the
-  keyguard file any more, so it fails in the file as well as in the settings. Its note says
-  "also keyguard thickness", which today is `kt`; screen area thickness is `sat`. Neither
-  `kt` nor `sat` is usable in the settings today. Ken to decide which to document and add.
+- **`rh` DECIDED (Ken, 2026-12-09): "sat is the right one for rh".** `rh` is dropped from
+  openings_and_additions.txt, `sat` (screen area thickness, never more than the keyguard
+  thickness) is documented in its place and is resolvable in the settings. `kt` was not
+  asked for.
+- **BUILT 2026-12-09, unreleased:** keyguard file v108 (local commit eec16f7 in its own
+  repo) reports every name in the dims echo and adds `sat`; the panel takes names and
+  sums in the grid tab's boxes, with Insert a name, the worked-out number, red boxes that
+  stop Save, and the millimeters-in-pixels warning (local commit in this repo). Release
+  order: "bump keyguard web app" (139) first, since "bump keyguard designer" refuses while
+  the app has unreleased work; then "bump keyguard designer" (v108). Release 139 with v107
+  works as before, and names switch on when v108 arrives. Then "sync videos" and "sync
+  docs": with v108 the grid tab's boxes have no spinner arrows and there is a new button.
+  Delete this entry once both are released, keeping the deferral below.
+- **Still deferred:** clinicians' own variables (`c1 = gw/nc`), which the settings can't
+  define. Why not now: Ken left them out of the first version (2026-12-09).
 
 ### Styles: ready-to-print styles, and openings kept in openings_and_additions.txt
 - **Raised:** 2026-12-08 - while designing Styles. The ready-to-print collection

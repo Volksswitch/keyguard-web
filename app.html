@@ -361,7 +361,27 @@
   .og-table th { text-align: left; font-weight: normal; color: #666; font-size: 11px;
                  padding: 2px 4px; border-bottom: 1px solid #ddd; white-space: nowrap; }
   .og-table td { padding: 2px 4px; }
-  .og-table input[type=number] { width: 74px; font-size: 12px; padding: 2px 4px; }
+  .og-table input[type=number], .og-table input[type=text] { width: 74px; font-size: 12px; padding: 2px 4px; }
+  /* A name or a sum typed into a box (keyguard file v108 and later): what it
+     works out to, faintly underneath; red with the reason when the keyguard
+     file couldn't work it out; amber when it mixes millimeters into pixels. */
+  .og-table input.og-bad { border: 1px solid #c00; background: #fdecec; }
+  .og-table .og-exval { font-size: 10px; line-height: 1.2; color: #999; margin-top: 1px; }
+  .og-table .og-exbad { font-size: 10px; line-height: 1.2; color: #b00000; max-width: 140px;
+                        white-space: normal; margin-top: 1px; }
+  .og-table .og-exwarn { font-size: 10px; line-height: 1.2; color: #8a5a00; max-width: 140px;
+                         white-space: normal; margin-top: 1px; }
+  .og-names { margin: 6px 0 0 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  #og-names-pop { position: fixed; z-index: 1300; display: none; width: 330px; overflow: auto;
+                  background: #fff; border: 1px solid #888; border-radius: 4px; font-size: 12px;
+                  box-shadow: 0 6px 18px rgba(0,0,0,0.25); padding: 4px 0; }
+  #og-names-pop.open { display: block; }
+  #og-names-pop .og-ng { padding: 6px 10px 2px; font-weight: bold; color: #444; }
+  #og-names-pop .og-ng span { font-weight: normal; color: #888; }
+  #og-names-pop .og-ni { display: flex; gap: 8px; padding: 2px 10px 2px 16px; cursor: pointer; }
+  #og-names-pop .og-ni:hover { background: #e8f0fe; }
+  #og-names-pop .og-ni b { min-width: 38px; font-family: Consolas, monospace; font-weight: bold; }
+  #og-names-pop .og-ni i { margin-left: auto; font-style: normal; color: #999; }
   /* A number lined up with a named line, and which line: kept there when the
      screen, padding or bars change. */
   .og-table .og-named { font-size: 10px; line-height: 1.2; color: #a3005a; max-width: 86px;
@@ -1071,16 +1091,19 @@
       Each opening is positioned by its <b>center</b>.
       A <b>tinted box</b> is a number you've changed but not applied yet: press <b>Enter</b>, or
       click another box, to update the keyguard.
+      <span id="og-names-note">You can also type a <b>name</b> the keyguard file knows, or a sum with
+      names in it, such as <b>gl+gw/2</b>: the opening then stays on that line when the screen,
+      the grid or the bars change. <b>Insert a name</b> lists them.</span>
     </div>
     <div class="og-sec">
       <h4>Screen openings <span class="units" id="og-screen-units"></span></h4>
       <table class="og-table" id="og-screen"></table>
-      <button class="og-add" data-grid="screen">+ Add opening</button>
+      <button class="og-add" data-grid="screen">+ Add opening</button><button class="og-names" data-grid="screen" type="button" title="Put a name into the box you are typing in">Insert a name ▾</button>
     </div>
     <div class="og-sec">
       <h4>Case openings <span class="units">— millimeters, from the lower-left corner of the case opening</span></h4>
       <table class="og-table" id="og-case"></table>
-      <button class="og-add" data-grid="case">+ Add opening</button>
+      <button class="og-add" data-grid="case">+ Add opening</button><button class="og-names" data-grid="case" type="button" title="Put a name into the box you are typing in">Insert a name ▾</button>
     </div>
    </div>
    <div id="og-pane-eye">
@@ -1104,6 +1127,7 @@
     <button id="openings-cancel">Cancel</button>
   </div>
   <div id="openings-grip" title="Resize"></div>
+  <div id="og-names-pop"></div>
 </div>
 
 <div id="styles-panel" role="dialog" aria-labelledby="styles-title">
@@ -2064,6 +2088,9 @@ const RELEASE_NOTES = {
   "138": [
     "New: Styles, to start a design from settings you've already worked out. The new Styles button, to the right of the Measure button at the Advanced skill level, opens a window you can leave open while you work. A Tablet and App style holds what is the same for one AAC app on one tablet (such as TouchChat on an iPad 10): the tablet, its orientation, the app's bars, inset, cell shape and slopes, padding, split line and your screen openings. A Tablet and Case style holds what is the same for one case on one tablet: the keyguard thickness, the case, how the keyguard mounts, the frame, the sloped edge and your case openings. Choose a style from either list and click the Apply beside it to copy its settings onto the design you have open; each list is applied on its own. The settings are put back exactly as they were saved. One Undo takes it all back, and Save preset keeps it. To make a style, open a design that's right, give the style a name, and click Save Style. The lists are in alphabetical order, and you rename a style the way you rename a preset: type the new name in its box and press Enter. Styles are kept in your project folder in a file called keyguard-styles.json, so every design in the folder can use them, and Import Styles… adds the styles from another project folder. If one you're importing has the same name as a different style you already have, it gets a number, as an imported preset does. Styles don't include the grid (rows, columns, cell sizes, merged and covered cells), because that belongs to one page layout of the app, nor anything written in openings_and_additions.txt.",
     "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
+  ],
+  "139": [
+    "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box. It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
   ]
 };
 const RELEASE_DATES = {
@@ -4906,6 +4933,11 @@ async function doRender() {
           const mk = line.match(new RegExp(`(?:^|[\\s,])${k}\\s*=\\s*(-?\\d+(?:\\.\\d+)?(?:e-?\\d+)?)`));
           if (mk) project.dims[k] = +mk[1];
         }
+        // And (v108 and later) every name the "my … openings" settings accept,
+        // valued as this render gives them, with the unit and corner they are
+        // measured in, so the Custom Openings panel can work out any expression.
+        const ev = ogParseEchoVars(line);
+        if (ev) Object.assign(project.dims, ev);
         // Openings placed on a named line follow it to wherever this render put it.
         ogReapplyNames();
         // The by-eye openings canvas is drawn from these numbers, so a panel
@@ -9378,7 +9410,7 @@ function ogSimplifyRidge(row, perMM, origin, vals) {
 function ogSimplifySupport(row, perMM, origin, vals) {
   if (!perMM || row.length < 14) return null;
   const R = ogReader(vals);
-  const x = R.num(row[5], 'x'), y = R.num(row[6], 'y'), w = ogNum(row[3]), cr = ogNum(row[4]);
+  const x = R.num(row[5], 'x'), y = R.num(row[6], 'y'), w = R.num(row[3], 'th'), cr = R.num(row[4], 'cr');
   const len = R.num(row[10], 'len');
   if ([x, y, w, cr, len].some(v => v === null) || w < 0 || cr < 0 || len < 0) return null;
   // Columns a support doesn't use must be empty, or Save would lose what is in them.
@@ -9470,7 +9502,8 @@ function ogHotDogToCircle(row) {
 function ogSimplify(row, grid, screenOrigin, perMM, vals = null) {
   if (!row || !row.isList || row.length < 7) return null;
   const shape = ogStr(row[1]);
-  if (grid !== 'screen') vals = null;
+  // Case openings have no line names, only every name from a v108 keyguard file.
+  if (grid !== 'screen' && !OG_FULL.has(vals)) vals = null;
   if (shape === 'ridge') return grid === 'screen' ? ogSimplifyRidge(row, perMM, screenOrigin, vals) : null;
   if (shape === 'support') return grid === 'screen' ? ogSimplifySupport(row, perMM, screenOrigin, vals) : null;
   const isArc = ogIsArc(shape);
@@ -9478,7 +9511,7 @@ function ogSimplify(row, grid, screenOrigin, perMM, vals = null) {
   if (shape !== 'r' && shape !== 'c' && !isArc) return null;
 
   const R = ogReader(vals);
-  const h = R.num(row[2], 'h'), w = R.num(row[3], 'w'), cr = ogNum(row[4]);
+  const h = R.num(row[2], 'h'), w = R.num(row[3], 'w'), cr = R.num(row[4], 'cr');
   let x = R.num(row[5], 'x'), y = R.num(row[6], 'y');
   if ([h, w, cr, x, y].some(v => v === null)) return null;   // expression-valued → leave alone
 
@@ -9506,8 +9539,10 @@ function ogSimplify(row, grid, screenOrigin, perMM, vals = null) {
   // An outer arc is placed by its corner point whatever the anchor column says
   // (the keyguard file ignores it), and its height and width go unused.
   if (isArc) {
-    if (!(cr > 0) || Object.keys(R.raw).length) return null;   // a corner takes no names
-    return { id, shape, h: 0, w: 0, cr, x, y, converted: false };
+    // A corner takes no line names; with every name known it takes expressions.
+    if (!(cr > 0) || (Object.keys(R.raw).length && !OG_FULL.has(vals))) return null;
+    return ogTakeNames({ id, shape, h: 0, w: 0, cr, x, y, converted: false },
+                       R.raw, screenOrigin, vals, false);
   }
 
   // Effective footprint: a circle's height is its diameter and its width is
@@ -9519,8 +9554,24 @@ function ogSimplify(row, grid, screenOrigin, perMM, vals = null) {
   // origin, y grows downward, so the centre is half a height *up* the axis.
   let converted = false;
   const centred = anchor === 'c' || anchor === 'C';
-  // The panel writes names only into openings measured from their middle.
-  if (!centred && Object.keys(R.raw).length) return null;
+  // The panel writes line names only into openings measured from their middle.
+  // With every name known, an opening measured from its corner is moved to its
+  // middle in words as well as in numbers: x "gl" becomes "gl+5" for a 10 wide
+  // opening, or "gl+cw/2" for one cw wide, so it stays where the keyguard put it.
+  if (!centred && Object.keys(R.raw).length) {
+    if (!OG_FULL.has(vals)) return null;
+    const half = (k, n) => R.raw[k] !== undefined ? ogTerm(R.raw[k], true) : ogFmt(n / 2);
+    const ewKey = shape === 'c' ? 'h' : 'w';
+    if (R.raw.x !== undefined || R.raw[ewKey] !== undefined) {
+      const t = ogShiftText(R.raw.x !== undefined ? R.raw.x : ogFmt(x), 1, half(ewKey, ew));
+      if (ogIsNumText(t)) delete R.raw.x; else R.raw.x = t;
+    }
+    if (R.raw.y !== undefined || R.raw.h !== undefined) {
+      const sg = (grid === 'screen' && screenOrigin === 'upper-left') ? -1 : 1;
+      const t = ogShiftText(R.raw.y !== undefined ? R.raw.y : ogFmt(y), sg, half('h', eh));
+      if (ogIsNumText(t)) delete R.raw.y; else R.raw.y = t;
+    }
+  }
   if (!centred) {
     x += ew / 2;
     y += (grid === 'screen' && screenOrigin === 'upper-left') ? -eh / 2 : eh / 2;
@@ -9528,9 +9579,13 @@ function ogSimplify(row, grid, screenOrigin, perMM, vals = null) {
   }
   // Fully rounded ends on unequal sides: a hot dog. (A square one is a circle
   // drawn as a rectangle, and is left as the rectangle it was typed as.)
-  const hotDog = shape === 'r' && w !== h && w > 0 && h > 0 && cr >= Math.min(w, h) / 2 - 0.001;
+  // (One whose corner radius is written as an expression stays a rectangle, so
+  // the expression is kept.)
+  const hotDog = shape === 'r' && w !== h && w > 0 && h > 0 && cr >= Math.min(w, h) / 2 - 0.001 &&
+                 R.raw.cr === undefined;
   return ogTakeNames({ id, shape: hotDog ? 'hd' : shape, h, w: shape === 'c' ? 0 : w,
-                       cr: shape === 'c' ? 0 : cr, x, y, converted }, R.raw, screenOrigin, vals);
+                       cr: shape === 'c' ? 0 : cr, x, y, converted }, R.raw, screenOrigin, vals,
+                     grid === 'screen');
 }
 
 // ---- Serialising ---------------------------------------------------------
@@ -9543,13 +9598,17 @@ const ogFmt = v => String(Number(v.toFixed(4)));   // 2.5000000001 → 2.5
 // Screen rows lined up with a named line are written with its name (ogRowTexts),
 // which depends on the corner they are measured from: `origin`, by default the
 // panel's.
-function ogSerialize(rows, highlighted, kept = [], origin = null) {
+// A clinician's own expressions (row.ex) are written as typed (ogExWrite):
+// `vals` are the names to check them against, and `keepBad` writes even those
+// that can't be worked out, for comparing what has changed.
+function ogSerialize(rows, highlighted, kept = [], origin = null, vals = null, keepBad = false) {
   const org = origin || (ogState && ogState.screenOrigin) ||
     (currentFormValues().starting_corner_for_screen_measurements === 'lower-left' ? 'lower-left' : 'upper-left');
   return rows.map((r, idx) => {
     const rawId = highlighted.has(idx) ? '#' : r.id;
     const id = typeof rawId === 'string' ? `"${rawId.replace(/"/g, '\\"')}"` : String(rawId);
-    const T = ogRowTexts(r, org);
+    const E = ogExWrite(r, vals, keepBad);
+    const T = { ...ogRowTexts(r, org, E), ...E };
     const tx = T.x !== undefined ? T.x : ogFmt(r.x);
     const ty = T.y !== undefined ? T.y : ogFmt(r.y);
     if (r.shape === 'ridge') {
@@ -9561,17 +9620,20 @@ function ogSerialize(rows, highlighted, kept = [], origin = null) {
     if (r.shape === 'support') {
       // The keyguard file's support: width, fillet radius, then its length and
       // its direction as its one special parameter.
-      return `[${id},"support",0,${ogFmt(r.th)},${ogFmt(r.cr)},${tx},${ty},0,"L","",` +
+      return `[${id},"support",0,${T.th !== undefined ? T.th : ogFmt(r.th)},` +
+             `${T.cr !== undefined ? T.cr : ogFmt(r.cr)},${tx},${ty},0,"L","",` +
              `${T.len !== undefined ? T.len : ogFmt(r.len)},0,[],[${r.ang}]],`;
     }
     if (ogIsArc(r.shape)) {
-      return `[${id},"${r.shape}",0,0,${ogFmt(r.cr)},${ogFmt(r.x)},${ogFmt(r.y)},0,"","",0,0,[],[]],`;
+      return `[${id},"${r.shape}",0,0,${T.cr !== undefined ? T.cr : ogFmt(r.cr)},` +
+             `${T.x !== undefined ? T.x : ogFmt(r.x)},${T.y !== undefined ? T.y : ogFmt(r.y)},0,"","",0,0,[],[]],`;
     }
     const w  = r.shape === 'c' ? 0 : r.w;
     const cr = r.shape === 'c' ? 0 : r.shape === 'hd' ? ogHotDogCr(r) : r.cr;
     const shape = r.shape === 'hd' ? 'r' : r.shape;
+    const tcr = (r.shape === 'r' && T.cr !== undefined) ? T.cr : ogFmt(cr);
     return `[${id},"${shape}",${T.h !== undefined ? T.h : ogFmt(r.h)},${T.w !== undefined ? T.w : ogFmt(w)},` +
-           `${ogFmt(cr)},${tx},${ty},0,"c","",0,0,[],[]],`;
+           `${tcr},${tx},${ty},0,"c","",0,0,[],[]],`;
   }).join('') + kept.map(raw => `${raw},`).join('');
 }
 
@@ -9582,8 +9644,35 @@ const OG_HEADERS = ['shape', 'height', 'width', 'corner radius', 'x', 'y', '', '
 const OG_HEADERS_SCREEN = ['shape', 'height / width', 'width / length', 'corner radius', 'angle',
                            'x', 'y', '', ''];
 
+// The note under a box written as a name or a sum: faintly, the number it works
+// out to (Ken, 9 Dec 2026); in red, why the keyguard file couldn't work it out;
+// in amber, a millimeter name in a pixel design. Rebuilt as it is typed.
+let ogLastBox = null;   // the last box typed in, {grid, idx, key}, for Insert a name
+function ogExNote(td, inp, row, key, grid, vals) {
+  for (const el of td.querySelectorAll('.og-exval, .og-exbad, .og-exwarn')) el.remove();
+  const st = ogExState(row, key, vals);
+  inp.classList.toggle('og-bad', !!(st && st.err));
+  inp.title = st ? st.text : (inp.title || '');
+  if (!st) return;
+  const add = (cls, text) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text;
+    inp.after(d);
+  };
+  const isPx = grid === 'screen' && ogState.screenUnit === 'px';
+  const warn = isPx ? ogMMWarning(st.text) : '';
+  if (warn) add('og-exwarn', warn);
+  if (st.err) add('og-exbad', st.err);
+  else if (st.v !== undefined) add('og-exval', `= ${ogFmt(Number(st.v.toFixed(isPx ? 0 : 2)))}`);
+}
+
 function ogRenderGrid(grid) {
   const st = ogState[grid];
+  // Names can be typed only with a keyguard file that reports them.
+  const on = ogExprOn();
+  for (const b of document.querySelectorAll('.og-names')) b.style.display = on ? '' : 'none';
+  document.getElementById('og-names-note').style.display = on ? '' : 'none';
   const table = document.getElementById(grid === 'screen' ? 'og-screen' : 'og-case');
   table.innerHTML = '';
 
@@ -9616,6 +9705,11 @@ function ogRenderGrid(grid) {
   const isPx     = grid === 'screen' && ogState.screenUnit === 'px';
   const step     = isPx ? 10 : 1;
   const decimals = isPx ? 0 : 1;
+  // With a keyguard file that reports its names, a box takes a name or a sum as
+  // well as a number (Ken, 9 Dec 2026), so it is a text box; the arrow keys
+  // still step a number up and down.
+  const exprOn = ogExprOn();
+  const vals = ogGridVals(grid);
 
   st.rows.forEach((row, idx) => {
     const tr = document.createElement('tr');
@@ -9639,6 +9733,7 @@ function ogRenderGrid(grid) {
       const snap = ogeSnapshot();
       if (sel.value === row.shape || !ogChangeShape(row, sel.value)) { sel.value = row.shape; return; }
       ogePush(snap);
+      ogExPrune(row);            // a circle has no width or corner radius to write
       // A circle or hot dog can't have a named size; what is still on its line stays.
       const ng = ogNameGeom();
       if (ng && row.named) ogNameRow(row, ng);
@@ -9689,11 +9784,17 @@ function ogRenderGrid(grid) {
         continue;
       }
       const inp = document.createElement('input');
-      inp.type = 'number';
-      inp.step = step;
-      if (minZero) inp.min = 0;
+      inp.type = exprOn ? 'text' : 'number';
+      if (!exprOn) {
+        inp.step = step;
+        if (minZero) inp.min = 0;
+      }
+      inp.dataset.idx = idx;
+      inp.dataset.key = key;
       inp.disabled = disabled;
-      inp.value = (isRidge && key === 'h') ? row.rh.toFixed(decimals)
+      const exAt = disabled ? undefined : ogExText(row, key);
+      inp.value = exAt !== undefined ? exAt
+                : (isRidge && key === 'h') ? row.rh.toFixed(decimals)
                 : disabled ? (0).toFixed(decimals) : row[key].toFixed(decimals);
       if (isSupport) inp.title = { th: 'Width of the support', len: 'Length of the support',
                                    cr: 'Radius of the fillets where the support meets the keyguard' }[key] || '';
@@ -9706,21 +9807,58 @@ function ogRenderGrid(grid) {
       // reached the viewport yet, and one render lands when the box is left.
       // The undo step is the state from before the box was typed into, recorded
       // only once the box is left with a different number.
-      let applied = row[key], before = null;
-      inp.addEventListener('focus', () => { applied = row[key]; before = ogeSnapshot(); });
+      let applied = row[key], appliedEx = exAt, before = null;
+      inp.addEventListener('focus', () => {
+        applied = row[key]; appliedEx = ogExText(row, key); before = ogeSnapshot();
+        ogLastBox = { grid, idx, key };
+      });
 
       // Keep the row in step with the box as it is typed/stepped (cheap, no
-      // render), so a Show or Save mid-edit sees the current number.
+      // render), so a Show or Save mid-edit sees the current number. A name or a
+      // sum is checked as it is typed, and the box says at once what is wrong.
       inp.addEventListener('input', () => {
+        if (exprOn) {
+          const t = inp.value.replace(/\s+/g, '');
+          if (!t || /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) {
+            const v = parseFloat(t);
+            row[key] = Number.isFinite(v) ? v : 0;
+            ogExSet(row, key, undefined);
+          } else {
+            ogExSet(row, key, t);
+            const st = ogExState(row, key, vals);
+            if (st && st.v !== undefined) row[key] = st.v;
+          }
+          inp.classList.toggle('pending', ogExText(row, key) !== appliedEx || row[key] !== applied);
+          ogExNote(td, inp, row, key, grid, vals);
+          return;
+        }
         const v = parseFloat(inp.value);
         row[key] = Number.isFinite(v) ? v : 0;
         inp.classList.toggle('pending', row[key] !== applied);
       });
 
       inp.addEventListener('blur', () => {
+        const typed = ogExText(row, key);
+        if (exprOn && typed !== undefined) {
+          // A name or a sum. Unchanged: nothing to do. Otherwise it is written as
+          // typed and the opening goes where it works out to; one that can't be
+          // worked out keeps the opening where it was, stays red, and stops Save.
+          inp.classList.remove('pending');
+          inp.value = typed;
+          if (typed === appliedEx) { if (row[key] !== applied) row[key] = applied; return; }
+          const st = ogExState(row, key, vals);
+          row[key] = (st && st.v !== undefined) ? st.v : applied;
+          applied = row[key]; appliedEx = typed;
+          if (before) { ogePush(before); before = null; }
+          // A typed name replaces the line Snap had lined this box up with.
+          if (isScreen) ogTypedOver(row, key);
+          ogRenderGrid(grid);
+          if (!(st && st.err)) ogPreview();
+          return;
+        }
         // A rounded corner's point is held unrounded; merely passing through
         // its box must not snap it to the shown number and off its corner.
-        if (rowIsArc && row[key] === applied) return;
+        if (rowIsArc && row[key] === applied && appliedEx === undefined) return;
         let v = parseFloat(inp.value);
         if (!Number.isFinite(v)) v = 0;
         if (minZero && v < 0) v = 0;       // height/width/corner can't be negative
@@ -9736,26 +9874,40 @@ function ogRenderGrid(grid) {
         inp.classList.remove('pending');
         // A named number shows rounded: leaving its box unchanged keeps the name
         // and the exact value behind it.
-        if (v === parseFloat(applied.toFixed(decimals))) { row[key] = applied; return; }
+        if (appliedEx === undefined && v === parseFloat(applied.toFixed(decimals))) { row[key] = applied; return; }
+        const hadEx = appliedEx !== undefined;
         row[key] = v;
-        applied = v;
+        applied = v; appliedEx = undefined;
         if (before) { ogePush(before); before = null; }
         // A typed number replaces the name in that box (Ken, 20 Nov 2026).
         const hadName = !!row.named;
         if (isScreen) ogTypedOver(row, key);
-        if (ogHotDogToCircle(row) || hadName) ogRenderGrid(grid);
+        if (ogHotDogToCircle(row) || hadName || hadEx) ogRenderGrid(grid);
         ogPreview();
       });
 
       // Enter applies it without waiting for focus to move: blur does the work.
+      // In a text box the arrow keys step a number, as the spinner arrows did.
       inp.addEventListener('keydown', e => {
+        if (exprOn && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          const t = inp.value.trim();
+          if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) && t !== '') return;
+          e.preventDefault();
+          let v = (parseFloat(t) || 0) + (e.key === 'ArrowUp' ? step : -step);
+          if (minZero && v < 0) v = 0;
+          inp.value = v.toFixed(decimals);
+          inp.dispatchEvent(new Event('input'));
+          return;
+        }
         if (e.key !== 'Enter') return;
         e.preventDefault();
         inp.blur();
       });
       td.appendChild(inp);
+      // Written as a name or a sum: what it works out to, or what is wrong.
+      ogExNote(td, inp, row, key, grid, vals);
       // Lined up with a named line: say which, under the number.
-      const note = isScreen ? ogNamedNote(row, key, ogState.screenOrigin) : '';
+      const note = isScreen && exAt === undefined ? ogNamedNote(row, key, ogState.screenOrigin) : '';
       if (note) {
         const nd = document.createElement('div');
         nd.className = 'og-named';
@@ -9823,6 +9975,11 @@ function ogRenderWarnings() {
                 `center-based.`);
     }
   }
+  if (ogState.letGo) {
+    bits.push(`<b>my_screen_openings</b>: the names and sums typed into the screen openings ` +
+              `have been turned into numbers, because the unit or the starting corner changed ` +
+              `and they would mean somewhere else now. The openings have not moved.`);
+  }
   ogWarnEl.classList.toggle('show', bits.length > 0);
   ogWarnEl.classList.toggle('err', isErr);
   ogWarnEl.innerHTML = bits.map(b => `<div>${b}</div>`).join('');
@@ -9856,7 +10013,7 @@ function ogFieldText(forPreview = false) {
       ? new Set([...st.hl, ...st.rows.keys()])
       : st.hl;
     out[grid === 'screen' ? 'my_screen_openings' : 'my_case_openings'] =
-      ogSerialize(st.rows, hl, st.kept);
+      ogSerialize(st.rows, hl, st.kept, null, ogGridVals(grid));
   }
   return out;
 }
@@ -9936,10 +10093,16 @@ function ogScreenSpan(unit) {
 // jump to its mirror image, top to bottom. Only the up-and-down measurement
 // changes; left-to-right, sizes, ridge angles and which way a rounded corner
 // points are all the same from either corner.
+//
+// A clinician's own expressions let go and keep their numbers (Ken, 9 Dec 2026):
+// from the other corner the same sum names another place, and the names in it
+// (gt, sbb, at …) are measured from the other corner too. Returns how many did.
 function ogFlipRows(rows, span, unit) {
   const dp = unit === 'px' ? 0 : 1;
   const flip = t => (t in OG_TPL_FLIP ? OG_TPL_FLIP[t] : t);
+  let letGo = 0;
   for (const row of rows) {
+    if (row.ex) { letGo++; row.ex = undefined; }
     // A rounded corner's point stays exactly on its corner, unrounded — see
     // ogeRoundRow. Everything else is written at the panel's own precision.
     row.y = ogIsArc(row.shape) ? span - (row.y || 0)
@@ -9956,6 +10119,7 @@ function ogFlipRows(rows, span, unit) {
       row.named = Object.keys(m).length ? m : undefined;
     }
   }
+  return letGo;
 }
 
 // The panel's own rows while it is open, and its undo history with them, so an
@@ -9966,8 +10130,9 @@ function ogFlipScreenCorner(unit) {
   if (!ogState || ogState.screen.error) return;
   const span = ogScreenSpan(unit);
   if (!span) return;
-  ogFlipRows(ogState.screen.rows, span, unit);
+  if (ogFlipRows(ogState.screen.rows, span, unit)) ogState.letGo = true;
   for (const snap of [...ogeUndo, ...ogeRedo]) ogFlipRows(snap.rows, span, unit);
+  ogRenderWarnings();
   ogReapplyNames();
   ogPreview();
 }
@@ -9986,7 +10151,8 @@ function ogFlipScreenCorner(unit) {
 function ogConvertScreenUnits(from, to) {
   if (!ogState || ogState.screen.error || from === to) return;
   if (!ogCanConvertUnits()) return;
-  ogConvertRows(ogState.screen.rows, to);
+  if (ogConvertRows(ogState.screen.rows, to)) ogState.letGo = true;
+  ogRenderWarnings();
   // Not a step of its own: the unit is a Customizer setting, and the
   // Customizer's Undo takes it back. The history is converted with it instead,
   // so an Undo here never brings back numbers meant for the other unit.
@@ -10024,7 +10190,7 @@ function ogConvertScreenField(fromUnit, toUnit, fromOrigin, toOrigin) {
   const d = project.dims;
   const perMM = fromUnit === 'mm' ? 1 : (d.swp > 0 && d.swm > 0 ? d.swp / d.swm : null);
   const rows = [], kept = [], hl = new Set();
-  const nameVals = ogNameVals(fromUnit, fromOrigin);
+  const nameVals = ogAllVals(fromUnit, fromOrigin) || ogNameVals(fromUnit, fromOrigin);
   for (const row of parsed.rows) {
     const simple = ogSimplify(row, 'screen', fromOrigin, perMM, nameVals);
     if (!simple) { kept.push(row.raw); continue; }
@@ -10061,7 +10227,12 @@ function ogConvertRows(rows, to) {
   // app's in millimetres: those let go and keep their numbers.
   const inset = Math.abs(insetX) > 0.01 || Math.abs(insetY) > 0.01;
   const edge = t => t === '0' || t === 'sw' || t === 'sh';
+  // A clinician's own expression lets go and keeps its number, converted: its
+  // numbers and most of its names would mean something else in the other unit
+  // (Ken, 9 Dec 2026). Returns how many rows had one.
+  let letGo = 0;
   for (const row of rows) {
+    if (row.ex) { letGo++; row.ex = undefined; }
     const n = row.named;
     if (n && inset) {
       const m = {};
@@ -10099,6 +10270,7 @@ function ogConvertRows(rows, to) {
     if (row.shape === 'hd') { if (!ogHotDogToCircle(row)) row.cr = ogHotDogCr(row); continue; }
     row.cr = Math.min(Math.max(0, r(row.cr)), Math.min(row.w, row.h) / 2);
   }
+  return letGo;
 }
 
 // ---- Named positions (Ken, 20 Nov 2026) -----------------------------------
@@ -10168,13 +10340,90 @@ function ogNameVals(unit, origin) {
   return v;
 }
 
-// The keyguard file's own arithmetic, as far as the names need it: numbers,
-// names, + - * /, brackets and a leading sign. Null for anything else, or for a
-// name it has no value for.
-function ogEval(expr, vals) {
-  if (!vals) return null;
+// ---- Any name the keyguard file knows (Ken, 9 Dec 2026) ----------------------
+// From keyguard file v108 the dims echo also reports every name the "my …
+// openings" settings accept, with the value this render gave it (vnames, vvals),
+// and the screen unit and corner those values are measured in (vunit, vcorner).
+// With them the panel works out any expression the keyguard file accepts, so an
+// opening typed with cw, hbd, sbb, sat … can be drawn, edited and saved with its
+// expression intact. An older keyguard file reports none of this, and the panel
+// then behaves as it always has: only the eight names of ogNameVals, and a row
+// typed with any other kept exactly as typed.
+function ogParseEchoVars(line) {
+  const u = /(?:^|[\s,])vunit\s*=\s*"(\w+)"/.exec(line);
+  const c = /(?:^|[\s,])vcorner\s*=\s*"([\w-]+)"/.exec(line);
+  const n = /(?:^|[\s,])vnames\s*=\s*\[([^\]]*)\]/.exec(line);
+  const at = line.search(/(?:^|[\s,])vvals\s*=\s*\[/);
+  if (!u || !c || !n || at < 0) return null;
+  const names = n[1].split(',').map(t => t.trim().replace(/^"|"$/g, ''));
+  // The values, split at the top level only: a few names (kcr, tcr) are lists.
+  const vals = [];
+  let depth = 0, tok = '';
+  for (let i = line.indexOf('[', at); i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '[' && ++depth === 1) continue;
+    if (ch === ']' && --depth === 0) { vals.push(tok); break; }
+    if (ch === ',' && depth === 1) { vals.push(tok); tok = ''; continue; }
+    tok += ch;
+  }
+  if (vals.length !== names.length) return null;
+  const vars = Object.create(null);
+  // Only a plain number is usable: the keyguard file pastes each value in as text
+  // and reads the sum back, so a list, "yes", undef or a number written with an
+  // exponent (1e-05) can't be worked out there either.
+  names.forEach((nm, k) => {
+    const t = vals[k].trim();
+    vars[nm] = /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : null;
+  });
+  return { vars, varsUnit: u[1] === 'mm' ? 'mm' : 'px',
+           varsCorner: c[1] === 'lower-left' ? 'lower-left' : 'upper-left' };
+}
+
+// Whether the keyguard file in hand reports its names: the boxes on the grid tab
+// then take names and sums as well as numbers.
+const ogExprOn = () => !!(project && project.dims && project.dims.vars);
+
+// Every name, valued for the unit and corner the panel is in now — or null when
+// the keyguard file doesn't report them, or reported them for another unit or
+// corner (between a change of either and the render that follows it). The eight
+// line names are worked out as ogNameVals does, exactly as Snap places them.
+const OG_FULL = new WeakSet();   // value sets that hold every name
+function ogAllVals(unit, origin) {
+  const d = project && project.dims;
+  if (!d || !d.vars || d.varsUnit !== unit || d.varsCorner !== origin) return null;
+  const v = Object.assign(Object.create(null), d.vars);
+  const n = ogNameVals(unit, origin);
+  if (n) for (const k of Object.keys(n)) if (k in v) v[k] = n[k];
+  OG_FULL.add(v);
+  return v;
+}
+// The names for each grid on the open panel. The screen grid falls back on the
+// eight line names; the case grid has names only from a v108 keyguard file.
+function ogScreenVals() {
+  if (!ogState) return null;
+  return ogAllVals(ogState.screenUnit, ogState.screenOrigin) ||
+         ogNameVals(ogState.screenUnit, ogState.screenOrigin);
+}
+const ogCaseVals = () => ogState ? ogAllVals(ogState.screenUnit, ogState.screenOrigin) : null;
+const ogGridVals = grid => grid === 'screen' ? ogScreenVals() : ogCaseVals();
+
+// The keyguard file's own arithmetic: numbers, names, + - * /, brackets and a
+// leading sign — and nothing else, since anything else stops it (an unknown name
+// stops the whole keyguard: "Unknown identifier"). Returns {v}, or {err} saying
+// in plain words what is wrong.
+function ogExprCheck(expr, vals) {
   const s = String(expr).replace(/\s+/g, '');
-  let i = 0;
+  if (!s) return { err: 'Type a number or a name.' };
+  let i = 0, bad = null;
+  const fail = m => { if (!bad) bad = m; return null; };
+  const stray = () => {
+    if (i >= s.length) return fail('Something is missing at the end.');
+    if (s[i] === ')') return fail('A bracket is closed that was never opened.');
+    if (/[A-Za-z_]/.test(s[i]) && i > 0 && /[\d.]/.test(s[i - 1])) {
+      return fail('Put a * between a number and a name, as in 2*cw.');
+    }
+    return fail(`“${s[i]}” can't be used here: only numbers, names, + - * / and brackets.`);
+  };
   const factor = () => {
     if (s[i] === '+' || s[i] === '-') {
       const sg = s[i++] === '-' ? -1 : 1;
@@ -10184,14 +10433,22 @@ function ogEval(expr, vals) {
     if (s[i] === '(') {
       i++;
       const v = sum();
-      if (v === null || s[i] !== ')') return null;
+      if (v === null) return null;
+      if (s[i] !== ')') return fail('A bracket is opened and never closed.');
       i++;
       return v;
     }
     const id = /^[A-Za-z_]\w*/.exec(s.slice(i));
-    if (id) { i += id[0].length; const v = vals[id[0]]; return Number.isFinite(v) ? v : null; }
-    const n = /^(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/.exec(s.slice(i));
-    if (!n) return null;
+    if (id) {
+      i += id[0].length;
+      const nm = id[0];
+      if (!vals || !(nm in vals)) return fail(`The keyguard file doesn't know the name “${nm}”.`);
+      const v = vals[nm];
+      if (!Number.isFinite(v)) return fail(`“${nm}” isn't a single number in this design, so it can't be used here.`);
+      return v;
+    }
+    const n = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+    if (!n) return stray();
     i += n[0].length;
     return parseFloat(n[0]);
   };
@@ -10214,8 +10471,197 @@ function ogEval(expr, vals) {
     return v;
   };
   const v = sum();
-  return (v !== null && i === s.length && Number.isFinite(v)) ? v : null;
+  if (v !== null && i < s.length) stray();
+  if (bad) return { err: bad };
+  if (!Number.isFinite(v)) return { err: 'It divides by zero.' };
+  return { v };
 }
+// The same, as a number or null — the form the line names use.
+function ogEval(expr, vals) {
+  if (!vals) return null;
+  const r = ogExprCheck(expr, vals);
+  return 'v' in r ? r.v : null;
+}
+
+// ---- A clinician's own expressions ------------------------------------------
+// row.ex = { key: text } holds the boxes typed (or read) as a name or a sum
+// rather than a number; the number in row[key] is what it works out to, kept
+// current on every render (ogApplyEx), so the shape can be drawn and moved. The
+// text is what is written. Like row.named, it is replaced, never changed in
+// place, because undo copies rows shallowly. Where both name the same box, the
+// expression wins (ogExClean): it is what the clinician typed.
+//
+// The fields a shape is written with, which can hold an expression.
+function ogExKeys(row) {
+  if (ogIsArc(row.shape)) return ['cr', 'x', 'y'];
+  if (row.shape === 'ridge') return ['len', 'x', 'y'];
+  if (row.shape === 'support') return ['th', 'len', 'cr', 'x', 'y'];
+  if (row.shape === 'c') return ['h', 'x', 'y'];
+  if (row.shape === 'hd') return ['h', 'w', 'x', 'y'];
+  return ['h', 'w', 'cr', 'x', 'y'];
+}
+const ogExText = (row, key) =>
+  (row.ex && row.ex[key] !== undefined && ogExKeys(row).includes(key)) ? row.ex[key] : undefined;
+function ogExSet(row, key, text) {
+  const e = { ...(row.ex || {}) };
+  if (text === undefined) delete e[key]; else e[key] = text;
+  row.ex = Object.keys(e).length ? e : undefined;
+}
+// Drop expressions for fields the row's shape no longer has (after a change of shape).
+function ogExPrune(row) {
+  if (!row.ex) return;
+  const keys = ogExKeys(row);
+  for (const k of Object.keys(row.ex)) if (!keys.includes(k)) ogExSet(row, k, undefined);
+}
+// How one box's expression stands: undefined when the box holds a number;
+// {text, pending} when there is nothing to check it against yet; else {text, v}
+// or {text, err}.
+const OG_SIZE_KEYS = ['h', 'w', 'len', 'th'];
+function ogExState(row, key, vals) {
+  const text = ogExText(row, key);
+  if (text === undefined) return undefined;
+  if (!vals || !OG_FULL.has(vals)) return { text, pending: true };
+  const r = ogExprCheck(text, vals);
+  if (r.err) return { text, err: r.err };
+  if (OG_SIZE_KEYS.includes(key) && !(r.v > 0)) {
+    return { text, err: `It works out to ${ogFmt(r.v)}, and a size has to be more than 0.` };
+  }
+  if (key === 'cr' && r.v < 0) return { text, err: `It works out to ${ogFmt(r.v)}, and a radius can't be less than 0.` };
+  return { text, v: r.v };
+}
+// Puts every field written as an expression at the number it works out to now.
+function ogApplyEx(row, vals) {
+  if (!row.ex) return false;
+  let moved = false;
+  for (const k of ogExKeys(row)) {
+    const st = ogExState(row, k, vals);
+    if (st && st.v !== undefined && st.v !== row[k]) { row[k] = st.v; moved = true; }
+  }
+  return moved;
+}
+// The fields whose number is still exactly what their expression works out to.
+function ogExHeld(row, vals) {
+  const held = {};
+  if (!row.ex) return held;
+  for (const k of ogExKeys(row)) {
+    const st = ogExState(row, k, vals);
+    if (st && st.v !== undefined && Math.abs(st.v - row[k]) <= 1e-6 * (1 + Math.abs(st.v))) held[k] = st.v;
+  }
+  return held;
+}
+// After a by-eye gesture: a field the gesture moved off its expression lets go of
+// it and keeps the plain number (Ken, 9 Dec 2026; Undo brings the name back). One
+// that can't be worked out is left for the grid tab to show in red.
+function ogExDropMoved(row, vals) {
+  if (!row.ex) return;
+  const held = ogExHeld(row, vals);
+  for (const k of ogExKeys(row)) {
+    const st = ogExState(row, k, vals);
+    if (st && st.v !== undefined && !(k in held)) ogExSet(row, k, undefined);
+  }
+}
+// A box written as an expression is not also named by Snap.
+function ogExClean(row) {
+  if (!row.ex || !row.named) return;
+  const n = { ...row.named };
+  for (const A of ['x', 'y']) {
+    if (ogExText(row, A) !== undefined) delete n[A];
+    const sk = ogSizeKey(row, A);
+    if (sk && ogExText(row, sk) !== undefined) delete n['s' + A];
+  }
+  row.named = Object.keys(n).length ? n : undefined;
+}
+// The texts to write for a row's expressions: all of them with `keepBad`, else
+// those that can be worked out (or can't be checked yet). One the keyguard file
+// would refuse is written as its last good number, so a preview never stops the
+// keyguard from building; Save refuses it outright (ogFirstBadEx).
+function ogExWrite(row, vals, keepBad) {
+  const out = {};
+  if (!row.ex) return out;
+  for (const k of ogExKeys(row)) {
+    const st = ogExState(row, k, vals);
+    if (st && (keepBad || !st.err)) out[k] = st.text;
+  }
+  return out;
+}
+// The first box on the panel that can't be worked out, for Save to refuse.
+function ogFirstBadEx() {
+  if (!ogState) return null;
+  for (const grid of ['screen', 'case']) {
+    const st = ogState[grid];
+    if (st.error) continue;
+    const vals = ogGridVals(grid);
+    for (let idx = 0; idx < st.rows.length; idx++) {
+      const row = st.rows[idx];
+      for (const k of ogExKeys(row)) {
+        const s = ogExState(row, k, vals);
+        if (s && s.err) return { grid, idx, key: k, err: s.err };
+      }
+    }
+  }
+  return null;
+}
+// a ± term, as text: a plain number when both are numbers.
+function ogShiftText(a, sign, term) {
+  if (ogIsNumText(a) && ogIsNumText(term)) return ogFmt(Number(a) + sign * Number(term));
+  if (ogIsNumText(term) && Number(term) === 0) return a;
+  return `${a}${sign > 0 ? '+' : '-'}${ogWrap(term)}`;
+}
+
+// Names always in millimeters, whatever unit the screen is measured in.
+const OG_MM_NAMES = new Set(['hbd', 'hbh', 'hbw', 'cmd', 'cmh', 'cmw', 'xols', 'xors', 'yobs', 'yots',
+  'cw', 'ch', 'ccr', 'hor', 'tor', 'coh', 'cow', 'cocr', 'kh', 'kw', 'kcr', 'sat', 'hrw', 'vrw',
+  'lcow', 'bcoh', 'c_h', 'c_w', 'c_cr', 'ctsd', 'sew', 'th', 'tw', 'tcr']);
+// A warning for a pixel design using a name that is always in millimeters
+// (Ken, 9 Dec 2026), unless the sum already turns it into pixels with ppm or mpp.
+function ogMMWarning(text) {
+  const ids = String(text).match(/[A-Za-z_]\w*/g) || [];
+  if (ids.includes('ppm') || ids.includes('mpp')) return '';
+  const mm = [...new Set(ids.filter(n => OG_MM_NAMES.has(n)))];
+  if (!mm.length) return '';
+  return `${mm.join(', ')} ${mm.length > 1 ? 'are' : 'is'} in millimeters, but these openings are ` +
+         `measured in pixels. Multiply by ppm to turn millimeters into pixels, as in ${mm[0]}*ppm.`;
+}
+
+// The "Insert a name" list, grouped as openings_and_additions.txt groups them:
+// the screen's names for screen openings, the case's for case openings.
+const OG_NAME_GROUPS = {
+  screen: [
+    ['Screen', '', [['sw', 'screen width'], ['sh', 'screen height'], ['mpp', 'millimeters per pixel'],
+      ['ppm', 'pixels per millimeter'], ['nr', 'number of rows in the grid'], ['nc', 'number of columns in the grid']]],
+    ['App', '', [['aw', 'app width'], ['ah', 'app height'], ['at', 'app top'], ['ab', 'app bottom'],
+      ['sbh', 'status bar height'], ['umbh', 'upper message bar height'], ['ucbh', 'upper command bar height'],
+      ['lmbh', 'lower message bar height'], ['lcbh', 'lower command bar height'], ['bw', 'width of the bars'],
+      ['sbb', 'status bar bottom'], ['umbb', 'upper message bar bottom'], ['ucbb', 'upper command bar bottom'],
+      ['lmbt', 'lower message bar top'], ['lmbb', 'lower message bar bottom'], ['lcbb', 'lower command bar bottom']]],
+    ['Grid', '', [['gw', 'grid width'], ['gh', 'grid height'], ['gt', 'grid top'], ['gb', 'grid bottom'],
+      ['gl', 'grid left'], ['gr', 'grid right'], ['tp', 'top padding'], ['bp', 'bottom padding'],
+      ['lp', 'left padding'], ['rp', 'right padding']]],
+    ['Cells', 'millimeters', [['cw', 'cell width'], ['ch', 'cell height'], ['ccr', 'cell corner radius'],
+      ['hor', 'height of ridge'], ['tor', 'thickness of ridge']]],
+    ['Camera and home button', 'millimeters', [['hloc', 'home button location: 1, 2, 3 or 4'],
+      ['hbd', 'distance from screen to home button'], ['hbh', 'home button height'], ['hbw', 'home button width'],
+      ['cloc', 'camera location: 1, 2, 3 or 4'], ['cmd', 'distance from screen to camera'],
+      ['cmh', 'camera height'], ['cmw', 'camera width'],
+      ['sxo', 'sign of x offset from the standard home button and camera places'],
+      ['syo', 'sign of y offset from the standard home button and camera places'],
+      ['xols', 'left side of the case opening, for a swapped camera and home button'],
+      ['xors', 'right side of the case opening, for a swapped camera and home button'],
+      ['yobs', 'bottom side of the case opening, for a swapped camera and home button'],
+      ['yots', 'top side of the case opening, for a swapped camera and home button']]],
+  ],
+  case: [
+    ['Case opening and keyguard', 'millimeters', [['coh', 'case opening height'], ['cow', 'case opening width'],
+      ['cocr', 'case opening corner radius'], ['kh', 'keyguard height'], ['kw', 'keyguard width'],
+      ['kcr', 'keyguard corner radius'], ['sat', 'screen area thickness, never more than the keyguard thickness'],
+      ['hrw', 'horizontal rail width'], ['vrw', 'vertical rail width'],
+      ['lcow', 'width of the left side of the case opening, in landscape'],
+      ['bcoh', 'height of the bottom side of the case opening, in landscape'],
+      ['c_h', 'case height'], ['c_w', 'case width'], ['c_cr', 'case corner radius'],
+      ['ctsd', 'case to screen depth'], ['sew', 'sloped edge width']]],
+    ['Tablet', 'millimeters', [['th', 'tablet height'], ['tw', 'tablet width'], ['tcr', 'tablet corner radius']]],
+  ],
+};
 
 // The names this design can use along one axis: those the keyguard file reported.
 const ogTemplates = (axis, vals) => OG_TPL[axis].filter(t => ogEval(t, vals) !== null);
@@ -10302,14 +10748,19 @@ function ogPosExpr(row, axis, origin, t, part, S) {
 }
 // The texts a row is written with: {x, y, w, h, len} for the fields named, each
 // absent when the field is a plain number.
-function ogRowTexts(row, origin) {
+// `E` is the row's own expressions being written: a size written as one is the
+// size a named position is worked out from.
+function ogRowTexts(row, origin, E = {}) {
   const out = {};
   const n = row.named;
   if (!n) return out;
   for (const A of ['x', 'y']) {
     if (!ogAxisRole(row, A)) continue;
     const sk = ogSizeKey(row, A), sz = n['s' + A];
-    let S = ogFmt(ogAxisSpan(row, A) || 0);
+    const role = ogAxisRole(row, A);
+    const spanKey = role === 'along' ? 'len' : role === 'across' ? 'th'
+                  : row.shape === 'c' ? 'h' : A === 'x' ? 'w' : 'h';
+    let S = E[spanKey] !== undefined ? E[spanKey] : ogFmt(ogAxisSpan(row, A) || 0);
     if (sk && sz) {
       const e = ogSizeExpr(A, origin, sz.lo, sz.hi);
       if (e) { out[sk] = e; S = e; }
@@ -10385,12 +10836,17 @@ function ogReader(vals) {
   };
   return { num, raw };
 }
-// The last step of reading a row: take on its names, or refuse the row.
-function ogTakeNames(simple, raw, origin, vals) {
+// The last step of reading a row: take on its names — as Snap's own line names
+// where the panel could have written them, else (with a keyguard file that
+// reports every name) as the clinician's own expressions — or refuse the row.
+function ogTakeNames(simple, raw, origin, vals, screen = true) {
   if (!simple || !Object.keys(raw).length) return simple;
-  const named = ogDecodeNames(simple, raw, origin, vals);
-  if (!named) return null;
-  simple.named = named;
+  const named = screen ? ogDecodeNames(simple, raw, origin, vals) : null;
+  if (named) { simple.named = named; return simple; }
+  if (!OG_FULL.has(vals)) return null;
+  const keys = ogExKeys(simple);
+  if (Object.keys(raw).some(k => !keys.includes(k))) return null;
+  simple.ex = { ...raw };
   return simple;
 }
 
@@ -10466,6 +10922,7 @@ function ogNameRow(row, g, guides = []) {
     if (part && on[part] !== '0') named[A] = { t: on[part], part };
   }
   row.named = Object.keys(named).length ? named : undefined;
+  ogExClean(row);
   ogApplyNames(row, g.origin, vals);
 }
 // What ogNameRow needs to know about the screen, for the panel as it is now.
@@ -10493,17 +10950,24 @@ function ogTypedOver(row, key) {
 // changed — so every named opening on the open panel is moved to where its line
 // now is. Only the drawing and the numbers shown need this: the keyguard itself
 // is cut from the names.
+// A clinician's own expressions are worked out again the same way, on both grids.
 function ogReapplyNames() {
-  if (!ogState || ogState.screen.error) return;
-  const vals = ogNameVals(ogState.screenUnit, ogState.screenOrigin);
-  if (!vals) return;
-  let moved = false;
-  for (const row of ogState.screen.rows) {
-    if (row.named && ogApplyNames(row, ogState.screenOrigin, vals)) moved = true;
-  }
-  if (moved && !(document.activeElement && document.activeElement.closest &&
-                 document.activeElement.closest('#og-screen'))) {
-    ogRenderGrid('screen');
+  if (!ogState) return;
+  for (const grid of ['screen', 'case']) {
+    const st = ogState[grid];
+    if (st.error) continue;
+    const vals = ogGridVals(grid);
+    if (!vals) continue;
+    let moved = false;
+    for (const row of st.rows) {
+      if (row.ex && ogApplyEx(row, vals)) moved = true;
+      if (grid === 'screen' && row.named && ogApplyNames(row, ogState.screenOrigin, vals)) moved = true;
+    }
+    const id = grid === 'screen' ? '#og-screen' : '#og-case';
+    if (moved && !(document.activeElement && document.activeElement.closest &&
+                   document.activeElement.closest(id))) {
+      ogRenderGrid(grid);
+    }
   }
 }
 
@@ -11334,7 +11798,14 @@ function ogeFromModel(row, m, g) {
 
 // Numbers land on the same precision the grid tab uses, so a shape dragged here
 // reads as a clean number there: whole pixels, or tenths of a millimetre.
+// A field still exactly on its expression keeps its exact number, so rounding
+// doesn't move it off its line and lose the expression (ogExDropMoved).
 function ogeRoundRow(row, g) {
+  const held = ogExHeld(row, ogScreenVals());
+  ogeRoundRowCore(row, g);
+  for (const k of Object.keys(held)) row[k] = held[k];
+}
+function ogeRoundRowCore(row, g) {
   const r = v => parseFloat((v || 0).toFixed(g.dp));
   // A rounded corner keeps its point exactly where the corner was found: a
   // point rounded to the nearest pixel can sit a whisker off the corner and
@@ -11875,6 +12346,7 @@ function ogeCommit(g, guides = []) {
     const row = ogState.screen.rows[idx];
     if (!row) continue;
     ogeRoundRow(row, g);
+    ogExDropMoved(row, ogScreenVals());
     ogNameRow(row, g, guides);
   }
   ogeRender();
@@ -12380,6 +12852,7 @@ function ogSwitchTab(name) {
     ogGridSize = null;
   }
   ogPanel.classList.toggle('eye', eye);
+  ogCloseNames();
   for (const btn of document.querySelectorAll('.og-tab')) {
     btn.classList.toggle('on', btn.dataset.tab === name);
   }
@@ -12509,8 +12982,8 @@ function openOpenings() {
   };
 
   const perMM = ogScreenPerMM();
-  const nameVals = ogNameVals(unit, origin);
   for (const grid of ['screen', 'case']) {
+    const nameVals = ogGridVals(grid);
     const name = grid === 'screen' ? 'my_screen_openings' : 'my_case_openings';
     const el = ogFieldInput(name);
     const text = el ? el.value : '';
@@ -12535,6 +13008,7 @@ function openOpenings() {
   ogRenderGrid('case');
   ogRenderWarnings();
   ogMsgEl.textContent = '';
+  ogLastBox = null;
   ogeUndo = [];
   ogeRedo = [];
   ogUpdateUndoBtns();
@@ -12556,6 +13030,7 @@ function closeOpenings(rerender = true) {
   if (!ogPanel.classList.contains('open')) return;
   const previewed = ogState && (ogState.previewed || ogState.eyeRendered);
   ogRenderOverride = null;
+  ogCloseNames();
   ogPanel.classList.remove('open');
   ogeTeardown();
   ogState = null;
@@ -12565,11 +13040,22 @@ function closeOpenings(rerender = true) {
 // The one and only write to the Customizer fields.
 function saveOpenings() {
   if (!ogState) return;
+  // A name the keyguard file doesn't know stops the whole keyguard from
+  // building, so a box it can't work out is never saved (Ken, 9 Dec 2026).
+  const bad = ogFirstBadEx();
+  if (bad) {
+    if (ogPanel.classList.contains('eye')) ogSwitchTab('table');
+    const inp = document.querySelector(`#og-${bad.grid} input[data-idx="${bad.idx}"][data-key="${bad.key}"]`);
+    if (inp) { inp.scrollIntoView({ block: 'nearest' }); inp.focus(); }
+    ogMsgEl.textContent = `Not saved: fix the red box in ${bad.grid} opening ${bad.idx + 1} first. ${bad.err}`;
+    return;
+  }
   for (const [name, text] of Object.entries(ogFieldText())) {
     const el = ogFieldInput(name);
     if (el) el.value = text;
   }
   ogRenderOverride = null;      // the fields now say what the preview said
+  ogCloseNames();
   updateDirty();
   commitHistory();              // one undo step for the whole edit
   ogPanel.classList.remove('open');
@@ -12590,7 +13076,7 @@ let ogAskingToClose = false;
 function ogContentKey() {
   return ['screen', 'case'].map(grid => {
     const st = ogState[grid];
-    return st.error ? '' : ogSerialize(st.rows, new Set(), st.kept);
+    return st.error ? '' : ogSerialize(st.rows, new Set(), st.kept, null, ogGridVals(grid), true);
   }).join('\n');
 }
 function ogHasChanges() {
@@ -12632,6 +13118,90 @@ document.querySelectorAll('.og-add').forEach(btn => {
     ogRenderGrid(grid);
   });
 });
+// ---- Insert a name -------------------------------------------------------
+// A list of the names the keyguard file knows, beside each grid's buttons,
+// grouped and described as openings_and_additions.txt has them, with what each
+// is in this design (Ken, 9 Dec 2026). Picking one puts it into the box last
+// typed in, at the cursor. The list and its button keep the focus in that box
+// (mousedown is cancelled), so a name can go into the middle of a sum.
+const ogNamesPop = document.getElementById('og-names-pop');
+let ogNamesGrid = null;
+function ogCloseNames() { ogNamesPop.classList.remove('open'); ogNamesGrid = null; }
+function ogOpenNames(btn) {
+  const grid = btn.dataset.grid;
+  if (ogNamesGrid === grid) { ogCloseNames(); return; }
+  const vals = ogGridVals(grid);
+  const isPx = grid === 'screen' && ogState && ogState.screenUnit === 'px';
+  ogNamesPop.innerHTML = '';
+  for (const [title, unit, names] of OG_NAME_GROUPS[grid]) {
+    const usable = names.filter(([n]) => vals && Number.isFinite(vals[n]));
+    if (!usable.length) continue;
+    const h = document.createElement('div');
+    h.className = 'og-ng';
+    h.textContent = title;
+    const u = document.createElement('span');
+    u.textContent = unit ? ` — ${unit}` : grid === 'screen' ? ` — ${isPx ? 'pixels' : 'millimeters'}` : '';
+    if (title !== 'Screen') h.appendChild(u);
+    ogNamesPop.appendChild(h);
+    for (const [n, words] of usable) {
+      const it = document.createElement('div');
+      it.className = 'og-ni';
+      const b = document.createElement('b'); b.textContent = n;
+      const w = document.createElement('span'); w.textContent = words;
+      const v = document.createElement('i'); v.textContent = ogFmt(Number(vals[n].toFixed(3)));
+      it.append(b, w, v);
+      it.addEventListener('mousedown', e => e.preventDefault());
+      it.addEventListener('click', () => ogInsertName(grid, n));
+      ogNamesPop.appendChild(it);
+    }
+  }
+  if (!ogNamesPop.children.length) {
+    ogNamesPop.textContent = 'The names are not known yet. Wait for the keyguard to finish building.';
+  }
+  const r = btn.getBoundingClientRect();
+  const below = window.innerHeight - r.bottom - 8, above = r.top - 8;
+  const room = Math.max(below, above);
+  ogNamesPop.style.maxHeight = Math.min(340, room) + 'px';
+  ogNamesPop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 340)) + 'px';
+  ogNamesPop.classList.add('open');
+  ogNamesPop.style.top = (below >= Math.min(340, ogNamesPop.scrollHeight) || below >= above)
+    ? (r.bottom + 2) + 'px'
+    : (r.top - 2 - ogNamesPop.offsetHeight) + 'px';
+  ogNamesGrid = grid;
+}
+function ogInsertName(grid, name) {
+  const b = ogLastBox;
+  const inp = b && b.grid === grid &&
+    document.querySelector(`#og-${grid} input[data-idx="${b.idx}"][data-key="${b.key}"]`);
+  if (!inp || inp.disabled) {
+    ogMsgEl.textContent = 'Click in a box first, then pick the name to put there.';
+    ogCloseNames();
+    return;
+  }
+  if (document.activeElement !== inp) {
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+  // A box still showing just a number is replaced, not added to.
+  const whole = /^[-+]?(\d+\.?\d*|\.\d+)$/.test(inp.value.trim()) &&
+                inp.selectionStart === inp.selectionEnd;
+  if (whole) inp.setRangeText(name, 0, inp.value.length, 'end');
+  else inp.setRangeText(name, inp.selectionStart, inp.selectionEnd, 'end');
+  inp.dispatchEvent(new Event('input'));
+  ogCloseNames();
+}
+document.querySelectorAll('.og-names').forEach(btn => {
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('click', () => { if (ogState) ogOpenNames(btn); });
+});
+ogNamesPop.addEventListener('mousedown', e => e.preventDefault());
+document.addEventListener('mousedown', e => {
+  if (ogNamesGrid && !ogNamesPop.contains(e.target) && !e.target.closest('.og-names')) ogCloseNames();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ogNamesGrid) { e.stopPropagation(); ogCloseNames(); }
+}, true);
+
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ogPanel.classList.contains('open')) ogRequestClose();
 });
