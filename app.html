@@ -2090,7 +2090,7 @@ const RELEASE_NOTES = {
     "The Measure button now appears only at the Advanced skill level, and Custom Openings at the Intermediate and Advanced levels. At Beginner, the toolbar shows neither, nor the new Styles button. Change the skill level in the Customizer, or in Settings → General, to see them."
   ],
   "139": [
-    "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
+    "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. A name that Snap writes on the \"by eye\" tab now shows the same way: the box shows it as it is saved, such as sw or gb, instead of a number, and the line underneath gives the number and says which line it is, such as \"= 207.79 mm, right edge of screen\". It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
   ]
 };
 const RELEASE_DATES = {
@@ -9648,25 +9648,44 @@ const OG_HEADERS_SCREEN = ['shape', 'height / width', 'width / length', 'corner 
 // out to (Ken, 9 Dec 2026); in red, why the keyguard file couldn't work it out;
 // in amber, a millimeter name in a pixel design. Rebuilt as it is typed.
 let ogLastBox = null;   // the last box typed in, {grid, idx, key}, for Insert a name
+//
+// A name Snap wrote shows the same way (Ken, 9 Dec 2026): the box holds the text
+// as it is saved (ogNamedText) and the line under it the number, its unit and the
+// line it stands for, e.g. "= 207.8 mm, right edge of screen". That holds only
+// while the box still reads as saved; once it is typed over, it is the typing.
+function ogNamedText(row, key, grid, vals) {
+  if (grid !== 'screen' || !row.named || !ogExprOn() || ogExText(row, key) !== undefined) return undefined;
+  return ogRowTexts(row, ogState.screenOrigin, ogExWrite(row, vals, true))[key];
+}
 function ogExNote(td, inp, row, key, grid, vals) {
   for (const el of td.querySelectorAll('.og-exval, .og-exbad, .og-exwarn')) el.remove();
   const st = ogExState(row, key, vals);
   inp.classList.toggle('og-bad', !!(st && st.err));
-  inp.title = st ? st.text : (inp.title || '');
-  if (!st) return;
   const add = (cls, text) => {
     const d = document.createElement('div');
     d.className = cls;
     d.textContent = text;
     inp.after(d);
+    return d;
   };
   const isPx = grid === 'screen' && ogState.screenUnit === 'px';
+  const unit = isPx ? 'px' : 'mm';
+  if (!st) {
+    const nt = ogNamedText(row, key, grid, vals);
+    if (nt === undefined || inp.value.replace(/\s+/g, '') !== nt) return;
+    const words = ogNamedNote(row, key, ogState.screenOrigin).replace(/^= /, '');
+    const d = add('og-exval', `= ${ogFmt(Number(row[key].toFixed(isPx ? 0 : 2)))} ${unit}` +
+                              (words ? `, ${words}` : ''));
+    d.title = 'Kept on this line when the screen, padding or bars change. Type a number to let go of it.';
+    return;
+  }
+  inp.title = st.text;
   const warn = isPx ? ogMMWarning(st.text) : '';
   if (warn) add('og-exwarn', warn);
   if (st.err) add('og-exbad', st.err);
   // With the unit the box is in (Ken, 9 Dec 2026): case openings are always mm.
   else if (st.v !== undefined) {
-    add('og-exval', `= ${ogFmt(Number(st.v.toFixed(isPx ? 0 : 2)))} ${isPx ? 'px' : 'mm'}`);
+    add('og-exval', `= ${ogFmt(Number(st.v.toFixed(isPx ? 0 : 2)))} ${unit}`);
   }
 }
 
@@ -9796,7 +9815,10 @@ function ogRenderGrid(grid) {
       inp.dataset.key = key;
       inp.disabled = disabled;
       const exAt = disabled ? undefined : ogExText(row, key);
+      // A name Snap wrote, shown as it is saved (only in a text box).
+      const namedAt = (disabled || !exprOn) ? undefined : ogNamedText(row, key, grid, vals);
       inp.value = exAt !== undefined ? exAt
+                : namedAt !== undefined ? namedAt
                 : (isRidge && key === 'h') ? row.rh.toFixed(decimals)
                 : disabled ? (0).toFixed(decimals) : row[key].toFixed(decimals);
       if (isSupport) inp.title = { th: 'Width of the support', len: 'Length of the support',
@@ -9811,8 +9833,10 @@ function ogRenderGrid(grid) {
       // The undo step is the state from before the box was typed into, recorded
       // only once the box is left with a different number.
       let applied = row[key], appliedEx = exAt, before = null;
+      let shownNamed = namedAt;   // the Snap name the box showed, while it still does
       inp.addEventListener('focus', () => {
         applied = row[key]; appliedEx = ogExText(row, key); before = ogeSnapshot();
+        shownNamed = (disabled || !exprOn) ? undefined : ogNamedText(row, key, grid, vals);
         ogLastBox = { grid, idx, key };
       });
 
@@ -9822,7 +9846,11 @@ function ogRenderGrid(grid) {
       inp.addEventListener('input', () => {
         if (exprOn) {
           const t = inp.value.replace(/\s+/g, '');
-          if (!t || /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) {
+          if (shownNamed !== undefined && t === shownNamed) {
+            // Back to the name Snap wrote: nothing has changed.
+            ogExSet(row, key, undefined);
+            row[key] = applied;
+          } else if (!t || /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) {
             const v = parseFloat(t);
             row[key] = Number.isFinite(v) ? v : 0;
             ogExSet(row, key, undefined);
@@ -9841,6 +9869,14 @@ function ogRenderGrid(grid) {
       });
 
       inp.addEventListener('blur', () => {
+        // Still the name Snap wrote: unchanged, and it stays named.
+        if (shownNamed !== undefined && inp.value.replace(/\s+/g, '') === shownNamed) {
+          ogExSet(row, key, undefined);
+          row[key] = applied;
+          inp.value = shownNamed;
+          inp.classList.remove('pending');
+          return;
+        }
         const typed = ogExText(row, key);
         if (exprOn && typed !== undefined) {
           // A name or a sum. Unchanged: nothing to do. Otherwise it is written as
@@ -9877,7 +9913,9 @@ function ogRenderGrid(grid) {
         inp.classList.remove('pending');
         // A named number shows rounded: leaving its box unchanged keeps the name
         // and the exact value behind it.
-        if (appliedEx === undefined && v === parseFloat(applied.toFixed(decimals))) { row[key] = applied; return; }
+        // (A box showing the name itself is let go of by any number typed.)
+        if (appliedEx === undefined && shownNamed === undefined &&
+            v === parseFloat(applied.toFixed(decimals))) { row[key] = applied; return; }
         const hadEx = appliedEx !== undefined;
         row[key] = v;
         applied = v; appliedEx = undefined;
@@ -9909,8 +9947,9 @@ function ogRenderGrid(grid) {
       td.appendChild(inp);
       // Written as a name or a sum: what it works out to, or what is wrong.
       ogExNote(td, inp, row, key, grid, vals);
-      // Lined up with a named line: say which, under the number.
-      const note = isScreen && exAt === undefined ? ogNamedNote(row, key, ogState.screenOrigin) : '';
+      // Lined up with a named line: say which, under the number. (In a text box
+      // the name itself is shown, and ogExNote says which line.)
+      const note = isScreen && !exprOn && exAt === undefined ? ogNamedNote(row, key, ogState.screenOrigin) : '';
       if (note) {
         const nd = document.createElement('div');
         nd.className = 'og-named';
