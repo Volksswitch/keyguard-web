@@ -28,6 +28,26 @@ quietly waits forever.
   `my_tablet_openings` settings on their own.
 - **What's wanted:** not yet specified; an exploration first.
 - **Why not now:** Ken asked for it to be explored separately from the Styles feature.
+- **Explored 2026-12-09 (from the Conversant session):** the keyguard file already
+  resolves the notes' variables, with + - * / and brackets, inside those four settings.
+  What is missing is in the Custom Openings panel: it can work out only the eight names
+  the dims echo gives it values for (sw, sh, gl, gr, gw, gt, gb, gh), so a row typed with
+  any other name is kept but can't be edited or seen on the "by eye" tab.
+- **DECIDED (Ken, 2026-12-09): the keyguard file reports every variable's value in the
+  dims echo**, so the panel can work out any expression the keyguard file accepts, draw
+  it and keep the name when saving. Needs a keyguard release; older keyguard files keep
+  today's behavior. (Rejected: keeping expressions as unevaluated text, which can't be
+  shown on the "by eye" tab.)
+- **Still to settle with Ken:** where names may be typed (proposed: the "pixels or
+  millimeters" boxes only); an "insert a name" list grouped as the notes group them; the
+  worked-out number shown beside an expression; checking each expression as it is typed,
+  since an unknown name stops the keyguard rendering; a warning for the camera and
+  home-button names (always mm) in a pixel design; clinicians' own variables (`c1 = gw/nc`)
+  left out at first.
+- **`rh` in openings_and_additions.txt is stale:** no variable of that name exists in the
+  keyguard file any more, so it fails in the file as well as in the settings. Its note says
+  "also keyguard thickness", which today is `kt`; screen area thickness is `sat`. Neither
+  `kt` nor `sat` is usable in the settings today. Ken to decide which to document and add.
 
 ### Styles: ready-to-print styles, and openings kept in openings_and_additions.txt
 - **Raised:** 2026-12-08 - while designing Styles. The ready-to-print collection
