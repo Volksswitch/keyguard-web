@@ -20,7 +20,7 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'December 8, 2026'
+UPDATED = 'December 9, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
@@ -382,15 +382,17 @@ d.table(['Move', 'What it does'], [
     ['Shift + drag', 'Keeps to a straight line.'],
     ['Ctrl + drag', 'Leaves a copy behind and drags the copy.'],
     ['Shift + Ctrl + drag', 'Makes a copy and moves the copy in a straight line'],
-    ['Snap', "Tick Snap and, as you draw, move or size a shape, its middle lines up with the middle of "
-     "the screen, the grid or another opening, and its edges with the edges of the screen, the "
-     "grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a "
-     "keyguard made for a frame. A dashed line shows what it lined up with, and its label says what "
-     "that line is; the nearest line wins. A ridge or support lines up by its ends too, so a "
-     "support can stop exactly at an opening's wall. A shape lined up with the screen or the grid "
-     "stays on that line if you later change the tablet, the padding or the bars. Dragging it off "
-     "the line, nudging it or typing a number lets go. Lining up with the grid needs version 99 or "
-     "later of the keyguard designer file, and with its edges version 100."],
+    ['Snap', "Tick Snap and, as you draw, move or size a shape, it lines up with the middle or the "
+     "edges of the screen, the grid or another opening, and with the edges of a keyguard frame’s "
+     "opening for the keyguard and the outside of a keyguard made for a frame. When you move a "
+     "shape, any part of it can line up with any of those lines: its middle, any edge, or a "
+     "ridge’s or support’s ends. When you size it by a handle, only the edge or end you are "
+     "dragging lines up, so a support can stop exactly at an opening's wall. A dashed line shows "
+     "what it lined up with, and its label says what that line is; the nearest line wins. A shape "
+     "lined up with the screen or the grid stays on that line if you later change the tablet, the "
+     "padding or the bars. Dragging it off the line, nudging it or typing a number lets go. Lining "
+     "up with the grid needs version 99 or later of the keyguard designer file, and with its "
+     "edges version 100."],
     ['Alt + drag', 'Places the shape freely, without snapping.'],
     ['Arrow keys', 'Nudge the selection 1 mm. Hold Shift for 10 mm.'],
     ['Handles', "Drag one to resize an opening, or drag a ridge's or support's end to lengthen, shorten or "
@@ -422,10 +424,20 @@ d.b("**Case openings** are measured in millimeters from the lower-left corner of
     "opening. They're for openings outside the screen, and they exist only on this tab.")
 d.b("Each opening is positioned by its center. For a circle, the height is the diameter. A hot "
     "dog takes only a height and a width. Every change on this tab can be undone.")
-d.b("A number lined up by eye with the screen or the grid says so underneath, for example "
-    "“= middle of grid” or “starts on left edge of grid”. It moves with that "
-    "line when the tablet, the padding or the bars change. Typing a number in its place lets go "
-    "of the line.")
+d.b("A box lined up by eye with the screen or the grid moves with that line when the tablet, "
+    "the padding or the bars change. With version 108 or later of the keyguard designer file, "
+    "the box shows the line’s name, such as sw or gl+gw/2, and underneath gives its number "
+    "and says which line it is, for example “= 207.79 mm, right edge of screen”. With an "
+    "older file it shows the number, and underneath says which line, for example “= middle "
+    "of grid”. Typing a number in its place lets go of the line.")
+d.b("With version 108 or later of the keyguard designer file, any box can also take a name the "
+    "keyguard designer knows, or a sum made with names and numbers: cw*2 as a width, gl+gw/2 as "
+    "a position, sbb+5 as a height. The number it works out to is shown faintly underneath, and "
+    "it is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells "
+    "change. Insert a name, beside + Add opening, lists every name you can use and what each one "
+    "is in your design. A name the keyguard designer doesn’t know turns the box red and says "
+    "why, and Save waits until it’s fixed. In a design measured in pixels, a name that is "
+    "always in millimeters, such as cw, gets a reminder to multiply it by ppm.")
 d.b("A tinted box holds a number you've changed but not applied. Press Enter, or click another "
     "box, to update the keyguard.")
 d.b("**+ Add opening** adds a row. Ridges are listed here too, with their angle; a ridge's x and "
