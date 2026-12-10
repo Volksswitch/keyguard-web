@@ -76,6 +76,20 @@ quietly waits forever.
   was suggested.
 - **Why not now:** Ken, 8 Dec 2026: "skip trying to produce styles from the ready to print
   designs for now".
+- **Now wanted (Ken, 10 Dec 2026):** "I also want to have a keyguard-styles.json file
+  included in the ready to print designs standard files." It underpins the planned free
+  training course, whose middle routes keep one half of a ready-to-print design (tablet and
+  app, or tablet and case) and model the other.
+- **What a survey of the 292 presets found (10 Dec 2026, against keyguard v108):** they do
+  not split cleanly into the two halves. 28 of 62 tablet-and-app groups and all 14
+  tablet-and-case groups have settings that differ depending on the other half. Some look
+  deliberate (SEYMAC designs leave the upper command bar covered; "max rails" designs are
+  5 mm thick, not 4; tight-case compensation only where an app's buttons reach the edge;
+  one AVAWO design uses slide-in tabs, the rest a shelf). Some look like drift (Fintie case
+  opening 163 mm in most designs, 164 in the TouchChat and S4Y ones; keyguard height 150
+  or 160). No preset uses the "my … openings" settings, so a style made today carries no
+  case cutouts or app screen openings. **Waiting on Ken:** which differences are
+  deliberate, and whether styles wait for the openings to move into the "my" settings.
 
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
