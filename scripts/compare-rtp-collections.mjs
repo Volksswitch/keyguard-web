@@ -13,6 +13,13 @@
 // was dropped on purpose in the converted designs (Ken, 10 Dec 2026), and no design is
 // saved generating a frame.
 //
+// Two renders count as the same shape only when their THICKNESS MAPS agree: the material's
+// thickness seen from above, every 0.05 mm, to 0.005 mm. A difference in how the surface is
+// cut into triangles changes nothing there; a sliver of a hundredth of a square millimeter
+// does. (Until 10 Dec 2026 volume and surface totals alone decided, and on a large keyguard
+// a 0.04 mm³ sliver fell inside their tolerance.) Every region where the maps differ is
+// listed in comparison.json, in millimeters, for the pictures in a write-up.
+//
 // Usage: node scripts/compare-rtp-collections.mjs [--only <text>] [--workers N] [--saved-only]
 //   --only <text>  compare only designs whose name contains <text>
 //   --out <dir>    where results go (default: %TEMP%\rtp-compare)
@@ -26,6 +33,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(HERE, '..');
+const MAP_CELL = 0.05, MAP_X0 = -300.0123457, MAP_TOL = 0.005;   // mm
 
 if (!isMainThread) {
   // ---------------- worker: render jobs one at a time, a fresh instance each ----------------
@@ -50,9 +58,11 @@ if (!isMainThread) {
       const rc = inst.callMain(args);
       if (rc !== 0) throw new Error('OpenSCAD exited with code ' + rc);
       const stl = inst.FS.readFile('/out.stl');
-      const stats = stlStats(stl);
+      const { stats, tris } = stlStats(stl);
       if (job.keep) fs.writeFileSync(job.keep, stl);
-      parentPort.postMessage({ id: job.id, ok: true, stats, secs: (Date.now() - t0) / 1000,
+      let map = null;
+      if (job.map) { map = thicknessMap(tris, stats); fs.writeFileSync(job.map, Buffer.from(map.data.buffer)); delete map.data; }
+      parentPort.postMessage({ id: job.id, ok: true, stats, map, secs: (Date.now() - t0) / 1000,
         warnings: log.filter(l => /WARNING|ERROR/.test(l)).slice(0, 20) });
     } catch (e) {
       parentPort.postMessage({ id: job.id, ok: false, error: String(e && e.message || e),
@@ -89,7 +99,37 @@ if (!isMainThread) {
     }
     keys.sort();
     const hash = crypto.createHash('sha1').update(keys.join('|')).digest('hex');
-    return { tris: tris.length, vol, area, lo, hi, hash };
+    return { stats: { tris: tris.length, vol, area, lo, hi, hash }, tris };
+  }
+
+  // Thickness of material above each point of a fixed lattice (MAP_CELL apart, offset so no
+  // point falls on a round coordinate): every triangle over the point adds its height if it
+  // faces up and subtracts it if it faces down. The lattice is the same for every render, so
+  // two maps line up by their integer origin.
+  function thicknessMap(tris, stats) {
+    const i0 = Math.floor((stats.lo[0] - MAP_X0) / MAP_CELL) - 2, j0 = Math.floor((stats.lo[1] - MAP_X0) / MAP_CELL) - 2;
+    const nx = Math.ceil((stats.hi[0] - MAP_X0) / MAP_CELL) + 2 - i0, ny = Math.ceil((stats.hi[1] - MAP_X0) / MAP_CELL) + 2 - j0;
+    const data = new Float32Array(nx * ny);
+    for (const [a, b, c] of tris) {
+      const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+      if (Math.abs(d) < 1e-12) continue;
+      const sgn = d > 0 ? 1 : -1;
+      const xs = [a[0], b[0], c[0]], ys = [a[1], b[1], c[1]];
+      const ia = Math.max(0, Math.ceil((Math.min(...xs) - MAP_X0) / MAP_CELL - 0.5) - i0), ib = Math.min(nx - 1, Math.floor((Math.max(...xs) - MAP_X0) / MAP_CELL - 0.5) - i0);
+      const ja = Math.max(0, Math.ceil((Math.min(...ys) - MAP_X0) / MAP_CELL - 0.5) - j0), jb = Math.min(ny - 1, Math.floor((Math.max(...ys) - MAP_X0) / MAP_CELL - 0.5) - j0);
+      for (let j = ja; j <= jb; j++) {
+        const y = MAP_X0 + (j + j0 + 0.5) * MAP_CELL;
+        for (let i = ia; i <= ib; i++) {
+          const x = MAP_X0 + (i + i0 + 0.5) * MAP_CELL;
+          const l1 = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d;
+          const l2 = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d;
+          const l3 = 1 - l1 - l2;
+          if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+          data[j * nx + i] += sgn * (l1 * a[2] + l2 * b[2] + l3 * c[2]);
+        }
+      }
+    }
+    return { i0, j0, nx, ny, data };
   }
 } else {
   // ---------------- main: build the job list, farm it out, compare, report ----------------
@@ -105,6 +145,7 @@ if (!isMainThread) {
   const ONLY = opt('--only');
   const SAVED_ONLY = argv.includes('--saved-only');
   fs.mkdirSync(path.join(OUT, 'differ'), { recursive: true });
+  fs.mkdirSync(path.join(OUT, 'maps'), { recursive: true });
   const stamp = () => new Date().toLocaleString('sv-SE').replace('T', ' ');
 
   // Which openings file each original design used, following the published procedure
@@ -159,6 +200,8 @@ if (!isMainThread) {
       const p = { design: n, rot, saved: rot === saved };
       p.old = jobs.push({ id: jobs.length, preset: n, rot, scad: SCAD, json: path.join(OLD, 'keyguard.json'), oa: file }) - 1;
       p.new = jobs.push({ id: jobs.length, preset: n, rot, scad: SCAD, json: path.join(NEW, 'keyguard.json'), oa: STARTER }) - 1;
+      jobs[p.old].map = path.join(OUT, 'maps', p.old + '.bin'); jobs[p.new].map = path.join(OUT, 'maps', p.new + '.bin');
+      jobs[p.old].pair = jobs[p.new].pair = pairs.length;
       pairs.push(p);
     }
   }
@@ -166,6 +209,45 @@ if (!isMainThread) {
   console.log(`[${stamp()}] ${names.length} designs, ${pairs.length} comparisons, ${jobs.length} renders, ${WORKERS} at a time. Results in ${OUT}`);
 
   const results = new Array(jobs.length);
+  const mapDiffs = new Array(pairs.length);
+  // Lay the two maps over each other; group the points that differ by more than MAP_TOL into
+  // regions (points within 1 mm of each other join), then throw the maps away.
+  function compareMaps(p) {
+    const A = results[p.old], B = results[p.new];
+    const load = (r, id) => r.ok ? { ...r.map, data: new Float32Array(fs.readFileSync(jobs[id].map).buffer.slice(0)) } : null;
+    const a = load(A, p.old), b = load(B, p.new);
+    for (const id of [p.old, p.new]) fs.rmSync(jobs[id].map, { force: true });
+    if (!a || !b) return null;
+    const I0 = Math.min(a.i0, b.i0), J0 = Math.min(a.j0, b.j0);
+    const I1 = Math.max(a.i0 + a.nx, b.i0 + b.nx), J1 = Math.max(a.j0 + a.ny, b.j0 + b.ny);
+    const at = (m, i, j) => { const x = i - m.i0, y = j - m.j0; return x >= 0 && y >= 0 && x < m.nx && y < m.ny ? m.data[y * m.nx + x] : 0; };
+    const pts = new Map();
+    for (let j = J0; j < J1; j++) for (let i = I0; i < I1; i++) {
+      const d = at(b, i, j) - at(a, i, j);
+      if (Math.abs(d) > MAP_TOL) pts.set(i + ',' + j, d);
+    }
+    const G = Math.round(1 / MAP_CELL), seen = new Set(), regions = [];
+    for (const [k] of pts) {
+      if (seen.has(k)) continue;
+      const q = [k]; seen.add(k);
+      const r = { n: 0, i0: Infinity, i1: -Infinity, j0: Infinity, j1: -Infinity, vol: 0, more: 0, less: 0 };
+      while (q.length) {
+        const c = q.pop(), [ci, cj] = c.split(',').map(Number), d = pts.get(c);
+        r.n++; r.vol += d; r.more = Math.max(r.more, d); r.less = Math.min(r.less, d);
+        r.i0 = Math.min(r.i0, ci); r.i1 = Math.max(r.i1, ci); r.j0 = Math.min(r.j0, cj); r.j1 = Math.max(r.j1, cj);
+        for (let dj = -G; dj <= G; dj++) for (let di = -G; di <= G; di++) {
+          const nk = (ci + di) + ',' + (cj + dj);
+          if (pts.has(nk) && !seen.has(nk)) { seen.add(nk); q.push(nk); }
+        }
+      }
+      regions.push(r);
+    }
+    const mm = i => +(MAP_X0 + i * MAP_CELL).toFixed(2);
+    return regions.sort((x, y) => y.n - x.n).map(r => ({
+      x: [mm(r.i0), mm(r.i1 + 1)], y: [mm(r.j0), mm(r.j1 + 1)],
+      area_mm2: +(r.n * MAP_CELL * MAP_CELL).toFixed(3), volume_mm3: +(r.vol * MAP_CELL * MAP_CELL).toFixed(3),
+      thicker_mm: +r.more.toFixed(3), thinner_mm: +(-r.less).toFixed(3) }));
+  }
   const resultsFile = path.join(OUT, 'renders.jsonl');
   fs.writeFileSync(resultsFile, '');
   let next = 0, done = 0; const t0 = Date.now();
@@ -176,6 +258,7 @@ if (!isMainThread) {
       const feed = () => { if (next < jobs.length) w.postMessage(jobs[next++]); else { w.terminate(); if (--live === 0) resolve(); } };
       w.on('message', r => {
         results[r.id] = r; done++;
+        { const p = pairs[jobs[r.id].pair]; if (results[p.old] && results[p.new]) mapDiffs[jobs[r.id].pair] = compareMaps(p); }
         fs.appendFileSync(resultsFile, JSON.stringify({ ...r, preset: jobs[r.id].preset, rot: jobs[r.id].rot, side: jobs[r.id].oa === STARTER && jobs[r.id].json.startsWith(NEW) ? 'new' : 'old' }) + '\n');
         if (done % 20 === 0 || done === jobs.length) {
           const per = (Date.now() - t0) / done / 1000;
@@ -192,18 +275,23 @@ if (!isMainThread) {
   // Compare each pair.
   const rel = (a, b) => Math.abs(a - b) / Math.max(1, Math.abs(a), Math.abs(b));
   const rows = [];
-  for (const p of pairs) {
-    const a = results[p.old], b = results[p.new];
+  for (const [k, p] of pairs.entries()) {
+    const a = results[p.old], b = results[p.new], regions = mapDiffs[k] || [];
     let verdict, detail = '';
     if (!a?.ok || !b?.ok) { verdict = 'could not render'; detail = `original: ${a?.ok ? 'ok' : a?.error}; converted: ${b?.ok ? 'ok' : b?.error}`; }
     else if (a.stats.hash === b.stats.hash) verdict = 'identical';
     else {
       const bb = Math.max(...[0, 1, 2].flatMap(k => [Math.abs(a.stats.lo[k] - b.stats.lo[k]), Math.abs(a.stats.hi[k] - b.stats.hi[k])]));
       const dv = b.stats.vol - a.stats.vol, da = b.stats.area - a.stats.area;
-      if (rel(a.stats.vol, b.stats.vol) < 1e-6 && rel(a.stats.area, b.stats.area) < 1e-5 && bb < 0.001) verdict = 'same shape';
-      else { verdict = 'DIFFERENT'; detail = `volume ${dv >= 0 ? '+' : ''}${dv.toFixed(2)} mm³, surface ${da >= 0 ? '+' : ''}${da.toFixed(2)} mm², outline moved up to ${bb.toFixed(3)} mm`; }
+      if (!regions.length && rel(a.stats.vol, b.stats.vol) < 1e-6 && rel(a.stats.area, b.stats.area) < 1e-5 && bb < 0.001) verdict = 'same shape';
+      else {
+        verdict = 'DIFFERENT';
+        const big = regions[0];
+        detail = `volume ${dv >= 0 ? '+' : ''}${dv.toFixed(2)} mm³, outline moved up to ${bb.toFixed(3)} mm, ${regions.length} place${regions.length === 1 ? '' : 's'}` +
+          (big ? `; largest ${big.area_mm2} mm² at x ${big.x.join('..')}, y ${big.y.join('..')}` : ' (none on the 0.05 mm map)');
+      }
     }
-    rows.push({ ...p, verdict, detail, oldWarn: a?.warnings?.length || 0, newWarn: b?.warnings?.length || 0 });
+    rows.push({ ...p, verdict, detail, regions: regions.slice(0, 50), oldWarn: a?.warnings?.length || 0, newWarn: b?.warnings?.length || 0 });
   }
   fs.writeFileSync(path.join(OUT, 'comparison.json'), JSON.stringify(rows, null, 1));
 
@@ -211,7 +299,7 @@ if (!isMainThread) {
   const diff = rows.filter(r => r.verdict === 'DIFFERENT');
   if (diff.length) {
     console.log(`[${stamp()}] re-rendering ${diff.length} differing pairs to keep their STL files`);
-    const keepJobs = diff.flatMap(r => [r.old, r.new].map((id, k) => ({ ...jobs[id], keep: path.join(OUT, 'differ', `${r.design} - ${r.saved ? 'saved' : 'turned'} - ${k ? 'converted' : 'original'}.stl`) })));
+    const keepJobs = diff.flatMap(r => [r.old, r.new].map((id, k) => ({ ...jobs[id], map: undefined, keep: path.join(OUT, 'differ', `${r.design} - ${r.saved ? 'saved' : 'turned'} - ${k ? 'converted' : 'original'}.stl`) })));
     await new Promise(resolve => {
       let i = 0, live = 0;
       const start = () => { const w = new Worker(fileURLToPath(import.meta.url)); live++;

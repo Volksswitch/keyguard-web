@@ -101,11 +101,16 @@ quietly waits forever.
   layouts the screen openings differ by case (e.g. iPad 7,8,9 SEYMAC designs alone have two
   openings splitting the upper message bar). AVAWO checked 10 Dec at Ken's request: all 16
   are iPad 10th generation, same 170 x 240 opening; only P2G 6x10 has slide-in tabs selected.
-  **Full comparison run 10 Dec 2026** ("compare the ready-to-print collections"): in the
-  saved rotation 288 of 292 match; the 4 iPad mini Grid VocoChat designs differ by
-  0.03-0.05 mm³ with the outline unchanged (cause not found; not `ff`). Turned 180 degrees,
-  the 26 Rug-Ed designs differ (127.5 mm³, 3.85 mm), which is the 9 Dec decision to fix
-  their case bulges to the saved rotation. **Waiting on Ken:** which of the halves'
+  **Full comparison run 10 Dec 2026** ("compare the ready-to-print collections", judged by
+  0.05 mm thickness maps): in the saved rotation 279 of 292 match. 13 differ by hair-thin
+  slivers (iPad mini Grid VocoChat, P2G 6x10, P2G 7x11 on all four cases; SEYMAC LWFL-VI):
+  a "my" setting rounds each named measurement to 6 significant digits before the sum
+  (the keyguard file substitutes names as text), moving openings ~0.0004 mm off edges they
+  were meant to share; read from an openings file, the same rows match exactly. Possible
+  fix in keyguard.scad: evaluate sums without rounding the names. Turned 180 degrees, the
+  26 Rug-Ed designs also lose their mounting tab (127.5 mm³, 3.85 mm, hole left open): the
+  9 Dec decision fixed the tab shape (cm2/cm4) to the saved rotation. Ken has the report
+  (Desktop\Ready-to-print comparison 2026-12-10, with the STL pairs) to judge both. **Waiting on Ken:** which of the halves'
   differences above are deliberate.
 
 ### Ruler: spacing between round openings
@@ -335,6 +340,27 @@ quietly waits forever.
 - **More videos to come (Ken, 2026-10-27):** which ones is his call. CLAUDE.md, "How-to
   videos", says how a new one joins the set without moving any published number.
 - **Why not now:** the pictures and recordings are Ken's.
+
+### Training course: what waits before it goes public
+- **Raised:** 2026-12-10 - Ken: "create the missing videos in the curriculum. create a keyguard
+  designer training webpage on the website. Don't make it public yet by pointing to it by any
+  public page." The 14 lessons (T1 to T14) are made by "sync videos", and the course is at
+  `volksswitch.org/index.php/keyguard-designer-training/`, linked from nowhere and marked
+  noindex (see `scripts/video/CLAUDE.md`, "The training course").
+- **The download is still the old collection.** Lessons T3 to T14 practice on the CONVERTED
+  ready-to-print designs (openings in the "my" settings, no `Cases and App Specifics`), but
+  the zip the website offers, and the tweaking page that explains it, are still the
+  openings-file version. T3's first picture shows that page as it is. Before the course goes
+  public, the zip (and that page's instructions) should be the converted collection, or the
+  lessons changed to match the old one. Waits on the open questions in "Styles:
+  ready-to-print styles" above.
+- **The mounting recordings.** The curriculum has a stop for Ken's own mounting recordings,
+  which are not in the video set (see "How-to videos: what's left"). Left out of the course
+  until he says which and where.
+- **Going public is Ken's:** link the course page where he wants it, and switch off the
+  noindex each training page carries (All in One SEO); then tell this project, so the
+  publisher stops setting it and the link check stops failing links to it.
+- **Why not now:** each of these is Ken's decision.
 
 ### Phase 2 documents, pages and demos that wait on Ken
 - **Raised:** 2026-10-26 - Phase 2 of the support assets proposal, drafted the same day.
