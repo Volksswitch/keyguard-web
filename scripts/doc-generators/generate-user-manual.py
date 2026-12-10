@@ -347,6 +347,11 @@ d.p("A red asterisk to the right of the preset box means the settings differ fro
     "site?** first. Choose **Cancel** to stay and save your changes.")
 d.p("You can list the presets alphabetically or in the order you made them, in Settings > "
     "General.")
+d.p("You can have the app open in two windows or tabs at once, each with its own project. If you "
+    "open a project that's already open in another window, the app says so: choose **Go back** to "
+    "work in the other window, or **Open anyway**. Working on one project in two windows is safe. "
+    "Saving in one window keeps every design saved in the other, and if both change the same "
+    "design, the app asks before replacing one with the other.")
 d.callout("The preset file holds every design in the project. Copy it somewhere safe from time "
           "to time, along with the rest of the folder.")
 
