@@ -167,6 +167,62 @@
     "7.14-styles": {
       "signature": "8a4afad7f7a0404e944725bc0162a70d057f46b26f46756795fdd6619469e8d7",
       "published": "2026-12-08"
+    },
+    "t1-find-ready-to-print": {
+      "signature": "3879c12b9d4c9c9cec029dba2d7bad3eb64383c9706b22dbde3c3a564e7cf38a",
+      "published": "2026-12-10"
+    },
+    "t2-how-much-to-keep": {
+      "signature": "ee3d60d70b811ff94516e7c6c4714ebbef529c6c2dabdabc0156816400a42ebd",
+      "published": "2026-12-10"
+    },
+    "t3-open-ready-to-print": {
+      "signature": "611ca00dec8a4a145b27909c50365d08427b3f6385ef6c1c430c42e039d98dde",
+      "published": "2026-12-10"
+    },
+    "t4-page-layout": {
+      "signature": "ea702440f7edbfe61f0bc412cfd4b5007cd3f5cf917db1d8053819b306797e9e",
+      "published": "2026-12-10"
+    },
+    "t5-mounting-method": {
+      "signature": "ecb5021086c230f8e5cb70125a52d24ebe8ce02853e7349377f77408f566f750",
+      "published": "2026-12-10"
+    },
+    "t6-cover-merge-learner": {
+      "signature": "a04302b1e3329c1749af7ffedd2171eb4f38e910d110dd0e1926622be6ca3884",
+      "published": "2026-12-10"
+    },
+    "t7-touch-cues": {
+      "signature": "8131a58ce3ef0cbd42a89899f2bf0bacf4d2cf495d43c17cc3afdfc4d2fb0838",
+      "published": "2026-12-10"
+    },
+    "t8-bigger-window": {
+      "signature": "d23924e8836b0826c18b98d50775afad4f891b8c32db13fb88090efd29809d10",
+      "published": "2026-12-10"
+    },
+    "t9-move-add-opening": {
+      "signature": "e45ade3f8cb913dba1aab02ebd462cbf265221998b34e2cb5bf7217a17550982",
+      "published": "2026-12-10"
+    },
+    "t10-model-the-app": {
+      "signature": "79e09530cba4fa2d380f66e3aa7467f7de1ff7b1463f9b9af2746785fa2610aa",
+      "published": "2026-12-10"
+    },
+    "t11-model-the-case": {
+      "signature": "967bc84a704eb2fdb7b31265c37feaa586a75ab5562b6d1a4e3279972c408aa0",
+      "published": "2026-12-10"
+    },
+    "t12-does-not-fit": {
+      "signature": "8d6322a47d52c4cf4b0a7dd58e3697751d9c0a53285db432047f0f16670fa99d",
+      "published": "2026-12-10"
+    },
+    "t13-when-openings-file": {
+      "signature": "84a123f71a9964e2ca96c56a1db9873e7a715bd58896bcaa838b1947ed5f51ab",
+      "published": "2026-12-10"
+    },
+    "t14-openings-file-rows": {
+      "signature": "35125a01f1a6e1edc69c7069912662bd3b5ddb465de1745c31f1cf1e10fe09b4",
+      "published": "2026-12-10"
     }
   }
 }

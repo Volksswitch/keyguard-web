@@ -1,0 +1,217 @@
+{
+  "_about": "The training lessons and pages published from scripts/video/training.json. Written by scripts/wordpress/publish-training.py; do not edit the recorded ids and addresses by hand.",
+  "mediaFolder": 111,
+  "page": {
+    "id": 26101,
+    "url": "https://volksswitch.org/index.php/keyguard-designer-training/"
+  },
+  "routes": {
+    "start": {
+      "id": 26105,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/what-do-you-have/"
+    },
+    "download": {
+      "id": 26107,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/download-and-print/"
+    },
+    "foundations": {
+      "id": 26109,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/foundations/"
+    },
+    "tweak": {
+      "id": 26111,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/tweak/"
+    },
+    "model-app": {
+      "id": 26113,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/model-the-app/"
+    },
+    "model-case": {
+      "id": 26115,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/model-the-case/"
+    },
+    "fresh": {
+      "id": 26117,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/start-fresh/"
+    },
+    "fit": {
+      "id": 26119,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/print-and-fit/"
+    },
+    "caseload": {
+      "id": 26121,
+      "url": "https://volksswitch.org/index.php/keyguard-designer-training/keyguards-for-a-caseload/"
+    }
+  },
+  "lessons": {
+    "t1-find-ready-to-print": {
+      "signature": "3879c12b9d4c9c9cec029dba2d7bad3eb64383c9706b22dbde3c3a564e7cf38a",
+      "seconds": 94,
+      "video": {
+        "id": 26073,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T1-Finding-Your-Ready-to-Print-Keyguard.mp4"
+      },
+      "guide": {
+        "id": 26074,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T1-Finding-Your-Ready-to-Print-Keyguard-Guide.pdf"
+      }
+    },
+    "t2-how-much-to-keep": {
+      "signature": "ee3d60d70b811ff94516e7c6c4714ebbef529c6c2dabdabc0156816400a42ebd",
+      "seconds": 102,
+      "video": {
+        "id": 26075,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T2-How-Much-of-a-Ready-to-Print-Design-Can-You-Keep.mp4"
+      },
+      "guide": {
+        "id": 26076,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T2-How-Much-of-a-Ready-to-Print-Design-Can-You-Keep-Guide.pdf"
+      }
+    },
+    "t3-open-ready-to-print": {
+      "signature": "611ca00dec8a4a145b27909c50365d08427b3f6385ef6c1c430c42e039d98dde",
+      "seconds": 78,
+      "video": {
+        "id": 26077,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T3-Opening-a-Ready-to-Print-Design-in-the-Designer.mp4"
+      },
+      "guide": {
+        "id": 26078,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T3-Opening-a-Ready-to-Print-Design-in-the-Designer-Guide.pdf"
+      }
+    },
+    "t4-page-layout": {
+      "signature": "ea702440f7edbfe61f0bc412cfd4b5007cd3f5cf917db1d8053819b306797e9e",
+      "seconds": 54,
+      "video": {
+        "id": 26079,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T4-A-Different-Page-Layout-of-the-Same-App.mp4"
+      },
+      "guide": {
+        "id": 26080,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T4-A-Different-Page-Layout-of-the-Same-App-Guide.pdf"
+      }
+    },
+    "t5-mounting-method": {
+      "signature": "ecb5021086c230f8e5cb70125a52d24ebe8ce02853e7349377f77408f566f750",
+      "seconds": 45,
+      "video": {
+        "id": 26081,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T5-A-Different-Mounting-Method.mp4"
+      },
+      "guide": {
+        "id": 26082,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T5-A-Different-Mounting-Method-Guide.pdf"
+      }
+    },
+    "t6-cover-merge-learner": {
+      "signature": "a04302b1e3329c1749af7ffedd2171eb4f38e910d110dd0e1926622be6ca3884",
+      "seconds": 52,
+      "video": {
+        "id": 26083,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T6-Covering-or-Merging-Cells-for-This-Learner.mp4"
+      },
+      "guide": {
+        "id": 26084,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T6-Covering-or-Merging-Cells-for-This-Learner-Guide.pdf"
+      }
+    },
+    "t7-touch-cues": {
+      "signature": "8131a58ce3ef0cbd42a89899f2bf0bacf4d2cf495d43c17cc3afdfc4d2fb0838",
+      "seconds": 54,
+      "video": {
+        "id": 26085,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T7-Ridges-and-Touch-Cues-for-Low-Vision.mp4"
+      },
+      "guide": {
+        "id": 26086,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T7-Ridges-and-Touch-Cues-for-Low-Vision-Guide.pdf"
+      }
+    },
+    "t8-bigger-window": {
+      "signature": "d23924e8836b0826c18b98d50775afad4f891b8c32db13fb88090efd29809d10",
+      "seconds": 54,
+      "video": {
+        "id": 26087,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T8-A-Bigger-Message-Window-or-Bar-Opening.mp4"
+      },
+      "guide": {
+        "id": 26088,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T8-A-Bigger-Message-Window-or-Bar-Opening-Guide.pdf"
+      }
+    },
+    "t9-move-add-opening": {
+      "signature": "e45ade3f8cb913dba1aab02ebd462cbf265221998b34e2cb5bf7217a17550982",
+      "seconds": 70,
+      "video": {
+        "id": 26089,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T9-Moving-or-Adding-an-Opening.mp4"
+      },
+      "guide": {
+        "id": 26090,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T9-Moving-or-Adding-an-Opening-Guide.pdf"
+      }
+    },
+    "t10-model-the-app": {
+      "signature": "79e09530cba4fa2d380f66e3aa7467f7de1ff7b1463f9b9af2746785fa2610aa",
+      "seconds": 92,
+      "video": {
+        "id": 26091,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T10-Keeping-the-Tablet-and-Case-Replacing-the-App.mp4"
+      },
+      "guide": {
+        "id": 26092,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T10-Keeping-the-Tablet-and-Case-Replacing-the-App-Guide.pdf"
+      }
+    },
+    "t11-model-the-case": {
+      "signature": "967bc84a704eb2fdb7b31265c37feaa586a75ab5562b6d1a4e3279972c408aa0",
+      "seconds": 73,
+      "video": {
+        "id": 26093,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T11-Keeping-the-Tablet-and-App-Replacing-the-Case.mp4"
+      },
+      "guide": {
+        "id": 26094,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T11-Keeping-the-Tablet-and-App-Replacing-the-Case-Guide.pdf"
+      }
+    },
+    "t12-does-not-fit": {
+      "signature": "8d6322a47d52c4cf4b0a7dd58e3697751d9c0a53285db432047f0f16670fa99d",
+      "seconds": 61,
+      "video": {
+        "id": 26095,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T12-It-Doesn-t-Fit-What-to-Change.mp4"
+      },
+      "guide": {
+        "id": 26096,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T12-It-Doesn-t-Fit-What-to-Change-Guide.pdf"
+      }
+    },
+    "t13-when-openings-file": {
+      "signature": "84a123f71a9964e2ca96c56a1db9873e7a715bd58896bcaa838b1947ed5f51ab",
+      "seconds": 65,
+      "video": {
+        "id": 26097,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T13-When-to-Reach-for-the-Openings-File.mp4"
+      },
+      "guide": {
+        "id": 26098,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T13-When-to-Reach-for-the-Openings-File-Guide.pdf"
+      }
+    },
+    "t14-openings-file-rows": {
+      "signature": "35125a01f1a6e1edc69c7069912662bd3b5ddb465de1745c31f1cf1e10fe09b4",
+      "seconds": 75,
+      "video": {
+        "id": 26099,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T14-Reading-and-Writing-the-Openings-File.mp4"
+      },
+      "guide": {
+        "id": 26100,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Training-T14-Reading-and-Writing-the-Openings-File-Guide.pdf"
+      }
+    }
+  },
+  "oldCopies": []
+}

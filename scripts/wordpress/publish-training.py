@@ -210,7 +210,10 @@ def hide(page_id, apply):
     print(f'  KEPT OUT OF SEARCH ENGINES{"" if apply else " (would be)"}: {page["link"]}')
     if not apply:
         return
-    call('POST', f'/wp/v2/pages/{page_id}', {'aioseo_meta_data': HIDDEN})
+    # Through the plugin's own route, with its own field names: the page's aioseo_meta_data
+    # field reads the setting but ignores a write, and the route answers "success" to the
+    # long names while changing nothing (both measured 10 Dec 2026).
+    call('POST', '/aioseo/v1/post', {'id': page_id, 'default': False, 'noindex': True, 'nofollow': True})
     if not hidden(call('GET', f'/wp/v2/pages/{page_id}?context=edit')):
         raise SystemExit(f'STOPPED: page {page_id} could not be marked "noindex" in All in One SEO, so search '
                          'engines could find it. Set it by hand in the AIOSEO settings of that page, then run again.')
@@ -229,14 +232,21 @@ def put_page(cfg_entry, title, slug, parent, content, want, apply):
             call('POST', f'/wp/v2/pages/{cfg_entry["id"]}', {'title': title, 'content': content})
         return cfg_entry
     found = call('GET', f'/wp/v2/pages?slug={slug}&parent={parent}&status=publish,draft,private&context=edit')
-    if found:
+    # A draft of this name is one a run made and then stopped on before publishing it (as the
+    # first run did, 10 Dec 2026, when the noindex would not stick): carry on with it. Any
+    # other page there is not this script's to take over.
+    if found and found[0]['status'] != 'draft':
         raise SystemExit(f'A page "{slug}" already exists (id {found[0]["id"]}) but is not in training.json. '
                          'Nothing more has been changed; look at it before going on.')
-    print(f'  PAGE {"MADE" if apply else "would be made"}: {title}  ({want})')
+    print(f'  PAGE {"MADE" if apply else "would be made"}{" (from the draft a stopped run left)" if found else ""}: '
+          f'{title}  ({want})')
     if not apply:
         return None
-    draft = call('POST', '/wp/v2/pages', {'title': title, 'slug': slug, 'parent': parent,
-                                          'status': 'draft', 'content': content})
+    if found:
+        draft = call('POST', f'/wp/v2/pages/{found[0]["id"]}', {'title': title, 'content': content})
+    else:
+        draft = call('POST', '/wp/v2/pages', {'title': title, 'slug': slug, 'parent': parent,
+                                              'status': 'draft', 'content': content})
     hide(draft['id'], apply)
     made = call('POST', f'/wp/v2/pages/{draft["id"]}', {'status': 'publish', 'slug': slug})
     entry = {'id': made['id'], 'url': made['link']}
