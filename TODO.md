@@ -360,6 +360,12 @@ quietly waits forever.
 - **Going public is Ken's:** link the course page where he wants it, and switch off the
   noindex each training page carries (All in One SEO); then tell this project, so the
   publisher stops setting it and the link check stops failing links to it.
+- **Settled (Ken, 10 Dec 2026): the free course and the paid workshops don't compete.** An
+  organization that wants a presenter for the whole group, with questions answered on the
+  spot, books a workshop. That answers the curriculum's open question on how the two sit
+  side by side.
+- **Not yet possible: asking a question.** The course has no way for a learner to ask one
+  ("at least not yet", Ken). Not designed or scheduled; raise it with Ken before building.
 - **Why not now:** each of these is Ken's decision.
 
 ### Phase 2 documents, pages and demos that wait on Ken
