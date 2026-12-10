@@ -94,6 +94,12 @@ Nothing in this loop touches a network or a server.
     update check, so Settings → About can list them offline.
   No design content and no personal data are stored in this way, and none of it
   is transmitted.
+- **Windows of the app talk only to each other.** When the app is open in more than
+  one window or tab, each tells the others which folder it has open and when it has
+  saved a design, so that two windows on the same project never overwrite each
+  other's saved designs. The browser passes these messages only between windows of
+  this app at this same address on this computer. They never leave the device, and
+  no other website can read them.
 - **Problem reports** (Settings → Troubleshooting) are put together in the browser
   from the app's release, the keyguard designer file's version, the browser and
   screen size, the results of the setup check, recent error messages, and the

@@ -2092,6 +2092,9 @@ const RELEASE_NOTES = {
   "139": [
     "Snap on the \"by eye\" tab now lines up any part of a shape with any line. When you move a shape, its middle, each of its edges, and the ends of a ridge or a support can each line up with the middle or the edges of the screen, the grid or another opening, and with the edges of a keyguard frame's opening for the keyguard and the outside of a keyguard made for a frame. Until now edges lined up only with edges, and middles only with middles. So you can now put the side of a ridge on the middle of the grid, or an opening's center exactly on the right edge of the screen. Whichever line is nearest wins, the dashed line says which it is, and the box on the pixels or millimeters tab shows its name, such as sw, as it does for the other lines. Sizes and positions Snap builds from two lines are written as simply as they can be: an opening from the middle of the screen to its right edge is sw/2 wide, not sw-(sw/2). One written the long way by an earlier release is shown the short way when you open Custom Openings, and saved that way when you next save there; any other sum of your own, such as cw*2, is left exactly as you typed it. And the note under that width now says \"middle of screen to right edge of screen\" instead of wrongly calling it the width of the screen. When you size a shape by one of its handles, or drag the end of a ridge or a support, only the edge or end you are dragging lines up, with whichever line is nearest; the middle of the shape does not.",
     "Custom Openings now takes any name the keyguard designer knows, and sums made with them, on the pixels or millimeters tab. Type cw*2 as a width, gl+gw/2 as a position or sbb+5 as a height, and the opening is drawn on both tabs where it works out to, with that number shown faintly under the box, in pixels or millimeters. A name that Snap writes on the \"by eye\" tab now shows the same way: the box shows it as it is saved, such as sw or gb, instead of a number, and the line underneath gives the number and says which line it is, such as \"= 207.79 mm, right edge of screen\". It is saved as you typed it, so the opening keeps up when the screen, grid, bars or cells change. Insert a name, beside + Add opening, lists every name you can use, grouped and explained as in openings_and_additions.txt, with what each one is in your design: the screen's names for screen openings and the case's for case openings. Each box is checked as you type: a name the keyguard designer doesn't know turns the box red and says why, and Save waits until it's fixed, because one unknown name stops the whole keyguard from being made. A screen opening in pixels that uses a name always in millimeters, such as hbd or cw, gets a reminder to multiply it by ppm. Openings already written this way in the \"my … openings\" settings can now be seen and changed here, instead of being kept aside. Dragging or nudging an opening on the \"by eye\" tab writes a plain number in the box it moved, and Undo brings the name back. Changing the screen's unit of measure or starting corner turns names and sums in the screen openings into numbers, without moving the openings. This needs keyguard designer version 108 or later; with an older one, Custom Openings works as it did."
+  ],
+  "140": [
+    "You can work in two Keyguard Designer windows or tabs at once without losing saved designs. Open a different project in each and work side by side. If you open a project that is already open in another window, the app tells you and lets you Go back or Open anyway, and the window that already had it says so too. Saving, adding, renaming, deleting or importing a design in one window now keeps every design saved in the other; until now, the last window to save quietly wiped out what the other had saved since. The other window's list of designs keeps up on its own, and a design it is showing but you haven't changed there switches to the newly saved version. If both windows change the same design, the app asks before replacing one with the other. This also protects designs saved to the same project by desktop OpenSCAD, or from another computer."
   ]
 };
 const RELEASE_DATES = {
@@ -2134,6 +2137,14 @@ const RELEASE_DATES = {
   "139": "2026-12-09"
 };
 const DESIGNER_NOTES = [
+  {
+    "version": 108,
+    "date": "2026-12-09",
+    "notes": [
+      "**New variable sat: the screen area thickness.** You can use it in the \"my … openings\" settings and in `openings_and_additions.txt`. The notes in `openings_and_additions.txt` no longer list rh, which had stopped working.",
+      "The designer now tells the Keyguard Designer web app the value of every variable you can use in the \"my … openings\" settings, so its Custom Openings panel can show and draw an opening written with any of them, and check the names you type. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
+    ]
+  },
   {
     "version": 107,
     "date": "2026-12-03",
@@ -2309,14 +2320,6 @@ const DESIGNER_NOTES = [
       "\"First two layers only\" now applies to the keyguard **frame** as well as the keyguard, so you can print a quick two-layer test of a frame to check its fit before committing to the full print. It carries through to the two halves of a split frame as well.",
       "Fixed: with the number of rows or columns set to 0 there is no grid, so \"hide the grid region\" now leaves your design alone. It used to cut out the area the grid *would* have occupied.",
       "\"Hide the grid region\" and \"hide the screen region\" now apply to the keyguard **frame** as well as the keyguard. Previously the frame kept that material even though the keyguard had it removed."
-    ]
-  },
-  {
-    "version": 84,
-    "date": "2026-08-05",
-    "notes": [
-      "Removed `tab1-4` from the list of case addition shapes in `openings_and_additions.txt`. The designer has never supported a shape by that name, so asking for one simply produced nothing.",
-      "If you use a case addition shape name the designer doesn't recognise, it now tells you so instead of quietly leaving that item out of your design."
     ]
   }
 ];
@@ -3461,6 +3464,26 @@ async function openProject(presetHandle = null, { pick = false } = {}) {
       return;
     }
   }
+  // Already open in another window of the app? Asked before anything on screen or
+  // in the folder changes, so "Go back" leaves everything exactly as it was.
+  if (await projectOpenElsewhere(dirHandle)) {
+    if (seq !== openSeq) return;
+    const go = await askConfirm({
+      title: 'Already open in another window',
+      message: `"${dirHandle.name}" is already open in another Keyguard Designer window or tab. `
+        + `It is usually easier to go back and work there. If you open it here too, each `
+        + `window keeps its own unsaved changes. Saving in one window never wipes out designs `
+        + `saved in the other, and if both change the same design, the app asks before `
+        + `replacing one with the other.`,
+      ok: 'Open anyway', cancel: 'Go back',
+    });
+    if (seq !== openSeq) return;
+    if (!go) {
+      logLine(`"${dirHandle.name}" is already open in another window — not opened here.`);
+      if (!project) { await applyNoProjectUI(); setStatus('Click <b>Open Project…</b> to begin.'); }
+      return;
+    }
+  }
   // NB: do NOT persist the handle (idbPutHandle / pushRecent) yet — the folder
   // is only "remembered" once we've confirmed it actually contains a .scad
   // file (see below). Persisting here would let a clinician who picks a wrong
@@ -3633,6 +3656,7 @@ async function openProject(presetHandle = null, { pick = false } = {}) {
               screenshotName: null, screenshotBytes: null, screenshotTexture: null,
               imageNames: [], selectedScreenshot: null, imgListSig: null,
               dims: null, warnedNoScreenshot: false };
+  projectAnnounce('opened', dirHandle);
   await rescanScreenshot();
 
   // Two questions get answered by the folder that has just been handed to us:
@@ -7605,6 +7629,14 @@ async function selectPreset(name) {
       `Switching presets will discard them.`);
     if (!proceed) { presetInput.value = project.currentPreset; return; }
   }
+  // Show the design as it is saved now, even if another window saved it since.
+  await presetRefreshFromDisk({ switching: true });
+  if (!project.rawPresetNames.includes(name)) {
+    presetInput.value = project.currentPreset;
+    await showNotice('Design not found',
+      `"${name}" was deleted or renamed in another window, so it is no longer in the saved designs.`);
+    return;
+  }
   project.currentPreset = name;
   rebuildPresetDropdown();
   populateFormFromPreset(name);
@@ -7648,24 +7680,34 @@ async function renamePreset(newName) {
     presetInput.value = oldName; return;
   }
   try {
-    const existing = project.jsonText ? JSON.parse(project.jsonText) : { parameterSets: {} };
-    const parameterSets = existing.parameterSets || {};
-    parameterSets[newName] = parameterSets[oldName] || {};
-    delete parameterSets[oldName];
-    const newText = buildPresetJson(parameterSets);
-    const jsonName = project.jsonName || project.scadName.replace(/\.scad$/i, '') + '.json';
-    const fileHandle = await project.dirHandle.getFileHandle(jsonName, { create: true });
-    const writable = await fileHandle.createWritable();
-    await writable.write(newText);
-    await writable.close();
-    project.jsonText = newText;
-    project.jsonName = jsonName;
-    project.rawPresetNames = project.rawPresetNames.map(n => (n === oldName ? newName : n));
-    project.presetNames = orderedPresetNames(project.rawPresetNames);
+    const now = await presetFileNow('Renaming a design');
+    if (!now) { presetInput.value = oldName; return; }
+    if (!(oldName in now.sets)) {
+      await showNotice('Design not found',
+        `"${oldName}" is no longer in the saved designs. It was renamed or deleted outside this `
+        + `window after you opened it here, so nothing was renamed. To keep the settings shown `
+        + `here, use + to save them as a new design.`);
+      presetInput.value = oldName; return;
+    }
+    if (newName in now.sets) {
+      alert(`A preset named "${newName}" already exists.`); presetInput.value = oldName; return;
+    }
+    // Same place in the list, new name. Carries the file's own copy of the design,
+    // including any change saved to it in another window.
+    const parameterSets = {};
+    for (const [n, v] of Object.entries(now.sets)) parameterSets[n === oldName ? newName : n] = v;
+    await presetFileWrite(now, parameterSets, newName);
     project.currentPreset = newName;
+    // On screen is still the version she loaded; remember that one, so a later Save
+    // still asks before replacing what the other window saved.
+    if (oldName in now.mine && !sameDesign(now.sets[oldName], now.mine[oldName])) {
+      const held = presetSetsInMemory();
+      held[newName] = now.mine[oldName];
+      project.jsonText = buildPresetJson(held);
+    }
     rebuildPresetDropdown();
     updateDelPresetButton();
-    logLine(`Renamed preset "${oldName}" to "${newName}" in ${jsonName}`);
+    logLine(`Renamed preset "${oldName}" to "${newName}" in ${now.jsonName}`);
   } catch (e) {
     logLine('Rename preset failed: ' + e.message);
     console.error(e);
@@ -7848,6 +7890,210 @@ async function presetWritesBlocked(action) {
   return true;
 }
 
+// ===== Someone else may have written the saved-designs file since we read it =====
+// Two windows of the app can have the same project open, and so can desktop OpenSCAD
+// or a second computer through OneDrive. Every write used to rebuild the file from
+// the designs THIS window read when the project opened, so a design saved in the
+// other window in between silently vanished (Ken, 10 Dec 2026). Now every write
+// reads the file as it is at that moment, makes only its own change to that, and
+// asks before replacing a design someone else changed.
+//
+// What the window holds in memory is "the file as this window last knew it", and
+// the design on screen keeps the version she loaded, so a same-design clash is
+// always caught (see presetRefreshFromDisk).
+function presetFileName() {
+  return project.jsonName || project.scadName.replace(/\.scad$/i, '') + '.json';
+}
+function sameDesign(a, b) {
+  if (a === undefined || b === undefined) return a === b;
+  return buildPresetJson({ d: a }) === buildPresetJson({ d: b });
+}
+// The designs in the file right now. Returns null (having said why) when the file
+// has since been damaged, since nothing may then be written over it. `quiet` skips
+// the notice, for reads that write nothing.
+async function presetFileNow(action, { quiet = false } = {}) {
+  const jsonName = presetFileName();
+  const handle = project.jsonFileHandle
+    || await project.dirHandle.getFileHandle(jsonName, { create: true });
+  const mine = presetSetsInMemory();
+  let text = '';
+  try { text = await (await handle.getFile()).text(); } catch {}
+  // Empty: a file just created, or one caught mid-sync. Never read "empty" as
+  // "every design was deleted" — fall back to what this window knows.
+  if (!text.trim()) return { handle, jsonName, mine, sets: structuredClone(mine), changedElsewhere: false };
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch {}
+  const fault = parsed ? presetFileFault(text, parsed) : 'it is no longer valid JSON.';
+  if (fault) {
+    if (!quiet) {
+      logLine(`${action}: refused — ${jsonName} was changed outside this window and is now damaged.`);
+      await showNotice('Saved designs file is damaged',
+        `${action} was canceled because "${jsonName}" was changed outside this window `
+        + `and can no longer be read: ${fault} Nothing was written.`);
+    }
+    return null;
+  }
+  const sets = parsed.parameterSets;
+  return { handle, jsonName, mine, sets,
+           changedElsewhere: buildPresetJson(sets) !== buildPresetJson(mine) };
+}
+// Writes `sets` and brings the window's memory and design list in step with it.
+// `current` is the design that will be on screen afterwards: if someone else deleted
+// it, it stays in the list so the list never loses the design she is looking at.
+async function presetFileWrite(now, sets, current) {
+  const newText = buildPresetJson(sets);
+  const w = await now.handle.createWritable();
+  await w.write(newText);
+  await w.close();
+  if (now.changedElsewhere) presetLogOutsideChanges(now.mine, now.sets, current);
+  project.jsonText = newText;
+  project.jsonName = now.jsonName;
+  if (!project.jsonFileHandle) project.jsonFileHandle = now.handle;
+  presetSyncNames(sets, current);
+  presetAnnounceChange();
+}
+function presetSyncNames(sets, current) {
+  const names = Object.keys(sets);
+  const keep = current && current !== 'design default values' && !names.includes(current) ? [current] : [];
+  project.rawPresetNames = ['design default values', ...names, ...keep];
+  project.presetNames = orderedPresetNames(project.rawPresetNames);
+}
+function presetLogOutsideChanges(before, after, except) {
+  const q = n => `"${n}"`;
+  const added   = Object.keys(after).filter(n => !(n in before));
+  const removed = Object.keys(before).filter(n => !(n in after) && n !== except);
+  const changed = Object.keys(after).filter(n => n in before && n !== except && !sameDesign(before[n], after[n]));
+  const parts = [];
+  if (added.length)   parts.push('added ' + added.map(q).join(', '));
+  if (changed.length) parts.push('changed ' + changed.map(q).join(', '));
+  if (removed.length) parts.push('removed ' + removed.map(q).join(', '));
+  if (parts.length) logLine(`Saved designs changed outside this window, and those changes were kept: ${parts.join('; ')}.`);
+}
+// Asked before a write replaces a design that changed outside this window since
+// she loaded it. True = go ahead.
+async function presetConfirmReplace(now, name, what) {
+  if (sameDesign(now.sets[name], now.mine[name])) return true;
+  const gone = !(name in now.sets);
+  return askConfirm({
+    title: gone ? 'Design deleted in another window' : 'Design changed in another window',
+    message: gone
+      ? `"${name}" was deleted outside this window (in another Keyguard Designer window, `
+        + `or another program) after you opened it here. ${what === 'delete' ? 'There is nothing left to delete.' : 'Saving puts it back, with the settings shown here.'}`
+      : `"${name}" was changed and saved outside this window (in another Keyguard Designer `
+        + `window, or another program) after you opened it here. `
+        + (what === 'delete' ? 'Delete it anyway, including those changes?'
+                             : 'Saving replaces that version with the settings shown here.'),
+    ok: gone ? (what === 'delete' ? 'OK' : 'Save mine') : (what === 'delete' ? 'Delete it' : 'Save mine'),
+    cancel: gone && what === 'delete' ? null : 'Cancel',
+  });
+}
+// Re-reads the file so this window's list (and any design it isn't editing) shows
+// what other windows have saved. The design on screen keeps the version she
+// loaded — unless she hasn't touched it, in which case she sees the newer one.
+// `switching`: about to load a different design, so take every design as the file
+// has it and leave the screen alone.
+async function presetRefreshFromDisk({ switching = false } = {}) {
+  if (!project || project.jsonFault || !(project.jsonFileHandle || project.dirHandle)) return;
+  if (!project.jsonFileHandle && !project.jsonName) return;    // no saved-designs file yet
+  let now;
+  try { now = await presetFileNow('Reading saved designs', { quiet: true }); } catch { return; }
+  if (!now || !now.changedElsewhere) return;
+  const cur = project.currentPreset;
+  const sets = structuredClone(now.sets);
+  const untouched = switching
+    || (!isDirty() && !(ogPanel.classList.contains('open') && ogHasChanges()));
+  const curChanged = cur !== 'design default values' && (cur in sets) && !sameDesign(sets[cur], now.mine[cur]);
+  if (cur in now.mine && !untouched) sets[cur] = now.mine[cur];   // keep the version she is editing
+  presetLogOutsideChanges(now.mine, now.sets, untouched ? null : cur);
+  project.jsonText = buildPresetJson(sets);
+  presetSyncNames(sets, cur);
+  rebuildPresetDropdown();
+  if (curChanged && untouched && !switching && !ogPanel.classList.contains('open')) {
+    populateFormFromPreset(cur);
+    resetHistory();
+    logLine(`Showing the version of "${cur}" saved outside this window — re-rendering...`);
+    doRender();
+  }
+}
+
+// ===== Windows of the app that have the same project open (Ken, 10 Dec 2026) =====
+// Two windows can work on two projects side by side. On the SAME project they talk:
+// a window opening a folder first asks the others whether any has it open, and a
+// window that saves a design tells the others, so their lists stay current. This
+// all happens inside the browser, between windows of this app at this address;
+// nothing leaves the computer.
+//
+// Each window holds a lock named after itself for as long as it is open, so a window
+// can count the others without waiting on any of them; and folders are compared as
+// folders (isSameEntry), so two clinicians' folders that share a name never match.
+const KG_WINDOW_ID = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random()).slice(2);
+const KG_WINDOW_LOCK = 'keyguard-window-';
+const projectChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('keyguard-projects') : null;
+const projectAsks = new Map();      // ask id → called with each answer
+if (navigator.locks) {
+  navigator.locks.request(KG_WINDOW_LOCK + KG_WINDOW_ID, () => new Promise(() => {})).catch(() => {});
+}
+async function otherWindowCount() {
+  if (!navigator.locks || !navigator.locks.query) return null;     // unknown
+  try {
+    const { held } = await navigator.locks.query();
+    return held.filter(l => l.name.startsWith(KG_WINDOW_LOCK) && l.name !== KG_WINDOW_LOCK + KG_WINDOW_ID).length;
+  } catch { return null; }
+}
+async function sameFolderAs(handle) {
+  const mine = project && project.dirHandle;
+  if (!mine || !handle || !mine.isSameEntry) return false;
+  try { return await mine.isSameEntry(handle); } catch { return false; }
+}
+function projectAnnounce(type, handle) {
+  if (!projectChannel || !handle) return;
+  try { projectChannel.postMessage({ type, from: KG_WINDOW_ID, handle }); } catch {}
+}
+function presetAnnounceChange() {
+  if (project && project.dirHandle) projectAnnounce('designs-saved', project.dirHandle);
+}
+// True when another open window has this folder as its project. Waits only for the
+// windows that exist, and never more than a second and a half for a slow one.
+async function projectOpenElsewhere(handle) {
+  if (!projectChannel || !handle) return false;
+  const others = await otherWindowCount();
+  if (others === 0) return false;
+  const ask = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random()).slice(2);
+  return new Promise(resolve => {
+    let answers = 0;
+    const done = v => { clearTimeout(t); projectAsks.delete(ask); resolve(v); };
+    const t = setTimeout(() => done(false), 1500);
+    projectAsks.set(ask, same => {
+      if (same) return done(true);
+      if (others !== null && ++answers >= others) done(false);
+    });
+    try { projectChannel.postMessage({ type: 'asking', ask, from: KG_WINDOW_ID, handle }); }
+    catch { done(false); }      // this browser can't pass a folder between windows
+  });
+}
+if (projectChannel) projectChannel.onmessage = async (e) => {
+  const m = e.data || {};
+  if (m.from === KG_WINDOW_ID) return;
+  if (m.type === 'answer') { const f = projectAsks.get(m.ask); if (f) f(m.same); return; }
+  if (m.type === 'asking') {
+    const same = await sameFolderAs(m.handle);
+    projectChannel.postMessage({ type: 'answer', ask: m.ask, from: KG_WINDOW_ID, same });
+    return;
+  }
+  if (!(await sameFolderAs(m.handle))) return;
+  if (m.type === 'designs-saved') { presetRefreshFromDisk().catch(() => {}); return; }
+  if (m.type === 'opened') {
+    const name = project.dirHandle.name;
+    logLine(`"${name}" was just opened in another Keyguard Designer window too.`);
+    // Never on top of a question she is already answering: that would replace it.
+    if (document.getElementById('confirm-overlay').classList.contains('open')) return;
+    showNotice('Also open in another window',
+      `"${name}" has just been opened in another Keyguard Designer window or tab as well. `
+      + `Saving in one window never wipes out designs saved in the other, and if both `
+      + `change the same design, the app asks before replacing one with the other.`);
+  }
+};
+
 function parseJsonPresets(text) {
   let j;
   try { j = JSON.parse(text); } catch { throw new Error('File is not valid JSON'); }
@@ -7909,8 +8155,9 @@ document.getElementById('import-preset-btn').addEventListener('click', async () 
     }
     const sets = parseJsonPresets(text);
     if (!Object.keys(sets).length) throw new Error('No presets found in file');
-    const existing = project.jsonText ? JSON.parse(project.jsonText) : { parameterSets: {} };
-    const merged = existing.parameterSets || {};
+    const now = await presetFileNow('Importing designs');
+    if (!now) return;
+    const merged = structuredClone(now.sets);
     const importedNames = [];
     for (const [pName, params] of Object.entries(sets)) {
       let finalName = pName;
@@ -7920,23 +8167,18 @@ document.getElementById('import-preset-btn').addEventListener('click', async () 
         finalName = `${pName} (${n})`;
       }
       merged[finalName] = params;
-      if (!project.rawPresetNames.includes(finalName)) project.rawPresetNames.push(finalName);
       importedNames.push(finalName);
     }
-    project.presetNames = orderedPresetNames(project.rawPresetNames);
-    const newText = buildPresetJson(merged);
-    project.jsonText = newText;
-    // Flush to disk immediately — write to the active JSON file handle if
-    // available (may be outside the project folder), else the project folder.
-    const jsonName = project.jsonName || project.scadName.replace(/\.scad$/i, '') + '.json';
-    const fh = project.jsonFileHandle
-      || await project.dirHandle.getFileHandle(jsonName, { create: true });
-    const writable = await fh.createWritable();
-    await writable.write(newText);
-    await writable.close();
-    project.jsonName = jsonName;
-    if (!project.jsonFileHandle) project.jsonFileHandle = fh;
-    logLine(`Wrote ${importedNames.length} imported preset(s) to ${jsonName}`);
+    // Write to the active JSON file (which may be outside the project folder),
+    // else the project folder. The design on screen keeps the version she loaded.
+    await presetFileWrite(now, merged, project.currentPreset);
+    const cur = project.currentPreset;
+    if (cur in now.mine && !sameDesign(now.sets[cur], now.mine[cur])) {
+      const held = presetSetsInMemory();
+      held[cur] = now.mine[cur];
+      project.jsonText = buildPresetJson(held);
+    }
+    logLine(`Wrote ${importedNames.length} imported preset(s) to ${now.jsonName}`);
     // Stay on the design she was on, unsaved changes included (Ken, 1 Nov 2026). With
     // nothing on screen changing, say it where she is looking, not only in the log.
     rebuildPresetDropdown();
@@ -7982,35 +8224,31 @@ function buildPresetJson(parameterSets) {
 
 // Writes the current form values into parameterSets under `presetName` and
 // flushes the .json to disk. Used by both Save Preset and Add Preset.
-async function writePresetToDisk(presetName) {
+async function writePresetToDisk(presetName, { isNew = false } = {}) {
   if (await presetWritesBlocked('Saving a design')) return false;
   if (!(await ensureWritePermission())) {
     logLine('Write permission was not granted.');
     return false;
   }
-  const existing = project.jsonText ? JSON.parse(project.jsonText) : { parameterSets: {} };
-  const parameterSets = existing.parameterSets || {};
+  const now = await presetFileNow('Saving a design');
+  if (!now) return false;
+  if (isNew && presetName in now.sets) {
+    await showNotice('Name already used',
+      `A design named "${presetName}" was just saved in another window. Choose a different name.`);
+    return false;
+  }
+  if (!isNew && !(await presetConfirmReplace(now, presetName, 'save'))) {
+    logLine(`Save of "${presetName}" canceled — kept the version saved outside this window.`);
+    return false;
+  }
+  const parameterSets = structuredClone(now.sets);
 
   const cur = allParamValues();
   const asStrings = {};
   for (const [k, v] of Object.entries(cur)) asStrings[k] = String(v);
   parameterSets[presetName] = asStrings;
 
-  const newText = buildPresetJson(parameterSets);
-  const jsonName = project.jsonName || project.scadName.replace(/\.scad$/i, '') + '.json';
-  const fileHandle = project.jsonFileHandle
-    || await project.dirHandle.getFileHandle(jsonName, { create: true });
-  const writable = await fileHandle.createWritable();
-  await writable.write(newText);
-  await writable.close();
-
-  project.jsonText = newText;
-  project.jsonName = jsonName;
-  if (!project.jsonFileHandle) project.jsonFileHandle = fileHandle;
-  if (!project.rawPresetNames.includes(presetName)) {
-    project.rawPresetNames.push(presetName);
-    project.presetNames = orderedPresetNames(project.rawPresetNames);
-  }
+  await presetFileWrite(now, parameterSets, presetName);
   return true;
 }
 
@@ -8051,21 +8289,14 @@ document.getElementById('del-preset-btn').addEventListener('click', async () => 
   }
   if (!confirm(`Delete preset "${name}"? This cannot be undone.`)) return;
   try {
-    const existing = project.jsonText ? JSON.parse(project.jsonText) : { parameterSets: {} };
-    const parameterSets = existing.parameterSets || {};
+    const now = await presetFileNow('Deleting a design');
+    if (!now) return;
+    if (!(await presetConfirmReplace(now, name, 'delete'))) return;
+    const parameterSets = structuredClone(now.sets);
     delete parameterSets[name];
+    const jsonName = now.jsonName;
 
-    const newText = buildPresetJson(parameterSets);
-    const jsonName = project.jsonName || project.scadName.replace(/\.scad$/i, '') + '.json';
-    const fileHandle = await project.dirHandle.getFileHandle(jsonName, { create: true });
-    const writable = await fileHandle.createWritable();
-    await writable.write(newText);
-    await writable.close();
-
-    project.jsonText = newText;
-    project.jsonName = jsonName;
-    project.rawPresetNames = project.rawPresetNames.filter(n => n !== name);
-    project.presetNames = orderedPresetNames(project.rawPresetNames);
+    await presetFileWrite(now, parameterSets, 'design default values');
     project.currentPreset = 'design default values';
     rebuildPresetDropdown();
     populateFormFromPreset(project.currentPreset);
@@ -8107,7 +8338,7 @@ document.getElementById('add-preset-btn').addEventListener('click', async () => 
     return;
   }
   try {
-    if (!(await writePresetToDisk(name))) return;
+    if (!(await writePresetToDisk(name, { isNew: true }))) return;
     project.currentPreset = name;
     rebuildPresetDropdown();
     project.baselineParams = currentFormValues();
