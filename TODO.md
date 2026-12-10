@@ -112,6 +112,18 @@ quietly waits forever.
   9 Dec decision fixed the tab shape (cm2/cm4) to the saved rotation. Ken has the report
   (Desktop\Ready-to-print comparison 2026-12-10, with the STL pairs) to judge both. **Waiting on Ken:** which of the halves'
   differences above are deliberate.
+- **Ken's rulings on the halves (10 Dec 2026):**
+  - **SEYMAC (iPad 7,8,9):** put the upper-bar support (bar covered, split by openings) in
+    EVERY SEYMAC design, not just the ones with extra plastic along the top edge, so the
+    tablet-and-app styles stop disagreeing with SEYMAC.
+  - **Thinner screen area and tight-case allowances** that only some layouts use: give those
+    layouts their own "special" tablet-and-app styles, named for the layout.
+  - **Keyguard size 210 x 160 rounded vs 200 x 150 square:** "sounds like a bug in the
+    designs"; Ken asked for the list. These are Keyguard Frame settings, so they change no
+    keyguard printed without a frame (frames were dropped from the converted designs).
+  - **One-off designs** are to be called out by name. A list of every design that a
+    tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
+    rendering, was being made for him the same day.
 
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
