@@ -101,8 +101,12 @@ quietly waits forever.
   layouts the screen openings differ by case (e.g. iPad 7,8,9 SEYMAC designs alone have two
   openings splitting the upper message bar). AVAWO checked 10 Dec at Ken's request: all 16
   are iPad 10th generation, same 170 x 240 opening; only P2G 6x10 has slide-in tabs selected.
-  **Waiting on Ken:** whether to run the full STL comparison, and which differences are
-  deliberate.
+  **Full comparison run 10 Dec 2026** ("compare the ready-to-print collections"): in the
+  saved rotation 288 of 292 match; the 4 iPad mini Grid VocoChat designs differ by
+  0.03-0.05 mm³ with the outline unchanged (cause not found; not `ff`). Turned 180 degrees,
+  the 26 Rug-Ed designs differ (127.5 mm³, 3.85 mm), which is the 9 Dec decision to fix
+  their case bulges to the saved rotation. **Waiting on Ken:** which of the halves'
+  differences above are deliberate.
 
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
