@@ -87,9 +87,22 @@ quietly waits forever.
   5 mm thick, not 4; tight-case compensation only where an app's buttons reach the edge;
   one AVAWO design uses slide-in tabs, the rest a shelf). Some look like drift (Fintie case
   opening 163 mm in most designs, 164 in the TouchChat and S4Y ones; keyguard height 150
-  or 160). No preset uses the "my … openings" settings, so a style made today carries no
-  case cutouts or app screen openings. **Waiting on Ken:** which differences are
-  deliberate, and whether styles wait for the openings to move into the "my" settings.
+  or 160). That survey read the collection in `OTS Designs`, where no preset uses the
+  "my … openings" settings.
+- **The converted collection (found 10 Dec 2026):** a session on 9 Dec (not in this
+  computer's session list) built `Desktop\ready_to_print_designs (no openings files)`, with
+  the openings moved into the "my" settings (142 presets with screen openings, 188 with case
+  openings). Its progress.log entries record "584/584 runs match (both rotations)" without
+  saying what was compared, STL renders compared for three sample patterns only, and 26
+  presets fixed and re-verified. **No full old-versus-new STL comparison of all 292 is on
+  record.** Surveyed again, the converted presets show openings that cross the halves: in 10
+  of 14 cases the case openings differ by app (e.g. iPad 10 LWFL's case openings are a grid
+  column carried off the screen, placed by the app's grid and bars), and in 29 of 62 app
+  layouts the screen openings differ by case (e.g. iPad 7,8,9 SEYMAC designs alone have two
+  openings splitting the upper message bar). AVAWO checked 10 Dec at Ken's request: all 16
+  are iPad 10th generation, same 170 x 240 opening; only P2G 6x10 has slide-in tabs selected.
+  **Waiting on Ken:** whether to run the full STL comparison, and which differences are
+  deliberate.
 
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
