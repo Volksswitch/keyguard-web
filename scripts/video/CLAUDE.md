@@ -58,6 +58,41 @@ hand.) "sync docs" does the same for replaced documents, through the same check
 (`delete_old_copies` in `scripts/wordpress/wp.py`). `--only 1.` limits it
 to a group; without `--publish` it only re-makes and reports.
 
+## The training course (Ken, 10 Dec 2026)
+
+The free Keyguard Designer training course, from the curriculum Ken reviewed ("Keyguard
+training course", worked out in another session). `scripts/video/training.json` is its whole
+shape: routes (What Do You Have?, Download and Print, Foundations, Tweak, Model the App, Model
+the Case, Start Fresh, Print and Fit, Keyguards for a Caseload), each a list of stops in
+viewing order. A stop is an existing how-to video (by id; it keeps its own number and watch
+page), a **training lesson** of its own (T1 to T14, a script here like any video, with its
+title and "what you will learn" line in training.json, NOT in course.json), or a signpost.
+
+- **Lessons are made by "sync videos" like every video**, compared the same way, and
+  published by `scripts/wordpress/publish-training.py`: the lessons into the media folder
+  Web App > Training, and the course page `/index.php/keyguard-designer-training/` with one
+  page per route beneath it, where each stop plays in order. They are never on the videos
+  page, in the guide book or in the User Manual. A lesson's "{next}" is the next stop on its
+  route. Its guide says "training lesson".
+- **The training pages are rebuilt on EVERY publish**, after the videos', because they play
+  the how-to videos from their uploaded addresses, which change whenever a video goes up again.
+- **⚠ NOT PUBLIC YET (Ken: "Don't make it public yet by pointing to it by any public page").**
+  The pages are published, so anyone with the address can open them, but nothing links to
+  them, and each is marked noindex in All in One SEO (made as a draft, marked, checked, then
+  published), which also keeps it out of the sitemap search engines read. `check-links.py`
+  crawls them and FAILS any link to them from a public page or PDF. Going public is Ken's
+  call: link the course page, and switch off the noindex.
+- **The practice folder** is `Documents/training-samples/ready-to-print/`: the iPad 7, 8, 9
+  Fintie and LTROP designs (52) from the CONVERTED ready-to-print collection (openings in the
+  "my" settings, keyguard v108), its starter openings file, and four screenshots (TouchChat
+  WordPower 42, 60 and 42 with the large message window, TD Snap 5x5). Lessons open it as a
+  folder named `ready_to_print_designs` (the `name` in a script's `project`; T3 exports the
+  settings every later lesson starts from).
+- **Pictures of the website**: a step with `web: <address>` (and `scroll: <selector>`) shows
+  that page instead of the app, in a second browser tab; a ring or a file box works there
+  too. A script with `app: false` never opens the app (T1). The site changes under the
+  lessons, so a selector that no longer matches stops the render like a moved button.
+
 ## The User Manual's video links (Ken, 27 Oct 2026)
 
 The same layout as Conversant's manuals: a "Video:" line at the end of each section a video

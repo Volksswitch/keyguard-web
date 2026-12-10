@@ -22,12 +22,46 @@ export function readCourse() {
 const scriptFor = (item) => item.id && fs.existsSync(path.join(PROJECT, 'scripts', 'video', 'scripts', `${item.id}.mjs`));
 const made = (item) => item.id && fs.existsSync(path.join(VIDEOS, `${item.id}.mp4`));
 
+// The training course (training.json): routes of stops, each an existing how-to video or a
+// training lesson of its own. Its lessons are made like every video, but published only on
+// the training pages (publish-training.py), never on the videos page or in the guide book.
+export function readTraining() {
+  return JSON.parse(fs.readFileSync(path.join(PROJECT, 'scripts', 'video', 'training.json'), 'utf8'));
+}
+
+// Every training lesson, as a course entry ({ id, num, title, learn, route }), in route order.
+export function trainingLessons() {
+  return readTraining().routes.flatMap((r) => r.stops.filter((s) => s.lesson)
+    .map((s) => ({ id: s.lesson, num: s.num, title: s.title, learn: s.learn, route: r.key, training: true })));
+}
+
+// A lesson's entry, and the next stop on its route that is made or has a script. Its
+// closing "{next}" names that stop, whether a lesson or an existing video.
+function placeInTraining(id) {
+  const videos = Object.fromEntries(readCourse().groups.flatMap((g) => g.items).map((x) => [x.id, x]));
+  for (const r of readTraining().routes) {
+    const i = r.stops.findIndex((s) => s.lesson === id);
+    if (i < 0) continue;
+    const s = r.stops[i];
+    const entry = { id, num: s.num, title: s.title, learn: s.learn, route: r.key, training: true };
+    const next = r.stops.slice(i + 1).map((n) => n.video ? videos[n.video]
+      : n.lesson ? { id: n.lesson, num: n.num, title: n.title, learn: n.learn } : null)
+      .find((x) => x && (made(x) || scriptFor(x)));
+    return { entry, next };
+  }
+  return null;
+}
+
 // The course entry for a video, and the next video that has a script. "Next" only names
 // a video that exists, so a closing line never promises one that isn't made.
 export function placeInCourse(id) {
   const all = readCourse().groups.flatMap((g) => g.items);
   const i = all.findIndex((x) => x.id === id);
-  if (i < 0) throw new Error(`STOPPING - ${id} is not in scripts/video/course.json`);
+  if (i < 0) {
+    const t = placeInTraining(id);
+    if (t) return t;
+    throw new Error(`STOPPING - ${id} is not in scripts/video/course.json or training.json`);
+  }
   const next = all.slice(i + 1).find((x) => x.num !== all[i].num && (made(x) || scriptFor(x)));
   return { entry: all[i], next };
 }
@@ -129,7 +163,7 @@ export async function makeCompanion({ browser, script, frames, seconds, ffmpeg }
     ? `<p class="next"><b>Watch next:</b> ${esc(next.num)} ${esc(next.title)}${/[.?!]$/.test(next.title) ? '' : '.'}</p>`
     : '';
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}</style></head><body>
-    <div class="kicker">Keyguard Designer how-to video ${esc(entry.num)}</div>
+    <div class="kicker">Keyguard Designer ${entry.training ? 'training lesson' : 'how-to video'} ${esc(entry.num)}</div>
     <h1>${esc(fullTitle(entry))}</h1>
     <p class="learn">${esc(entry.learn)}</p>
     <div class="meta">The video is ${Math.round(seconds)} seconds long. Updated ${today()}.</div>

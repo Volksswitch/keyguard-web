@@ -77,11 +77,13 @@ export async function freshApp(page, base) {
 // Puts a project folder named "keyguard design" in the browser's private storage and leaves
 // it where the app looks for the last folder it opened. The app reads that when Open
 // Project is clicked, so it opens this folder instead of showing the folder picker.
+// `name` names the folder (the training lessons open "ready_to_print_designs"); it defaults to
+// "keyguard design", the name every how-to video's project has.
 export async function rememberFolder(page, opts = {}) {
-  await page.evaluate(async (files) => {
+  await page.evaluate(async ([files, name]) => {
     const root = await navigator.storage.getDirectory();
-    try { await root.removeEntry('keyguard design', { recursive: true }); } catch {}
-    const dir = await root.getDirectoryHandle('keyguard design', { create: true });
+    for (const old of ['keyguard design', name]) { try { await root.removeEntry(old, { recursive: true }); } catch {} }
+    const dir = await root.getDirectoryHandle(name, { create: true });
     for (const [n, b64] of files) {
       const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
       const w = await (await dir.getFileHandle(n, { create: true })).createWritable();
@@ -99,7 +101,7 @@ export async function rememberFolder(page, opts = {}) {
       tx.objectStore('handles').put([dir], 'recentProjects');
       tx.oncomplete = res; tx.onerror = () => rej(tx.error);
     });
-  }, sampleFiles(opts));
+  }, [sampleFiles(opts), opts.name || 'keyguard design']);
 }
 
 // The sample folders keep the keyguard file they were made with, so once a newer one is
@@ -127,13 +129,13 @@ async function skipUpdateOffer(page, ms = 12000) {
 }
 
 // Waits for a project to finish opening, then picks the design and skill level.
-export async function projectReady(page, { preset = 'WordPower 42', skill = 'intermediate' } = {}) {
-  const opened = () => /keyguard design/.test(document.getElementById('project-folder-label')?.textContent || '');
-  await page.waitForFunction(() =>
-    /keyguard design/.test(document.getElementById('project-folder-label')?.textContent || '') ||
-    !!document.getElementById('update-overlay')?.classList.contains('open'), null, { timeout: 60000 });
+export async function projectReady(page, { preset = 'WordPower 42', skill = 'intermediate', name = 'keyguard design' } = {}) {
+  const opened = (name) => (document.getElementById('project-folder-label')?.textContent || '').includes(name);
+  await page.waitForFunction((name) =>
+    (document.getElementById('project-folder-label')?.textContent || '').includes(name) ||
+    !!document.getElementById('update-overlay')?.classList.contains('open'), name, { timeout: 60000 });
   await skipUpdateOffer(page);
-  await page.waitForFunction(opened, null, { timeout: 60000 });
+  await page.waitForFunction(opened, name, { timeout: 60000 });
   await settled(page, 2500);
   await skipUpdateOffer(page, 1000);
   if (preset) {

@@ -139,6 +139,11 @@ and it is the most complete description of how this repository works.
   "Andrew" voice (`en-US-Andrew:DragonHDLatestNeural`, recorded in
   `scripts/video/voices.json`). "sync videos" re-makes them all and publishes what
   changed. Rules: `scripts/video/CLAUDE.md`.
+- **The training course** (December 2026) is a set of routes through those videos, plus 14
+  training lessons of its own made the same way, on volksswitch.org at
+  `/index.php/keyguard-designer-training/`. Its order is `scripts/video/training.json`;
+  "sync videos" makes and publishes it too. Its lessons practice on a copy of the
+  ready-to-print designs in `Documents/training-samples/`.
 - **The sample projects** the videos and the manual's pictures are made from are in
   `Documents/manual-sample/`, `Documents/video-samples/` and `Documents/video-pictures/`.
   The Word and PDF files beside them are deliberately not in the repository.

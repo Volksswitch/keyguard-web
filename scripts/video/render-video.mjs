@@ -192,6 +192,27 @@ async function showPicture(page, step) {
     </body></html>`, { waitUntil: 'load' });
 }
 
+// A page of the website instead of the app (the training lessons that start on
+// volksswitch.org): `web` is its address, opened in a page of its own and kept between steps
+// on the same address; `scroll` brings a part of it (a Playwright selector, such as
+// 'text=Fintie Case') to the top of the picture, and `highlight` rings a part as in the app.
+// Taken fresh on every render, so a changed page shows in "sync videos" like a changed app.
+async function showWeb(page, step) {
+  if (page.url() !== step.web) {
+    await page.goto(step.web, { waitUntil: 'load', timeout: 120000 });
+    await sleep(2500);
+  }
+  if (step.scroll) {
+    const el = page.locator(step.scroll).first();
+    if (!(await el.count())) throw new Error(`STOPPING - nothing on ${step.web} matches ${step.scroll}`);
+    await el.evaluate((e) => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
+  } else {
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  await page.mouse.move(1, 1);
+  await sleep(800);
+}
+
 async function settle(page) {
   // A dialog the app is showing (Set it up, an update offer) leaves it "loading", so the
   // wait gives up after 20 seconds and takes the picture of the dialog.
@@ -276,15 +297,21 @@ async function main() {
       if (await page.locator('#clear-btn').isVisible()) await page.click('#clear-btn');
     }
     let picPage = null;
+    let webPage = null;
     for (const [i, step] of script.steps.entries()) {
-      const shotPage = step.image ? (picPage ??= await browser.newPage({ viewport: VIEW, deviceScaleFactor: SCALE })) : page;
+      const shotPage = step.image ? (picPage ??= await browser.newPage({ viewport: VIEW, deviceScaleFactor: SCALE }))
+        : step.web ? (webPage ??= await browser.newPage({ viewport: VIEW, deviceScaleFactor: SCALE, colorScheme: 'light' }))
+        : page;
       if (step.image) await showPicture(shotPage, step);
+      else if (step.web) await showWeb(shotPage, step);
       else {
         if (step.before) await step.before(page);
         await settle(page);
         // The computer's own file box, drawn over the app (file-dialog.mjs).
         if (step.dialog) await showDialog(page, step.dialog);
       }
+      // A file box can be drawn over a website page too (a download saved from it).
+      if (step.web && step.dialog) await showDialog(shotPage, step.dialog);
       const box = await mark(shotPage, step.image ? (step.ring ? '#vid-target' : null) : step.highlight,
         step.image ? null : step.ringBox);
       const shot = path.join(work, `${String(i).padStart(2, '0')}.png`);
@@ -292,7 +319,7 @@ async function main() {
       await shotPage.screenshot({ path: shot, timeout: 180000 });
       frames.push({ file: shot, box, view: { ...VIEW, deviceScaleFactor: SCALE } });
       await shotPage.evaluate(() => document.getElementById('vid-mark')?.remove());
-      if (step.dialog) await hideDialog(page);
+      if (step.dialog) await hideDialog(step.web ? shotPage : page);
       if (PICTURES_ONLY) { console.log(`picture ${i + 1}/${script.steps.length}`); continue; }
 
       const clip = await speech(step.speaker || 'narrator', step.say);

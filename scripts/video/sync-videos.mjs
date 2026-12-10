@@ -28,11 +28,17 @@
 // "what you will learn" line changed in course.json. Then every link on the website is
 // checked, and any video the User Manual doesn't link yet is named for "sync docs". A
 // video that couldn't be made is not published: its last published copy stays up.
+//
+// THE TRAINING LESSONS (scripts/video/training.json, 10 Dec 2026) are made and compared here
+// like every video, then published by scripts/wordpress/publish-training.py onto the
+// training pages, which nothing on the site links to yet. That publisher runs on EVERY
+// --publish, after the videos', because the training pages play the how-to videos from
+// their uploaded addresses, and those change whenever a video is published again.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PROJECT, launch } from '../lib/sample-project.mjs';
-import { readCourse, fullTitle, makeCourseMap } from './companion.mjs';
+import { readCourse, trainingLessons, fullTitle, makeCourseMap } from './companion.mjs';
 
 const args = process.argv.slice(2);
 const RENDER = !args.includes('--no-render');
@@ -114,7 +120,7 @@ function whatChanged(id) {
   return null;
 }
 
-const items = readCourse().groups.flatMap((g) => g.items)
+const items = [...readCourse().groups.flatMap((g) => g.items), ...trainingLessons()]
   .filter((x) => x.id && fs.existsSync(path.join(PROJECT, 'scripts', 'video', 'scripts', `${x.id}.mjs`)))
   .filter((x) => !ONLY || x.id.startsWith(ONLY));
 
@@ -160,7 +166,11 @@ if (PUBLISH) {
     return spawnSync('python', [path.join(PROJECT, script), ...extra],
       { stdio: 'inherit', cwd: PROJECT, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }).status;
   };
-  if (py('scripts/wordpress/publish-videos.py', changed.length ? ['--apply', ...changed] : ['--apply', '--pages-only']) !== 0) {
+  const lessonIds = new Set(trainingLessons().map((x) => x.id));
+  const videos = changed.filter((id) => !lessonIds.has(id));
+  const lessons = changed.filter((id) => lessonIds.has(id));
+  const step = (script, ids) => py(script, ids.length ? ['--apply', ...ids] : ['--apply', '--pages-only']);
+  if (step('scripts/wordpress/publish-videos.py', videos) !== 0 || step('scripts/wordpress/publish-training.py', lessons) !== 0) {
     publishFailed = true;
     console.log('PUBLISHING FAILED: see above. The link check was not run.');
   } else {

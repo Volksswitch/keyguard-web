@@ -14,6 +14,11 @@ signing in, so a page only Ken can see counts as broken:
   - every "Video:" link in the Word User Manual: its words must be that video's title in
     course.json, so a renamed video can't keep its old name in the manual.
 
+  - the training pages (10 Dec 2026): the course page and each route page beneath it, once
+    scripts/wordpress/training.json records them, and every lesson, video and guide they
+    play or link. THEY ARE NOT PUBLIC YET (Ken: nothing public points to them), so this
+    also fails any link to them found on a public page or in a public PDF.
+
 A link passes when it answers 200 at the address it names. One that redirects is
 reported, because a redirect today is a "not found" the day the old address is retired.
 mailto: links are listed, not opened. Exit code 1 if anything failed.
@@ -28,6 +33,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGES = ['https://volksswitch.org/index.php/keyguard-designer-videos/',
          'https://volksswitch.org/index.php/keyguard-designer-documents/']
+TRAINING = '/index.php/keyguard-designer-training/'
 MANUAL = os.path.join(ROOT, 'Documents', 'Keyguard Designer User Manual.docx')
 # A browser's identity: the host's firewall refuses Python's own (see wp.py).
 BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
@@ -104,7 +110,10 @@ def crawl_page(url, label):
     p.feed(page_content(body.decode('utf-8', 'replace')))
     for link in p.found:
         link = urllib.parse.urljoin(url, link)
-        if '/index.php/keyguard-designer-videos/video-' in link and urllib.parse.urlsplit(link).path not in crawled:
+        if TRAINING in link and urllib.parse.urlsplit(link).path not in crawled and label.startswith('training'):
+            crawled.add(urllib.parse.urlsplit(link).path)
+            crawl_page(link.split('?')[0].split('#')[0], 'training route ' + link.split('/')[-2])
+        elif '/index.php/keyguard-designer-videos/video-' in link and urllib.parse.urlsplit(link).path not in crawled:
             crawled.add(urllib.parse.urlsplit(link).path)
             crawl_page(link.split('?')[0], 'watch page ' + link.split('/')[-2])
             check(link, label)
@@ -157,6 +166,16 @@ for url in PAGES:
     crawl_page(url, url.split('/')[-2] + ' page')
 for url, label in list(pdfs.items()):
     check_pdf(url, label)
+# Every place the training pages are linked from, before they are crawled themselves.
+public_links = sorted({f'{u}  (found in {w})' for u, ws in where.items() if TRAINING in u for w in ws})
+training_record = os.path.join(HERE, 'training.json')
+if os.path.exists(training_record) and (json.load(open(training_record, encoding='utf-8')).get('page')):
+    start = json.load(open(training_record, encoding='utf-8'))['page']['url']
+    crawled.add(urllib.parse.urlsplit(start).path)
+    crawl_page(start, 'training page')
+    for url, label in list(pdfs.items()):
+        if label.startswith('training'):
+            check_pdf(url, label)
 wrong_words = check_manual_words()
 
 bad = {u: r for u, r in results.items() if not r[0]}
@@ -167,6 +186,10 @@ for u, (ok, note) in sorted(bad.items()):
         print(f'          found in {w}')
 for w in wrong_words:
     print('  WRONG TITLE  ' + w)
+for w in public_links:
+    print('  TRAINING LINKED PUBLICLY  ' + w)
 if not bad and not wrong_words:
     print('Every link opens, and every video link in the manual carries its video\'s title.')
-sys.exit(1 if bad or wrong_words else 0)
+if not public_links:
+    print('Nothing public links to the training pages.')
+sys.exit(1 if bad or wrong_words or public_links else 0)

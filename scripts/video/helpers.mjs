@@ -15,14 +15,14 @@ export const ready = (opts = {}) => (page) => projectReady(page, opts);
 // when it changes, so this waits for that redraw. Show what was typed with a `dialog` of
 // kind 'text' (file-dialog.mjs): the editor itself belongs to the computer and can't be
 // captured.
-export const writeProjectFile = (name, text) => async (page) => {
-  await page.evaluate(async ([name, text]) => {
+export const writeProjectFile = (name, text, folder = 'keyguard design') => async (page) => {
+  await page.evaluate(async ([name, text, folder]) => {
     const root = await navigator.storage.getDirectory();
-    const dir = await root.getDirectoryHandle('keyguard design');
+    const dir = await root.getDirectoryHandle(folder);
     const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
     await w.write(text);
     await w.close();
-  }, [name, text]);
+  }, [name, text, folder]);
   await sleep(2500);
   await settled(page, 1500);
 };
@@ -126,9 +126,14 @@ export const setParam = (name, value) => async (page) => {
 
 export const skill = (level) => async (page) => { await page.selectOption('#skill-select', level); await settled(page, 800); };
 
+// The list is opened again if a click didn't open it: right after a project opens, the first
+// click on the button can be lost while the app is still drawing (training lesson T7, 10 Dec 2026).
 export const preset = (name) => async (page) => {
-  await page.click('#preset-dropdown-btn');
-  await page.locator('#preset-list li', { hasText: name }).first().click();
+  const item = page.locator('#preset-list li', { hasText: name }).first();
+  for (let tries = 0; ; tries++) {
+    if (!(await item.isVisible())) await page.click('#preset-dropdown-btn');
+    try { await item.click({ timeout: 5000 }); break; } catch (e) { if (tries >= 3) throw e; await sleep(1500); }
+  }
   await settled(page, 2500);
 };
 
