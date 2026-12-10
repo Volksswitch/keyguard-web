@@ -364,9 +364,43 @@ quietly waits forever.
   organization that wants a presenter for the whole group, with questions answered on the
   spot, books a workshop. That answers the curriculum's open question on how the two sit
   side by side.
-- **Not yet possible: asking a question.** The course has no way for a learner to ask one
-  ("at least not yet", Ken). Not designed or scheduled; raise it with Ken before building.
 - **Why not now:** each of these is Ken's decision.
+
+### Training course: a way for a learner to ask a question
+- **Raised:** 2026-12-10 - Ken, on the free course beside his paid workshops: the course
+  "doesn't support the ability for the user to ask a question - at least not yet." Asked
+  for this entry the same day.
+- **Wanted:** a learner working through the course (volksswitch.org, the training pages)
+  can ask a question and get an answer. The form it takes is open: nothing has been
+  designed.
+- **Related:** the email entry below would answer questions that arrive by email from the
+  course's own videos.
+- **Why not now:** Ken's words were "not yet"; it waits until he decides it is wanted and
+  how. Workshops already cover groups that want questions answered on the spot.
+
+### Answering emailed questions from the videos, and finding what the course doesn't cover
+- **Raised:** 2026-12-10 - Ken: "review my email, analyze the nature of a request and where
+  the person has a question that is best answered by watching a video or videos, ... draft a
+  response email that directed the individual to that video or videos. You'd also identify
+  questions that are asked for which there is no support in the curriculum and you would
+  notify me to that effect."
+- **Wanted:**
+  1. Read the email people send Ken about keyguards and the Keyguard Designer, and sort each
+     request by what it needs.
+  2. Where a video, or a few, answers the question, draft a reply that points the person to
+     them by their watch pages (and the training route, once the course is public).
+     **Drafts only: Ken reads, changes and sends every reply himself.**
+  3. Where nothing in the course answers it, tell Ken: the question, who asked, and the
+     nearest thing the course has. Kept as a running list, so a gap asked about often can
+     become a new video or lesson.
+- **To decide with Ken before building:** which mailbox (the app's problem reports and
+  Contact go to `ken@volksswitch.org`) and how it is reached; whether it runs when he asks
+  or on a schedule; where the list of gaps lives; and what is left alone (anything personal,
+  orders, workshop bookings). People's names and messages are private: none of it goes into
+  this public repository.
+- **Why not now:** Ken asked for it to be listed, not built, and the answers above shape it.
+  Pointing people at the training pages also waits on the course going public (entry
+  above).
 
 ### Phase 2 documents, pages and demos that wait on Ken
 - **Raised:** 2026-10-26 - Phase 2 of the support assets proposal, drafted the same day.
