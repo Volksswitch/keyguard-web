@@ -118,9 +118,10 @@ quietly waits forever.
     tablet-and-app styles stop disagreeing with SEYMAC.
   - **Thinner screen area and tight-case allowances** that only some layouts use: give those
     layouts their own "special" tablet-and-app styles, named for the layout.
-  - **Keyguard size 210 x 160 rounded vs 200 x 150 square:** "sounds like a bug in the
-    designs"; Ken asked for the list. These are Keyguard Frame settings, so they change no
-    keyguard printed without a frame (frames were dropped from the converted designs).
+  - **Keyguard size 210 x 160 rounded vs 200 x 150 square: NOT a deviation (Ken, 11 Dec
+    2026).** They are Keyguard Frame settings (the size of a keyguard that sits in a
+    frame), so they change no keyguard printed without one, and frames were dropped from
+    the converted designs. Left out of the styles comparison; don't raise them again.
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
