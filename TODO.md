@@ -122,6 +122,17 @@ quietly waits forever.
     2026).** They are Keyguard Frame settings (the size of a keyguard that sits in a
     frame), so they change no keyguard printed without one, and frames were dropped from
     the converted designs. Left out of the styles comparison; don't raise them again.
+  - **Mounting-method settings (Ken, 11 Dec 2026, "JSON updates" comments):** "A case can
+    support multiple mounting methods. The goal would be for the parameter values for each
+    mounting method (the 'Info' sections) to be the same across all keyguards for that
+    case/tablet combo." Applied 11 Dec to the converted collection (majority value per
+    tablet and case, except ProCase iPad 10,11 slide-in tabs 40 wide/80 apart and iPad mini
+    Fintie 25 wide/60 apart, as he set), with his one-off fixes: 225 changes in 78 designs;
+    the previous file is in Desktop\Ready-to-print comparison 2026-12-10. **Ken asked not
+    to forget (11 Dec):** before that, the iPad 10,11 tab settings split by app (LWFL,
+    LWFL-VI, P2G 6x10, P2G 7x11, TD Snap 8x10, MP 30, MP 66 vs the rest) as if those designs
+    came from another template; on the shelf cases (Andnary, AVAWO, SUPCASE) they changed
+    nothing printed, on ProCase (slide-in tabs) they changed the tabs by 0.4 mm.
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
