@@ -139,8 +139,11 @@ quietly waits forever.
     exposed them. Rendered: the bar opening now stops at the right edge of the screen (the
     cut ran 3 mm past it), stops about 1 mm sooner at the top, has a straight edge toward
     the grid (was 70 degrees) and rounded corners. Previous file: Desktop\Ready-to-print
-    comparison 2026-12-10\keyguard before P2G bars exposed 2026-12-11.json. Still differing
-    from SEYMAC: its 1 mm top padding (2 mm left on 7x11) and the slots' top-edge slopes.
+    comparison 2026-12-10\keyguard before P2G bars exposed 2026-12-11.json. Then "SEYMAC
+    matches others" (Ken, same day): SEYMAC P2G top padding 1 -> 0, 7x11 left padding
+    2 -> 1, slots' slope 90 -> 50, so its screen openings are now identical to Fintie,
+    LTROP, Rug-Ed and SP LTROP (previous file: keyguard before SEYMAC P2G match
+    2026-12-11.json, same folder). Only SUPCASE still differs on P2G (slots' slope 60).
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
