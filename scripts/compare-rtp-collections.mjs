@@ -211,7 +211,7 @@ if (!isMainThread) {
   const results = new Array(jobs.length);
   const mapDiffs = new Array(pairs.length);
   // Lay the two maps over each other; group the points that differ by more than MAP_TOL into
-  // regions (points within 1 mm of each other join), then throw the maps away.
+  // regions (points within about 1 mm of each other join), then throw the maps away.
   function compareMaps(p) {
     const A = results[p.old], B = results[p.new];
     const load = (r, id) => r.ok ? { ...r.map, data: new Float32Array(fs.readFileSync(jobs[id].map).buffer.slice(0)) } : null;
@@ -221,26 +221,38 @@ if (!isMainThread) {
     const I0 = Math.min(a.i0, b.i0), J0 = Math.min(a.j0, b.j0);
     const I1 = Math.max(a.i0 + a.nx, b.i0 + b.nx), J1 = Math.max(a.j0 + a.ny, b.j0 + b.ny);
     const at = (m, i, j) => { const x = i - m.i0, y = j - m.j0; return x >= 0 && y >= 0 && x < m.nx && y < m.ny ? m.data[y * m.nx + x] : 0; };
-    const pts = new Map();
-    for (let j = J0; j < J1; j++) for (let i = I0; i < I1; i++) {
-      const d = at(b, i, j) - at(a, i, j);
-      if (Math.abs(d) > MAP_TOL) pts.set(i + ',' + j, d);
+    // Regions are found on a 1 mm block grid (G x G points per block): a block with any
+    // differing point is "on", and touching blocks (diagonals too) join. So points within
+    // 1 mm of each other always share a region, and points up to 2 mm apart may. Linear in
+    // the map's size, so a keyguard that differs everywhere costs no more than one that
+    // differs nowhere (the point-by-point search this replaced, 10 Dec 2026, stalled for
+    // hours on large differences).
+    const G = Math.round(1 / MAP_CELL), W = I1 - I0, H = J1 - J0;
+    const BW = Math.ceil(W / G), BH = Math.ceil(H / G);
+    const diff = new Float32Array(W * H), block = new Int32Array(BW * BH).fill(-1);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const d = at(b, i + I0, j + J0) - at(a, i + I0, j + J0);
+      if (Math.abs(d) > MAP_TOL) { diff[j * W + i] = d; block[((j / G) | 0) * BW + ((i / G) | 0)] = 0; }
     }
-    const G = Math.round(1 / MAP_CELL), seen = new Set(), regions = [];
-    for (const [k] of pts) {
-      if (seen.has(k)) continue;
-      const q = [k]; seen.add(k);
-      const r = { n: 0, i0: Infinity, i1: -Infinity, j0: Infinity, j1: -Infinity, vol: 0, more: 0, less: 0 };
+    let label = 0;
+    for (let s = 0; s < block.length; s++) {
+      if (block[s] !== 0) continue;
+      label++; block[s] = label; const q = [s];
       while (q.length) {
-        const c = q.pop(), [ci, cj] = c.split(',').map(Number), d = pts.get(c);
-        r.n++; r.vol += d; r.more = Math.max(r.more, d); r.less = Math.min(r.less, d);
-        r.i0 = Math.min(r.i0, ci); r.i1 = Math.max(r.i1, ci); r.j0 = Math.min(r.j0, cj); r.j1 = Math.max(r.j1, cj);
-        for (let dj = -G; dj <= G; dj++) for (let di = -G; di <= G; di++) {
-          const nk = (ci + di) + ',' + (cj + dj);
-          if (pts.has(nk) && !seen.has(nk)) { seen.add(nk); q.push(nk); }
+        const c = q.pop(), cx = c % BW, cy = (c / BW) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const x = cx + dx, y = cy + dy;
+          if (x < 0 || y < 0 || x >= BW || y >= BH) continue;
+          const n = y * BW + x; if (block[n] === 0) { block[n] = label; q.push(n); }
         }
       }
-      regions.push(r);
+    }
+    const regions = Array.from({ length: label }, () => ({ n: 0, i0: Infinity, i1: -Infinity, j0: Infinity, j1: -Infinity, vol: 0, more: 0, less: 0 }));
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const d = diff[j * W + i]; if (!d) continue;
+      const r = regions[block[((j / G) | 0) * BW + ((i / G) | 0)] - 1], ci = i + I0, cj = j + J0;
+      r.n++; r.vol += d; r.more = Math.max(r.more, d); r.less = Math.min(r.less, d);
+      r.i0 = Math.min(r.i0, ci); r.i1 = Math.max(r.i1, ci); r.j0 = Math.min(r.j0, cj); r.j1 = Math.max(r.j1, cj);
     }
     const mm = i => +(MAP_X0 + i * MAP_CELL).toFixed(2);
     return regions.sort((x, y) => y.n - x.n).map(r => ({
