@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 141
+
 - **A rounded corner added by eye against a sloped edge no longer leaves a thin sliver of plastic under it.** Where an opening's edge slopes, such as the camera's, **+ Rounded corner** placed the corner a little short of where the slope meets the bottom of the keyguard, and the slope's thin bottom edge was left standing below the rounded corner. It now finds the corner right at the bottom. A rounded corner added before this keeps its old place: delete it and add it again to clear the sliver.
 
 ## Release 140
