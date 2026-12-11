@@ -133,6 +133,14 @@ quietly waits forever.
     LWFL-VI, P2G 6x10, P2G 7x11, TD Snap 8x10, MP 30, MP 66 vs the rest) as if those designs
     came from another template; on the shelf cases (Andnary, AVAWO, SUPCASE) they changed
     nothing printed, on ProCase (slide-in tabs) they changed the tabs by 0.4 mm.
+  - **P2G bars (Ken, 11 Dec 2026):** "update all the P2G designs to replace the cuts with
+    simply exposing the bars." Applied 11 Dec to the 10 iPad 7,8,9 P2G designs that cut
+    them (Fintie, LTROP, Rug-Ed, SP LTROP, SUPCASE); SEYMAC, iPad 10,11 and mini already
+    exposed them. Rendered: the bar opening now stops at the right edge of the screen (the
+    cut ran 3 mm past it), stops about 1 mm sooner at the top, has a straight edge toward
+    the grid (was 70 degrees) and rounded corners. Previous file: Desktop\Ready-to-print
+    comparison 2026-12-10\keyguard before P2G bars exposed 2026-12-11.json. Still differing
+    from SEYMAC: its 1 mm top padding (2 mm left on 7x11) and the slots' top-edge slopes.
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
