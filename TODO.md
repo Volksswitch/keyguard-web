@@ -143,7 +143,11 @@ quietly waits forever.
     matches others" (Ken, same day): SEYMAC P2G top padding 1 -> 0, 7x11 left padding
     2 -> 1, slots' slope 90 -> 50, so its screen openings are now identical to Fintie,
     LTROP, Rug-Ed and SP LTROP (previous file: keyguard before SEYMAC P2G match
-    2026-12-11.json, same folder). Only SUPCASE still differs on P2G (slots' slope 60).
+    2026-12-11.json, same folder). Then (Ken, same day) the five slots in the lower
+    command bar lost their slopes in every P2G design: slope list emptied, so all four
+    edges are straight (they were straight on top, 50 degrees bottom/left/right, SUPCASE
+    60 at the bottom). Only the 12 iPad 7,8,9 P2G designs have the slots. Previous file:
+    keyguard before P2G slot slopes cleared 2026-12-11.json, same folder.
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
