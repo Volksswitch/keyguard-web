@@ -2095,6 +2095,9 @@ const RELEASE_NOTES = {
   ],
   "140": [
     "You can work in two Keyguard Designer windows or tabs at once without losing saved designs. Open a different project in each and work side by side. If you open a project that is already open in another window, the app tells you and lets you Go back or Open anyway, and the window that already had it says so too. Saving, adding, renaming, deleting or importing a design in one window now keeps every design saved in the other; until now, the last window to save quietly wiped out what the other had saved since. The other window's list of designs keeps up on its own, and a design it is showing but you haven't changed there switches to the newly saved version. If both windows change the same design, the app asks before replacing one with the other. This also protects designs saved to the same project by desktop OpenSCAD, or from another computer."
+  ],
+  "141": [
+    "A rounded corner added by eye against a sloped edge no longer leaves a thin sliver of plastic under it. Where an opening's edge slopes, such as the camera's, + Rounded corner placed the corner a little short of where the slope meets the bottom of the keyguard, and the slope's thin bottom edge was left standing below the rounded corner. It now finds the corner right at the bottom. A rounded corner added before this keeps its old place: delete it and add it again to clear the sliver."
   ]
 };
 const RELEASE_DATES = {
@@ -11831,7 +11834,7 @@ function ogeOpeningBoxes() {
   const vert = k => new THREE.Vector3().fromBufferAttribute(pos, idx ? idx.getX(k) : k)
     .applyMatrix4(kg.matrixWorld);
   const box = new THREE.Box3().setFromObject(kg);
-  const z0 = box.min.z + Math.min(0.3137, (box.max.z - box.min.z) / 4);   // as ogeCorners
+  const z0 = box.min.z + Math.min(OGE_SLICE_MM, (box.max.z - box.min.z) / 4);   // as ogeCorners
   // The outline's pieces, joined where they meet into one group per outline.
   const parent = new Map();
   const find = k => { let r = k; while (parent.get(r) !== r) r = parent.get(r);
@@ -11975,6 +11978,14 @@ function ogeDragLines(drag, g) {
 // back from the true corner; and the keyguard file anchors an arc to the true
 // corner, which is where the walls meet below the chamfer.
 //
+// JUST above it — OGE_SLICE_MM, a hundredth of a millimeter or so (Ken, 10 Dec
+// 2026). A sloped wall leans back as it rises, so the higher the plane, the
+// further short of the wall's foot the corner is read. At the 0.31 mm used
+// until then, a 50-degree camera opening put its corner 0.25 mm short, and
+// the arc left that much of the slope's thin foot standing under it: a
+// feather of plastic below the rounded corner. At this height the shortfall
+// is about 0.01 mm, which the arc's own small overcut swallows.
+//
 // A corner qualifies when two straight, square-on (horizontal and vertical)
 // edges meet there at a right angle with the plastic INSIDE the angle — a
 // corner that points outward. Inward corners, such as the inside corners of a
@@ -11984,6 +11995,7 @@ function ogeDragLines(drag, g) {
 // an arc drops off the list once the keyguard is re-cut.
 const OGE_CORNER_MIN_EDGE_MM = 0.5;  // shorter edges are slivers, not corners
 const OGE_SNAP_PX = 16;              // how near the pointer must come to snap
+const OGE_SLICE_MM = 0.0137;         // slice height above the underside (odd, see above)
 let ogeCornerCache = { mesh: null, list: [] };
 
 function ogeCorners() {
@@ -11998,9 +12010,9 @@ function ogeCorners() {
   const vert = k => new THREE.Vector3().fromBufferAttribute(pos, idx ? idx.getX(k) : k)
     .applyMatrix4(kg.matrixWorld);
   const box = new THREE.Box3().setFromObject(kg);
-  // A little above the underside, at an odd height so the plane never runs
+  // Just above the underside, at an odd height so the plane never runs
   // exactly through a row of the model's vertices.
-  const z0 = box.min.z + Math.min(0.3137, (box.max.z - box.min.z) / 4);
+  const z0 = box.min.z + Math.min(OGE_SLICE_MM, (box.max.z - box.min.z) / 4);
 
   // One entry per point where pieces of the outline meet: the direction each
   // piece leaves in, and which way the plastic's surface faces there.

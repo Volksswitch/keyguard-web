@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **A rounded corner added by eye against a sloped edge no longer leaves a thin sliver of plastic under it.** Where an opening's edge slopes, such as the camera's, **+ Rounded corner** placed the corner a little short of where the slope meets the bottom of the keyguard, and the slope's thin bottom edge was left standing below the rounded corner. It now finds the corner right at the bottom. A rounded corner added before this keeps its old place: delete it and add it again to clear the sliver.
+
 ## Release 140
 
 - **You can work in two Keyguard Designer windows or tabs at once without losing saved designs.** Open a different project in each and work side by side. If you open a project that is already open in another window, the app tells you and lets you **Go back** or **Open anyway**, and the window that already had it says so too. Saving, adding, renaming, deleting or importing a design in one window now keeps every design saved in the other; until now, the last window to save quietly wiped out what the other had saved since. The other window's list of designs keeps up on its own, and a design it is showing but you haven't changed there switches to the newly saved version. If both windows change the same design, the app asks before replacing one with the other. This also protects designs saved to the same project by desktop OpenSCAD, or from another computer.
