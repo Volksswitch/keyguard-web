@@ -22,6 +22,27 @@ quietly waits forever.
 
 ## Open
 
+### Rounded corners that lean with a sloped edge
+
+*Raised December 10 2026, from a sliver under two rounded corners on the iPad 10,11 AVAWO
+P2G designs.*
+
+A rounded corner is cut straight down through the keyguard, so where the edges beside it
+slope, such as the camera opening's, it cannot follow them. Placed at the bottom of a
+straight sloped edge it works (the P2G corners, fixed that day). Where a slot's wall runs
+into the camera opening's **rounded** sloped end, as on AVAWO Grid SC 30 and TouchChat
+WordPower 42, any position leaves a ledge up to about 2.7 mm tall. **Wanted:** a rounded
+corner in the keyguard file whose cut leans with the slope beside it, so it meets a
+sloped edge cleanly.
+
+**Why not now:** Ken chose square corners for now (December 10 2026) and removed the
+four on those two designs in the converted collection. It is a change to how the keyguard
+file cuts, which deserves its own careful pass. Until then, "compare the ready-to-print
+collections" will list those two designs as different, because the original AVAWO case
+openings file still has the corners. Two more corners in that family, on the bottom of the
+slot in Grid for iPad VocoChat and CoughDrop QC 112, round cleanly into the border apart
+from a hairline nick where they meet the camera opening. Ken has yet to rule on them.
+
 ### Variables in the "my … openings" settings
 - **Raised:** 2026-12-08 - Ken, while specifying Styles. He wants to explore using
   variables in the `my_screen_openings`, `my_case_openings`, `my_case_additions` and
