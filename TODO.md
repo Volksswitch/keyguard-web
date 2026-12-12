@@ -153,6 +153,12 @@ quietly waits forever.
     own rule (465 screen and 183 case openings in 256 designs; sums kept as sums). All 292
     designs rendered to the same shape before and after. Previous file: keyguard before
     openings centered 2026-12-11.json, same folder.
+  - **Ridges Custom Openings can edit (Ken, 11 Dec 2026):** the 134 older ridges in the 13
+    LWFL-VI designs (52 across, 82 up and down) were already 2 mm tall and thick; only their
+    older shape name kept them out of the panel. Rewritten as its ridge at 0 and 90 degrees,
+    placed from the same point; rendered the same shape in both rotations. Previous file:
+    keyguard before ridges converted 2026-12-11.json, same folder. Bumps (14, SEYMAC
+    LWFL-VI) and Proloquo's sloped openings stay as they are: not supported yet.
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
