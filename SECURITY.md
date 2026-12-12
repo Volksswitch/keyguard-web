@@ -1,6 +1,6 @@
 # Keyguard Designer (web) — Security Overview for IT
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-12_
 
 This document is written for IT / information-security teams evaluating whether the
 **Keyguard Designer** web app is safe for clinicians to use on managed workstations.

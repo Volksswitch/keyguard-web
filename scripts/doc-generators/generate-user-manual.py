@@ -20,7 +20,7 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'December 9, 2026'
+UPDATED = 'December 12, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
@@ -283,17 +283,21 @@ d.p("A style is a set of settings saved by name, so you can copy them onto anoth
 d.b("**Tablet and App:** what is the same for one AAC app on one tablet, such as TouchChat on an "
     "iPad 10.")
 d.b("**Tablet and Case:** what is the same for one case on one tablet.")
-d.b("**To apply a style,** choose it in its list and click the Apply beside it. Each list is "
+d.b("**To apply a style,** choose it in its list and click Apply, the paint can beside it. Each list is "
     "applied on its own. The settings are copied exactly as they were saved, and Undo takes them "
     "back. Click Save preset to keep them.")
 d.b("**To make a style,** open a design whose settings are right, choose the kind, type a name, "
     "and click Save Style.")
 d.b("**To rename a style,** type the new name in its box and press Enter, as you rename a "
-    "preset. Delete removes the style.")
+    "preset. Delete, the trash can, removes the style.")
+d.b("**To refresh a style,** open a design whose settings are right, choose the style, and click "
+    "Refresh, the circling arrows. The style's settings are replaced with the design's, as they "
+    "are now, and it keeps its name. It asks first, and designs the style was applied to before "
+    "keep their settings.")
 d.b("**Import Styles…** adds the styles saved in another project folder. A style with the same "
     "name as a different one you already have gets a number, such as EVA case (1).")
 d.p("Styles are kept in the project folder, in a file named keyguard-styles.json, so every design "
-    "in the folder can use them. Saving, renaming, applying and deleting a style are each "
+    "in the folder can use them. Saving, renaming, applying, refreshing and deleting a style are each "
     "recorded in the Console.")
 # The two lists below are what "apply style config" prints from style-config.txt.
 d.p("A Tablet and App style holds these settings:")
