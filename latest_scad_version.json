@@ -1,14 +1,20 @@
 {
-  "version": 108,
-  "scad_filename": "keyguard_v108.scad",
-  "scad_url": "./keyguard_v108.scad",
+  "version": 109,
+  "scad_filename": "keyguard_v109.scad",
+  "scad_url": "./keyguard_v109.scad",
   "oa_filename": "openings_and_additions.txt",
   "oa_url": "./openings_and_additions.txt",
   "notes": [
-    "**New variable sat: the screen area thickness.** You can use it in the \"my … openings\" settings and in `openings_and_additions.txt`. The notes in `openings_and_additions.txt` no longer list rh, which had stopped working.",
-    "The designer now tells the Keyguard Designer web app the value of every variable you can use in the \"my … openings\" settings, so its Custom Openings panel can show and draw an opening written with any of them, and check the names you type. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
+    "**A new design now covers the home button and the camera.** \"expose home button\" and \"expose camera\" now start at \"no\". A keyguard fits one layout in one app, so a swipe up from the home bar, or a press of the home button, only takes the user somewhere the keyguard doesn't fit; covering them prevents that. The ambient light sensors have their own setting and are still exposed. Designs you have already saved keep whatever they were saved with, so nothing you have made changes."
   ],
   "history": [
+    {
+      "version": 109,
+      "date": "2026-12-12",
+      "notes": [
+        "**A new design now covers the home button and the camera.** \"expose home button\" and \"expose camera\" now start at \"no\". A keyguard fits one layout in one app, so a swipe up from the home bar, or a press of the home button, only takes the user somewhere the keyguard doesn't fit; covering them prevents that. The ambient light sensors have their own setting and are still exposed. Designs you have already saved keep whatever they were saved with, so nothing you have made changes."
+      ]
+    },
     {
       "version": 108,
       "date": "2026-12-09",
@@ -176,22 +182,6 @@
       "date": "2026-08-24",
       "notes": [
         "Adds the information the Keyguard Designer web app’s new **by eye** opening editor needs in order to work when your screen measurements are in pixels. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
-      ]
-    },
-    {
-      "version": 86,
-      "date": "2026-08-10",
-      "notes": [
-        "\"Move screenshot horizontally\" and \"move screenshot vertically\" now move the screenshot by the number of millimeters you enter. They were moving it only a tenth of that, so any small adjustment looked like it did nothing at all. The instructions printed in the Console now keep a tenth of a millimeter as well, instead of rounding the suggested border to the nearest whole millimeter."
-      ]
-    },
-    {
-      "version": 85,
-      "date": "2026-08-09",
-      "notes": [
-        "\"First two layers only\" now applies to the keyguard **frame** as well as the keyguard, so you can print a quick two-layer test of a frame to check its fit before committing to the full print. It carries through to the two halves of a split frame as well.",
-        "Fixed: with the number of rows or columns set to 0 there is no grid, so \"hide the grid region\" now leaves your design alone. It used to cut out the area the grid *would* have occupied.",
-        "\"Hide the grid region\" and \"hide the screen region\" now apply to the keyguard **frame** as well as the keyguard. Previously the frame kept that material even though the keyguard had it removed."
       ]
     }
   ]
