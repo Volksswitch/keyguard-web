@@ -148,6 +148,11 @@ quietly waits forever.
     edges are straight (they were straight on top, 50 degrees bottom/left/right, SUPCASE
     60 at the bottom). Only the 12 iPad 7,8,9 P2G designs have the slots. Previous file:
     keyguard before P2G slot slopes cleared 2026-12-11.json, same folder.
+  - **Openings measured from their center (Ken, 11 Dec 2026):** so Custom Openings stops
+    offering to convert them, every opening it would convert was converted in bulk by its
+    own rule (465 screen and 183 case openings in 256 designs; sums kept as sums). All 292
+    designs rendered to the same shape before and after. Previous file: keyguard before
+    openings centered 2026-12-11.json, same folder.
   - **One-off designs** are to be called out by name. A list of every design that a
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
