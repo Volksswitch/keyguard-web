@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 145
+
 - **You can now refresh a style from the design you have open.** Choose a style in the **Styles** window and click the new circling-arrows button beside its list: the style's settings are replaced with the design's, as they are now, and the style keeps its name. It asks first, because the style's old settings can't be brought back. Designs the style was applied to before keep their settings. It's the quick way to correct a style after you've improved a design made from it, without deleting the style and saving it again.
 - **The Styles window's buttons beside each list are now icons:** a paint can, like the fill tool in a paint program, to **Apply** a style, the circling arrows to **Refresh** it, and a trash can to **Delete** it. Point at one to see what it does.
 
