@@ -246,7 +246,9 @@ some reports still go to the old address — so if possible keep the old mailbox
 forwarding to the new one.
 
 The app's Help menu also links to six volksswitch.org pages (Known Issues, the web app
-guide, the keyguard hub, Custom Openings, the videos page and the documents page).
+guide, the keyguard hub, Custom Shapes, the videos page and the documents page). The Custom
+Shapes page keeps its old address, ending `custom-openings/`, from before the panel was
+renamed: changing it would break the app's link.
 Moving or deleting any of them breaks a link inside the app until the next release.
 
 ---

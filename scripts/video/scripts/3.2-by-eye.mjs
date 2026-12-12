@@ -1,4 +1,4 @@
-// How-to video 3.2: placing openings by eye, in Custom Openings.
+// How-to video 3.2: placing openings by eye, in Custom Shapes.
 // The new opening appears in the middle of the screen, which is the middle of the 3D view
 // when it looks straight down; it is 10 mm across.
 import { all, click, view, openOpenings, closeOpenings, drag, atView, key } from '../helpers.mjs';
@@ -12,8 +12,8 @@ export default {
   ],
   steps: [
     { before: all(view('top'), openOpenings('eye')), highlight: '#openings-panel',
-      page: "Click Custom Openings in the toolbar. The by eye tab lets you draw on the keyguard.",
-      say: "Custom Openings adds openings the grid can't make. Click its button in the toolbar. On " +
+      page: "Click Custom Shapes in the toolbar. The by eye tab lets you draw on the keyguard.",
+      say: "Custom Shapes adds openings the grid can't make. Click its button in the toolbar. On " +
            "the by eye tab, you draw them right on the keyguard." },
     { before: click('#oge-add-rect'), ringBox: atView(0.5, 0.5, 70, 70),
       page: "Click + Rectangle or + Circle. A new opening, 10 millimeters across, appears in the middle.",
@@ -29,7 +29,7 @@ export default {
       say: "The arrow keys nudge it one millimeter at a time, or ten with Shift held. Control Z " +
            "takes back the last change." },
     { before: all(click('#help-btn'), click('#help-menu [data-help="moves"]')), highlight: '#moves-modal',
-      page: "The Help menu's Custom Openings moves card lists every move: Shift-click, Ctrl-drag to copy, and more.",
+      page: "The Help menu's Custom Shapes moves card lists every move: Shift-click, Ctrl-drag to copy, and more.",
       say: "More moves, like Shift-click to move several at once, or Control and drag to make a copy, " +
            "are on the moves card in the Help menu." },
     { before: async (page) => { await page.keyboard.press('Escape'); }, highlight: '#openings-save',

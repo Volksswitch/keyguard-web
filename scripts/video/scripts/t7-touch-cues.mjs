@@ -31,7 +31,7 @@ export default {
       say: "The ridge stands up around the opening. Height of ridge and thickness of ridge, in the same " +
            "section, set its size." },
     { before: all(view('top'), openOpenings('eye')), highlight: '#oge-add-ridge',
-      page: "In Custom Openings, + Ridge puts a ridge anywhere: a line to follow between parts of the page.",
+      page: "In Custom Shapes, + Ridge puts a ridge anywhere: a line to follow between parts of the page.",
       say: "To put a ridge anywhere, such as a line between two parts of the page, use plus Ridge in Custom " +
            "Openings. Ridges and Rounded Corners shows how." },
     { before: all(closeOpenings(), click('#add-preset-btn')), highlight: '#preset-input',

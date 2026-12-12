@@ -219,7 +219,7 @@ export const key = (k, times = 1) => async (page) => {
   await settled(page, 1200);
 };
 
-// Custom Openings.
+// Custom Shapes.
 export const openOpenings = (tab = 'eye') => async (page) => {
   if (!(await page.locator('#openings-panel.open').count())) await page.click('#openings-btn');
   await sleep(800);

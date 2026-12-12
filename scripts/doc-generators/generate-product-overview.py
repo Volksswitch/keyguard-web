@@ -126,8 +126,8 @@ d.n("**Choose the settings.** The Customizer lists the settings: the tablet, the
     "short while you learn.")
 d.n("**Check it against the screenshot.** The screenshot can show beneath the keyguard, so you "
     "can see whether each opening sits over its button.")
-d.n("**Add the openings a grid can't make.** Custom Openings lets you draw rectangles, circles, "
-    "ridges and rounded corners straight onto the keyguard, or type their positions.")
+d.n("**Add the openings a grid can't make.** Custom Shapes lets you draw rectangles, circles, "
+    "ridges, bumps and rounded corners straight onto the keyguard, or type their positions.")
 d.n("**Save the design.** Each design is saved by name in the project folder, so one folder "
     "holds the designs for many students.")
 d.n("**Make it.** Export a file for a 3D printer's slicing program, or for a laser cutter.")
@@ -172,7 +172,7 @@ d.h2('It works with OpenSCAD')
 d.p("The app and OpenSCAD read and write the same files. Designs saved in one open in the other, "
     "so clinicians who already use OpenSCAD keep their work.")
 d.h2('Help is built in')
-d.p("A **?** button opens a Help menu with a card of the Custom Openings moves, links to the "
+d.p("A **?** button opens a Help menu with a card of the Custom Shapes moves, links to the "
     "how-to pages and known issues, and two tools. **Check my setup** tests the browser, the "
     "project folder and the network, and says what to ask IT for if something is blocked. "
     "**Report a problem** writes a report you read first and send from your own email; it "
@@ -218,7 +218,7 @@ for term, text in (
     ('Case opening', "The window in a tablet case that the screen shows through. A keyguard "
                      "for a tablet in a case fits inside it."),
     ('Cell', "One opening in a keyguard, over one button of the app."),
-    ('Custom Openings', "The part of the app for openings a grid can't make, placed by eye on "
+    ('Custom Shapes', "The part of the app for openings a grid can't make, placed by eye on "
                         "the keyguard or by typing their positions."),
     ('Customizer', "The list of settings on the right of the app."),
     ('Free-form app', "An AAC app whose buttons can sit anywhere, such as a scene with things "

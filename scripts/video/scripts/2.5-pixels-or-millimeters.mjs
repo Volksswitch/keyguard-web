@@ -10,8 +10,8 @@
 //   Keyguard inset mm if it isn't 0, otherwise px (inset_left, inset_bottom).
 //   Everything else is millimeters.
 //   unit_of_measure_for_screen and starting_corner_for_screen_measurements are read only for
-//   openings placed by number: screen openings in Custom Openings (my_screen_openings) and in
-//   openings_and_additions.txt. A unit change converts Custom Openings (app.html,
+//   openings placed by number: screen openings in Custom Shapes (my_screen_openings) and in
+//   openings_and_additions.txt. A unit change converts Custom Shapes (app.html,
 //   ogConvertScreenField); the file's numbers are left as written.
 //
 // The sample is the pixel version of WordPower 42 (Documents/video-samples/pixels/), so App
@@ -57,7 +57,7 @@ export default {
     { before: openSection('Free-form and Hybrid Keyguard Openings'), highlight: row('unit_of_measure_for_screen'),
       page: "The unit of measure for the screen is only for openings placed by number.",
       say: "None of this depends on the unit of measure for the screen. That setting is only for openings " +
-           "you place by number: on the pixels or millimeters tab of Custom Openings, and in the openings " +
+           "you place by number: on the pixels or millimeters tab of Custom Shapes, and in the openings " +
            "and additions file." },
     { highlight: row('starting_corner_for_screen_measurements'),
       page: "The starting corner is where those numbers count from.",

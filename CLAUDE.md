@@ -278,9 +278,14 @@ folder and no settings — expect to open the project again.
   filtering, no grouping.** Values are collected on save and put back exactly on apply; the
   name is only a label. Applied as one Undo step, settings hidden at the current skill level
   included.
+- **Custom Openings was renamed Custom Shapes (Ken, 11 Dec 2026, release 142)**, because it
+  makes ridges, supports, rounded corners and bumps too. The settings it edits keep their
+  names (`my_screen_openings`, `my_case_openings`), and so do the code's `og…` names and
+  element ids, and the website page's address (`…/custom-openings/`), which the app links
+  to. Past release notes keep the old name; they describe what was true then.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
-- **Names and sums in Custom Openings (Ken, 9 Dec 2026, keyguard file v108).** The echo
+- **Names and sums in Custom Shapes (Ken, 9 Dec 2026, keyguard file v108).** The echo
   ends with `vunit`, `vcorner`, `vnames` (= `RESOLVE_NAMES`) and `vvals` (=
   `RESOLVE_VALUES`), kept LAST because the apps find the other fields by name and these
   hold the same names. The panel checks and works out any typed expression with them
@@ -296,7 +301,7 @@ folder and no settings — expect to open the project again.
 - **The Help menu (release 115) links to six volksswitch.org pages:** the Known Issues
   page (`/index.php/keyguard-designer-known-issues/`, WordPress page 24563, published
   26 Oct 2026, the Conversant layout), the web app guide, the keyguard hub, the Custom
-  Openings page, and (release 120) the how-to videos page and the documents page. Renaming, moving or deleting one breaks a link inside the app, which only
+  Shapes page (its address still ends `custom-openings/`, see below), and (release 120) the how-to videos page and the documents page. Renaming, moving or deleting one breaks a link inside the app, which only
   a release can fix. Problem reports and Contact go to `ken@volksswitch.org`
   (`SUPPORT_EMAIL` in `app.html`).
 

@@ -43,7 +43,7 @@ export default {
       say: "Choose how the keyguard mounts on this case. This one also takes slide-in tabs, a little shorter, " +
            "in Slide-in Tabs Info." },
     { before: all(closeSections(), view('top'), openOpenings('table')), highlight: '.og-add[data-grid="case"]',
-      page: "Openings beside the screen, for the case's own features, are case openings in Custom Openings.",
+      page: "Openings beside the screen, for the case's own features, are case openings in Custom Shapes.",
       say: "If the case has features beside the screen that need room, add them as case openings, in Custom " +
            "Openings. They're measured in millimeters from the case opening's lower-left corner." },
     { before: all(closeOpenings(), view('fit')), highlight: '#save-preset-btn',

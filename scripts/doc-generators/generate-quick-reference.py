@@ -1,7 +1,7 @@
 """Builds Documents/Keyguard Designer Quick Reference Card.docx.
 
 One sheet, printed on both sides, to keep beside the computer: the path from measuring
-to printing, the presets, the Custom Openings moves, the exports and where to get help.
+to printing, the presets, the Custom Shapes moves, the exports and where to get help.
 Each fact repeats the User Manual, which says more; the two are checked against the same
 release of the app (115).
 
@@ -77,15 +77,16 @@ d.table(['Level', 'Shows'], [
 
 d.h1('Help')
 d.p("The **?** button has the how-to pages, how-to videos, documents, known issues, the Custom "
-    "Openings moves, Check my setup and Report a problem. The User Manual covers each step in full. Questions go to "
+    "Shapes moves, Check my setup and Report a problem. The User Manual covers each step in full. Questions go to "
     "ken@volksswitch.org.")
 
 # ============================== side 2 ==============================
-d.h1('Custom Openings, by eye').paragraph_format.page_break_before = True
-d.p("Click **Custom Openings** in the toolbar. On the **by eye** tab you work on the keyguard "
+d.h1('Custom Shapes, by eye').paragraph_format.page_break_before = True
+d.p("Click **Custom Shapes** in the toolbar. On the **by eye** tab you work on the keyguard "
     "itself. On a Mac, use Command where this card says Ctrl.")
 d.table(['Move', 'What it does'], [
-    ['+ Rectangle, + Circle', 'An opening 10 mm across appears in the middle of the screen.'],
+    ['+ Rectangle, + Circle, + Bump', 'An opening 10 mm across, or a bump 4 mm across, appears in the '
+     'middle of the screen.'],
     ['+ Ridge', 'Then click the keyguard for a 10 mm ridge, or drag to draw one, in steps of 45°.'],
     ['+ Support', 'Then click the keyguard for a 10 mm support, or drag one across an opening, '
      'across or up and down.'],
@@ -102,7 +103,7 @@ d.table(['Move', 'What it does'], [
     ['Handles, yellow dot', "Resize (Shift keeps the shape, Ctrl the center; a circle's side "
      'handle makes a hot dog); round corners.'],
     ['Delete, Ctrl+Z', 'Remove the selection; take back the last change; Ctrl+Y puts it back.'],
-    ['Esc', 'Let go of the selection, or close Custom Openings.'],
+    ['Esc', 'Let go of the selection, or close Custom Shapes.'],
     ['Save, then Save preset', 'Save puts the openings in the design. Save preset keeps the '
      'design.'],
 ], W, size=9)

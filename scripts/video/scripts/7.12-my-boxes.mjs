@@ -4,7 +4,7 @@
 // with its exported .json; the openings and additions file is shared by every design in the
 // folder and is sent separately. Rows in the boxes are added to the file's; the keyguard
 // designer's own variables work in them, a clinician's own variables don't (keyguard_v97.scad
-// reads them strictly). Custom Openings reads and writes my screen and my case openings.
+// reads them strictly). Custom Shapes reads and writes my screen and my case openings.
 import { all, view, openSection, row, around, scrollTo, openOpenings, closeOpenings, closeSections } from '../helpers.mjs';
 
 const FILE = [
@@ -47,8 +47,8 @@ export default {
       say: "And they travel with it. When you export the design to share it, its boxes go too. The file " +
            "would have to be sent separately." },
     { before: all(view('top'), openOpenings('eye')), highlight: '#openings-panel',
-      page: "Custom Openings reads and writes my screen openings and my case openings.",
-      say: "Custom Openings reads and writes my screen openings and my case openings. When you save there, " +
+      page: "Custom Shapes reads and writes my screen openings and my case openings.",
+      say: "Custom Shapes reads and writes my screen openings and my case openings. When you save there, " +
            "your shapes go into those boxes." },
     { before: closeOpenings(), highlight: '#save-preset-btn',
       page: "Rows in the boxes are added to the file's. Your own variables only work in the file.",

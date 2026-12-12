@@ -22,6 +22,25 @@ quietly waits forever.
 
 ## Open
 
+### At release 142: Custom Shapes goes public everywhere at once
+- **Raised:** 2026-12-11 - Ken: "Rename everywhere" (Custom Openings → Custom Shapes, with
+  bumps added to it). The app, the video and training scripts, the Word documents (User
+  Manual, Quick Reference Card, Product Overview, the setting descriptions draft) and
+  `SECURITY.md` are already changed here, unpublished, so nothing public names a panel the
+  live app (141) doesn't show yet.
+- **Right after "bump keyguard web app" releases 142, in this order:**
+  1. `python scripts/wordpress/rename-custom-shapes.py --apply`: renames the Custom Openings
+     page's title (its address stays) and the words on four other pages. A dry run lists
+     them: 10 mentions on 5 pages.
+  2. "sync docs": recaptures the manual's pictures (they still show the old title),
+     refreshes its contents list (one entry still reads "7. Custom Openings" until then),
+     sets the dates and publishes the manual, the card and the security overview.
+  3. "sync videos": re-makes the videos whose narration names the panel (1.3, 2.5, 3.2,
+     3.4, 3.6, 7.1, 7.12 and lessons T7, T9, T11, T13), and any that show its title, and
+     rebuilds the training pages.
+- **Not covered:** the website's screenshots of the old dialog, and Ken's workshop and
+  course material, which are Ken's to change.
+
 ### Variables in the "my … openings" settings
 - **Raised:** 2026-12-08 - Ken, while specifying Styles. He wants to explore using
   variables in the `my_screen_openings`, `my_case_openings`, `my_case_additions` and
@@ -30,7 +49,7 @@ quietly waits forever.
 - **Why not now:** Ken asked for it to be explored separately from the Styles feature.
 - **Explored 2026-12-09 (from the Conversant session):** the keyguard file already
   resolves the notes' variables, with + - * / and brackets, inside those four settings.
-  What is missing is in the Custom Openings panel: it can work out only the eight names
+  What is missing is in the Custom Shapes panel (Custom Openings until release 142): it can work out only the eight names
   the dims echo gives it values for (sw, sh, gl, gr, gw, gt, gb, gh), so a row typed with
   any other name is kept but can't be edited or seen on the "by eye" tab.
 - **DECIDED (Ken, 2026-12-09): the keyguard file reports every variable's value in the
@@ -222,10 +241,10 @@ quietly waits forever.
 - **Why not now:** the pictures should show what clinicians are given, so they are made
   from the released app, after Ken releases 116.
 
-### Help menu: the Custom Openings moves card is missing releases 118 and 119
+### Help menu: the Custom Shapes moves card is missing releases 118 and 119
 - **Raised:** 2026-10-30, found during "sync docs", which brought the User Manual and the
   Quick Reference Card up to date on the same moves.
-- **What's wanted:** the **?** → Custom Openings moves card (built into the app, so it works
+- **What's wanted:** the **?** → Custom Shapes moves card (built into the app, so it works
   offline) to say what the manual now says: Shift on a corner handle keeps a rectangle's
   proportions, Ctrl grows or shrinks it around its center (and on a ridge's end moves both
   ends), a circle's side handle stretches it into a hot dog, and Ctrl+Y (or Ctrl+Shift+Z)

@@ -5,7 +5,7 @@
 // millimeters. Every value typed here is the exercise's own solution.
 //
 // It doesn't set the unit of measure for the screen (Ken, 30 Oct 2026): that matters only for
-// openings typed as numbers, in Custom Openings or the openings and additions file, and the
+// openings typed as numbers, in Custom Shapes or the openings and additions file, and the
 // bars and the grid use their own sections' units whatever it says. Video 2.5 explains.
 import { all, view, openSection, setParam, param, row, click, closeSections } from '../helpers.mjs';
 

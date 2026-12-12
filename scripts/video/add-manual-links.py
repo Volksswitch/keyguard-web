@@ -66,7 +66,7 @@ MAP = [
     ('5.2  Skill levels', ['4.3-skill-levels']),
     ('5.4  Styles', ['7.14-styles']),
     ('6.  Saving Designs as Presets', ['1.5-presets']),
-    ('7.  Custom Openings', ['3.6-free-form']),
+    ('7.  Custom Shapes', ['3.6-free-form']),
     ('7.1  The by eye tab', ['3.2-by-eye', '3.4-ridges-corners']),
     ('7.2  The pixels or millimeters tab', ['3.3-typing-openings']),
     ('7.3  Saving your openings', ['7.12-my-boxes']),

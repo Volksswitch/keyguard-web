@@ -39,9 +39,9 @@ export default {
            "the right side, which need openings of their own." },
     { before: all(closeSections(), view('top'), openOpenings('table'), addRow(BUTTONS[0])),
       highlight: '#og-screen tr:last-child',
-      page: "Measure each button in the screenshot, in pixels, and type it in Custom Openings.",
+      page: "Measure each button in the screenshot, in pixels, and type it in Custom Shapes.",
       say: "Measure each of those buttons in the screenshot, in pixels: its height, its width, and where " +
-           "its center is. Type them in Custom Openings, one row each." },
+           "its center is. Type them in Custom Shapes, one row each." },
     { before: all(addRow(BUTTONS[1]), addRow(BUTTONS[2])), highlight: '#og-screen',
       say: "Add the rest the same way." },
     { before: all(click('#openings-tabs [data-tab="eye"]'), view('top')), highlight: '#viewport',

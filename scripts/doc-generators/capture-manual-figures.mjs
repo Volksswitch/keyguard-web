@@ -95,7 +95,7 @@ await page.click('#view-top');
 await settled(1200);
 await shot('um-underlay.png', await box('#viewport'));
 
-// ---- Figures 4 and 5: Custom Openings ----
+// ---- Figures 4 and 5: Custom Shapes ----
 await page.click('#openings-btn');
 await sleep(1500);
 await page.click('#oge-add-rect');

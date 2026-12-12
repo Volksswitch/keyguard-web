@@ -174,7 +174,7 @@ d.n("In **Grid Info**, enter the number of rows and columns. If you give the ope
     "pixels, set their size in millimeters to 0, or the millimeter size is used instead.")
 d.p("The 3D view redraws after each change.")
 d.p("None of this depends on the unit of measure for the screen. That setting is only for "
-    "openings placed by number in the Custom Openings window or the openings_and_additions.txt "
+    "openings placed by number in the Custom Shapes window or the openings_and_additions.txt "
     "file (Section 7.2).")
 d.h2('4.4  Check it against the screenshot')
 d.p("In Special Actions and Settings, set **include screenshot** to *yes*. The screenshot "
@@ -256,17 +256,17 @@ d.table(['Section', 'What it covers'], [
     ['Engraved/Embossed Text', 'Text and braille on the keyguard'],
     ['Cell Inserts', 'Inserts that fit into cell openings'],
     ['Free-form and Hybrid Keyguard Openings', 'The unit of measure and starting corner for '
-     'openings placed by number in the Custom Openings window or the openings_and_additions.txt '
+     'openings placed by number in the Custom Shapes window or the openings_and_additions.txt '
      'file'],
     ['Special Actions and Settings', 'The screenshot, edge chamfers, sizes for tablets not on '
-     'the list, test prints of the first two layers, and the Custom Openings data'],
+     'the list, test prints of the first two layers, and the Custom Shapes data'],
 ], [2.2, 4.3], size=10)
 d.h2('5.2  Skill levels')
 d.p("The skill level decides how many settings the Customizer shows. Change it with the "
     "**Skill level** list below the preset box, or in Settings > General.")
 d.b("**Beginner:** the settings for a basic grid keyguard.")
 d.b("**Intermediate:** adds pixel measurements, more grid settings, mounting and split "
-    "keyguards, and the Custom Openings button.")
+    "keyguards, and the Custom Shapes button.")
 d.b("**Advanced:** every setting, including frames, cell inserts and engraved text, and the "
     "ruler and Styles buttons.")
 d.p("A lower level hides settings without changing them, so a design made at Advanced keeps all "
@@ -356,16 +356,16 @@ d.callout("The preset file holds every design in the project. Copy it somewhere 
           "to time, along with the rest of the folder.")
 
 # =====================================================================
-d.h1('7.  Custom Openings')
-d.p("Custom Openings is for openings other than bars and the grid: a button outside the grid, a free-form "
-    "app's scene, a ridge to find by touch, a rounded corner. Click the **Custom Openings** "
+d.h1('7.  Custom Shapes')
+d.p("Custom Shapes is for openings other than bars and the grid: a button outside the grid, a free-form "
+    "app's scene, a ridge or a bump to find by touch, a rounded corner. Click the **Custom Shapes** "
     "button in the toolbar to open it; the button is there at the Intermediate and Advanced skill "
     "levels. It has two tabs that show the same openings, so a change "
     "on one appears on the other.")
 d.h2('7.1  The by eye tab')
 d.p("On the **by eye** tab you work on the keyguard itself. Your screen openings appear as "
     "see-through pink shapes, and the 3D view turns to look straight down.")
-fig('um-byeye.png', 'Figure 4. Custom Openings, by eye tab, with a rectangle selected. Drag the '
+fig('um-byeye.png', 'Figure 4. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
     'white handles to resize it and the yellow dot to round its corners.', 6.0)
 d.h3('Adding Shapes')
 d.b("**+ Rectangle** and **+ Circle** put an opening 10 mm across in the middle of the screen.")
@@ -376,13 +376,16 @@ d.b("**+ Support**, then click the keyguard for a 10 mm support starting there, 
     "the keyguard across an opening without standing above it. It starts 2 mm wide, and its "
     "fillets, the rounded corners where it meets the keyguard, take the corner radius of the "
     "opening you drew it across. Supports need version 99 or later of the keyguard designer file.")
+d.b("**+ Bump** puts a bump 4 mm across in the middle of the screen. A bump is a small raised "
+    "half-ball, something to find by touch. Drag one of its corner handles to make it bigger or "
+    "smaller; it always stays round.")
 d.b("**+ Rounded corner** puts a ring around every 90-degree corner. Click one to round it "
     "by 2 mm, or drag the yellow circle to choose how much.")
 d.h3('Selecting, moving and shaping')
 d.table(['Move', 'What it does'], [
-    ['Click', 'Selects an opening, ridge, support or rounded corner.'],
+    ['Click', 'Selects an opening, ridge, support, bump or rounded corner.'],
     ['Shift-click', 'Adds another to the selection, so they move together.'],
-    ['Esc', 'Lets go of the selection. With nothing selected, it closes Custom Openings.'],
+    ['Esc', 'Lets go of the selection. With nothing selected, it closes Custom Shapes.'],
     ['Drag', 'Moves what you drag. Dragging anywhere else turns the keyguard.'],
     ['Shift + drag', 'Keeps to a straight line.'],
     ['Ctrl + drag', 'Leaves a copy behind and drags the copy.'],
@@ -400,7 +403,7 @@ d.table(['Move', 'What it does'], [
      "edges version 100."],
     ['Alt + drag', 'Places the shape freely, without snapping.'],
     ['Arrow keys', 'Nudge the selection 1 mm. Hold Shift for 10 mm.'],
-    ['Handles', "Drag one to resize an opening, or drag a ridge's or support's end to lengthen, shorten or "
+    ['Handles', "Drag one to resize an opening or a bump, or drag a ridge's or support's end to lengthen, shorten or "
      "swing it. Hold Shift on a corner handle to keep a rectangle's proportions, and Ctrl to "
      "grow or shrink it around its center; Ctrl on a ridge's end moves both ends. Drag a "
      "circle's side handle to stretch it into a hot dog, a long opening with fully rounded "
@@ -410,7 +413,7 @@ d.table(['Move', 'What it does'], [
     ['Ctrl+Z or Undo', 'Takes back the last change: a whole drag, or a whole run of arrow-key '
      'nudges.'],
     ['Ctrl+Y or Redo', 'Puts back a change you took back. Undo and Redo are at the bottom of the '
-     'Custom Openings window, and work on both tabs.'],
+     'Custom Shapes window, and work on both tabs.'],
 ], [1.6, 4.9], size=10)
 d.p("On a Mac, use the Command key where this manual says Ctrl. To look at the keyguard from "
     "the top again after turning it, click the **Top** view button in the toolbar.")
@@ -419,7 +422,7 @@ d.p("An opening can be dragged past the edge of the screen, which is how you rea
 d.h2('7.2  The pixels or millimeters tab')
 d.p("This tab lists the same openings as numbers. Use it to type an exact position, or to check "
     "one you placed by eye.")
-fig('um-table.png', 'Figure 5. Custom Openings, pixels or millimeters tab.', 6.0)
+fig('um-table.png', 'Figure 5. Custom Shapes, pixels or millimeters tab.', 6.0)
 d.b("**Screen openings** are measured in the unit of measure for the screen, pixels or "
     "millimeters, from its starting corner. Both are set in Free-form and Hybrid Keyguard "
     "Openings, and the heading says which. Set them before you type: changing either one later "
@@ -452,15 +455,15 @@ d.b("**+ Add opening** adds a row. Ridges are listed here too, with their angle;
 d.h2('7.3  Saving your openings')
 d.p("**Save** puts your openings into the design, and **Cancel** or **✕** closes without them. If "
     "you've changed anything, the app asks before throwing it away.")
-d.p("Saving in Custom Openings changes the design but doesn't save the preset. The red asterisk "
+d.p("Saving in Custom Shapes changes the design but doesn't save the preset. The red asterisk "
     "appears beside the preset box: click **Save preset** to keep the openings.")
-d.callout("The **?** button's Help menu has a list of every Custom Openings move, so you can "
+d.callout("The **?** button's Help menu has a list of every Custom Shapes move, so you can "
           "find one without leaving the app.")
 
 # =====================================================================
 d.h1('8.  The Openings-and-Additions File')
 d.p("The file called \"openings_and_additions.txt\" in the project folder is another place to describe "
-    "openings and additions, written as lines of text. It can do things Custom Openings "
+    "openings and additions, written as lines of text. It can do things Custom Shapes "
     "can't, such as adding shapes to the keyguard perimeter or engraving text in more than one spot.")
 d.p("Open it in any text editor, such as Notepad, TextEdit or Notepad++. While a project is "
     "open, the app checks the file about every second and a half, and redraws the keyguard when "
@@ -491,7 +494,7 @@ d.table(['Button', 'What it does'], [
     ['Show Axes', 'Shows a small marker of the x, y and z directions in the lower-left corner.'],
     ['Show grid', "Shows a grid the size of your printer's build plate beneath the keyguard. Set "
      'its size in Settings > Grid.'],
-    ['Custom Openings', 'Opens Custom Openings (Section 7). Shown at Intermediate and Advanced.'],
+    ['Custom Shapes', 'Opens Custom Shapes (Section 7). Shown at Intermediate and Advanced.'],
     ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3). Shown at Advanced.'],
     ['Styles', 'Applies a saved style to the design (Section 5.4). Shown at Advanced.'],
     ['STL, STL*, SVG, PNG', 'Export the design (Section 10).'],
@@ -501,7 +504,7 @@ d.table(['Button', 'What it does'], [
 ], [2.0, 4.5], size=10)
 
 d.h2('9.3  Measuring the keyguard')
-d.p("At the Advanced skill level, the **ruler** button, to the right of Custom Openings, measures the keyguard on screen, in "
+d.p("At the Advanced skill level, the **ruler** button, to the right of Custom Shapes, measures the keyguard on screen, in "
     "millimeters and in the tablet's screen pixels.")
 d.b("**Point** at a face, an edge or a curve and it lights up. Click it to keep it.")
 d.b("**A distance:** click a second face or edge. After a face, only faces parallel to it light "
@@ -573,7 +576,7 @@ d.p("The **?** button beside the gear opens the Help menu.")
 fig('um-help.png', 'Figure 7. The Help menu.', 3.0)
 d.b("**Web app guide, How-to pages, How-to videos, Documents** and **Known issues** open "
     "pages on volksswitch.org in a new tab.")
-d.b("**Custom Openings moves:** a list of every move, built into the app.")
+d.b("**Custom Shapes moves:** a list of every move, built into the app.")
 d.b("**Check my setup** opens Settings > Troubleshooting and runs the check. **Report a "
     "problem** opens the same tab at the report.")
 d.b("**Contact Volksswitch** starts an email to Volksswitch.")
@@ -688,7 +691,7 @@ for term, text in (
     ('Case opening', 'The window in a tablet case that the screen shows through.'),
     ('Cell', 'One opening in a keyguard, over one button of the app.'),
     ('Console', 'The record of what the app is doing, below the 3D view.'),
-    ('Custom Openings', "Openings a grid can't make, placed by eye or by typing their positions."),
+    ('Custom Shapes', "Openings a grid can't make, placed by eye or by typing their positions."),
     ('Customizer', 'The list of settings on the right of the app.'),
     ('Free-form app', 'An AAC app whose buttons can sit anywhere, such as a scene.'),
     ('Hybrid app', 'An AAC app with a grid and buttons outside it.'),

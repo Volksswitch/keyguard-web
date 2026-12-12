@@ -13,7 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
-- **You can now add and change bumps in Custom Openings.** A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new **+ Bump** button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under **height**. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Openings too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show.
+- **Custom Openings is now called Custom Shapes.** It has long made more than openings: ridges, supports, rounded corners and now bumps. The button in the toolbar, the window's title and the Help menu's **Custom Shapes moves** card all use the new name. Nothing else about it has changed, and it still edits the same two settings, **my screen openings** and **my case openings**.
+- **You can now add and change bumps in Custom Shapes.** A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new **+ Bump** button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under **height**. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Shapes too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show.
 
 ## Release 141
 

@@ -26,7 +26,7 @@
         { "video": "1.2-open-and-start" },
         { "video": "1.3-screen-tour" },
         { "video": "1.4-first-grid" },
-        { "video": "4.3-skill-levels", "say": "Choose a skill level. Custom Openings needs Intermediate or above." },
+        { "video": "4.3-skill-levels", "say": "Choose a skill level. Custom Shapes needs Intermediate or above." },
         { "video": "1.5-presets" },
         { "video": "1.6-check-screenshot" },
         { "lesson": "t2-how-much-to-keep", "num": "T2", "title": "How Much of a Ready-to-Print Design Can You Keep?",
@@ -34,7 +34,7 @@
       ] },
     { "key": "tweak", "slug": "tweak", "name": "Tweak a Ready-to-Print Design",
       "about": "A ready-to-print design has the same tablet, app and case. Each lesson opens a real ready-to-print design, makes one common change, and saves it under a new name.",
-      "then": "Then Print and Fit. If Custom Openings can't make the change, go to the openings file, on Keyguards for a Caseload.",
+      "then": "Then Print and Fit. If Custom Shapes can't make the change, go to the openings file, on Keyguards for a Caseload.",
       "stops": [
         { "lesson": "t3-open-ready-to-print", "num": "T3", "title": "Opening a Ready-to-Print Design in the Designer",
           "learn": "Open the ready-to-print designs as a project, find yours, and save a copy to change." },
@@ -50,7 +50,7 @@
         { "lesson": "t8-bigger-window", "num": "T8", "title": "A Bigger Message Window or Bar Opening",
           "learn": "Follow the app when its message window grows, and open up its bars.", "deeper": ["3.5-slopes-bars", "7.4-bar-edge-slope"] },
         { "lesson": "t9-move-add-opening", "num": "T9", "title": "Moving or Adding an Opening",
-          "learn": "Use Custom Openings for the common one-off changes, by eye or by number.", "deeper": ["3.2-by-eye", "3.3-typing-openings"] }
+          "learn": "Use Custom Shapes for the common one-off changes, by eye or by number.", "deeper": ["3.2-by-eye", "3.3-typing-openings"] }
       ] },
     { "key": "model-app", "slug": "model-the-app", "name": "Model the App",
       "about": "Same tablet and case, but an app or layout the collection doesn't have. Keep the ready-to-print design's tablet and case work, and replace only the app.",
@@ -118,15 +118,15 @@
           "learn": "Go from what's wrong with the print to the setting that fixes it." }
       ] },
     { "key": "caseload", "slug": "keyguards-for-a-caseload", "name": "Keyguards for a Caseload",
-      "about": "For AT teams, makers and anyone who does this often: reuse what you've worked out, share it with colleagues, and go beyond what Custom Openings holds.",
+      "about": "For AT teams, makers and anyone who does this often: reuse what you've worked out, share it with colleagues, and go beyond what Custom Shapes holds.",
       "stops": [
         { "video": "4.1-sharing" },
         { "video": "7.13-settings-text-or-json" },
         { "video": "7.14-styles" },
         { "video": "4.2-update-offered" },
-        { "note": "The deep end: the openings and additions file, for designs more complex and less common than Custom Openings is meant to hold." },
+        { "note": "The deep end: the openings and additions file, for designs more complex and less common than Custom Shapes is meant to hold." },
         { "lesson": "t13-when-openings-file", "num": "T13", "title": "When to Reach for the Openings File",
-          "learn": "Know what the openings and additions file can do that Custom Openings deliberately doesn't." },
+          "learn": "Know what the openings and additions file can do that Custom Shapes deliberately doesn't." },
         { "lesson": "t14-openings-file-rows", "num": "T14", "title": "Reading and Writing the Openings File",
           "learn": "Read the file's sections and columns, and write a row of your own." },
         { "video": "7.11-oa-variables" },

@@ -19,7 +19,7 @@ export default {
     { ringBox: around('#view-axes', '#view-grid'),
       say: "These show the directions, and a grid the size of your printer's build plate." },
     { highlight: '#openings-btn',
-      say: "This one opens Custom Openings, for openings the grid can't make." },
+      say: "This one opens Custom Shapes, for openings the grid can't make." },
     { ringBox: around('#export-stl', '#export-png'),
       page: "These buttons save the design as a file: STL for a 3D printer, SVG for a laser cutter.",
       say: "These save the design as a file: S T L for a 3D printer, and S V G for a laser cutter. " +

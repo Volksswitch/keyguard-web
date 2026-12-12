@@ -1,4 +1,4 @@
-// How-to video 3.3: typing openings in pixels or millimeters, on the Custom Openings table.
+// How-to video 3.3: typing openings in pixels or millimeters, on the Custom Shapes table.
 // The sample design measures the screen in millimeters from the upper-left corner.
 // This is where the unit of measure for the screen and its starting corner are explained, as
 // a footnote (Ken, 30 Oct 2026): openings typed as numbers are the one place in the app they

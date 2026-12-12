@@ -36,6 +36,6 @@ export default {
     { before: all(setParam('hide_grid_region', 'no'), view('top')), highlight: '#viewport',
       page: "Set hide grid region back to no, and check each opening over its button.",
       say: "Then set hide grid region back to no. Each opening now sits over its button. The buttons " +
-           "outside the grid get openings of their own, in Custom Openings. {next}" },
+           "outside the grid get openings of their own, in Custom Shapes. {next}" },
   ],
 };

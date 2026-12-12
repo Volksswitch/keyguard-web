@@ -30,7 +30,7 @@ so no client's design is shown. Where Ken's website and the keyguard designer di
 the videos teach what the designer does (Ken, 11 Nov 2026; the pages are in TODO.md).
 
 **The unit of measure for the screen is not a normal step:** it matters only for openings
-typed as numbers (Custom Openings, the openings and additions file), so videos mention it
+typed as numbers (Custom Shapes, the openings and additions file), so videos mention it
 only there; video 2.5 explains which numbers count when pixels and millimeters are both filled in.
 
 ## What "sync videos" does

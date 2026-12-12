@@ -321,7 +321,7 @@
   .swatch-name { font-size: 11px; color: #555; margin-bottom: 8px; }
   .set-reset { margin-top: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
 
-  /* ---------- Custom Openings panel ----------
+  /* ---------- Custom Shapes panel ----------
      Deliberately NOT a modal: no backdrop, so the viewport keeps its mouse
      bindings (orbit/zoom) while the panel is up. It just floats above
      everything in the z order. Draggable by its title bar, resizable by the
@@ -397,7 +397,7 @@
   .og-rowbtn.on { background: #f9d3d3; border-color: #c88; }
   .og-empty { color: #888; font-style: italic; padding: 3px 4px; }
   .og-add { margin-top: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
-  /* ---------- Custom Openings: the two tabs ----------
+  /* ---------- Custom Shapes: the two tabs ----------
      Same openings, two ways of editing them. The tab strip sits between the
      title bar and the body; the body swaps which pane it shows. The table pane
      scrolls (grids get long); the by-eye pane does not — its canvas fills
@@ -467,9 +467,9 @@
   /* ---------- Confirm (unsaved-changes) modal ----------
      Above everything else (z-index 1300): a question is always about what is
      on screen, so it must never open underneath it. At 1100 it sat below the
-     Custom Openings panel (1200), and "discard your changes?" opened hidden
+     Custom Shapes panel (1200), and "discard your changes?" opened hidden
      behind the very panel it was asking about (Ken, 16 Oct 2026). */
-  /* The Styles window: non-modal like Custom Openings, so the viewport and the
+  /* The Styles window: non-modal like Custom Shapes, so the viewport and the
      Customizer stay usable while it is up. Draggable by its title bar. */
   #styles-panel { position: fixed; top: 90px; left: 110px; z-index: 1200; width: 420px;
                   display: none; flex-direction: column;
@@ -649,7 +649,7 @@
   #help-menu li.sep:hover { background: none; }
   #help-menu .ext { color: #888; margin-left: 4px; }
 
-  /* The Custom Openings moves card. Not tied to the panel: it can be read with
+  /* The Custom Shapes moves card. Not tied to the panel: it can be read with
      the panel closed, and it closes on its own button, Escape or a click outside. */
   #moves-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.25);
                    display: none; align-items: center; justify-content: center; z-index: 1250; }
@@ -824,7 +824,7 @@
             </svg>
           </button>
           <div class="vp-sep"></div>
-          <button class="vp-btn" id="openings-btn" title="Custom Openings">
+          <button class="vp-btn" id="openings-btn" title="Custom Shapes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
               <path d="M3.5 4.5H20.5V19.5H3.5Z"/>
               <path d="M6.5 7.5H11V12H6.5Z"/>
@@ -967,14 +967,14 @@
   </div>
 </div>
 
-<!-- ============ Help menu and the Custom Openings moves card ============ -->
+<!-- ============ Help menu and the Custom Shapes moves card ============ -->
 <ul id="help-menu" role="menu" aria-label="Help">
   <li role="menuitem" tabindex="-1" data-help="guide">Web app guide<span class="ext">↗</span></li>
   <li role="menuitem" tabindex="-1" data-help="howto">How-to pages<span class="ext">↗</span></li>
   <li role="menuitem" tabindex="-1" data-help="videos">How-to videos<span class="ext">↗</span></li>
   <li role="menuitem" tabindex="-1" data-help="docs">Documents<span class="ext">↗</span></li>
   <li role="menuitem" tabindex="-1" data-help="known">Known issues<span class="ext">↗</span></li>
-  <li role="menuitem" tabindex="-1" data-help="moves">Custom Openings moves</li>
+  <li role="menuitem" tabindex="-1" data-help="moves">Custom Shapes moves</li>
   <li class="sep" role="separator"></li>
   <li role="menuitem" tabindex="-1" data-help="check">Check my setup…</li>
   <li role="menuitem" tabindex="-1" data-help="report">Report a problem…</li>
@@ -983,10 +983,10 @@
 
 <div id="moves-overlay">
   <div id="moves-modal" role="dialog" aria-labelledby="moves-title">
-    <h3 id="moves-title">Custom Openings moves — the “by eye” tab</h3>
+    <h3 id="moves-title">Custom Shapes moves — the “by eye” tab</h3>
     <div id="moves-body"><!-- filled by JS: the Ctrl/⌘ key differs by computer --></div>
     <div id="moves-footer">
-      <a id="moves-more" target="_blank" rel="noopener">More on the Custom Openings page</a>
+      <a id="moves-more" target="_blank" rel="noopener">More on the Custom Shapes page</a>
       <button id="moves-close" type="button">Close</button>
     </div>
   </div>
@@ -1076,7 +1076,7 @@
 </div>
 
 <div id="openings-panel">
-  <div id="openings-title">Custom Openings<span class="sp"></span><button id="openings-close" title="Close (Cancel)">✕</button></div>
+  <div id="openings-title">Custom Shapes<span class="sp"></span><button id="openings-close" title="Close (Cancel)">✕</button></div>
   <div id="openings-tabs">
     <button class="og-tab on" data-tab="eye" type="button">by eye</button>
     <button class="og-tab" data-tab="table" type="button">pixels or millimeters</button>
@@ -2101,7 +2101,8 @@ const RELEASE_NOTES = {
     "A rounded corner added by eye against a sloped edge no longer leaves a thin sliver of plastic under it. Where an opening's edge slopes, such as the camera's, + Rounded corner placed the corner a little short of where the slope meets the bottom of the keyguard, and the slope's thin bottom edge was left standing below the rounded corner. It now finds the corner right at the bottom. A rounded corner added before this keeps its old place: delete it and add it again to clear the sliver."
   ],
   "142": [
-    "You can now add and change bumps in Custom Openings. A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new + Bump button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under height. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Openings too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show."
+    "Custom Openings is now called Custom Shapes. It has long made more than openings: ridges, supports, rounded corners and now bumps. The button in the toolbar, the window's title and the Help menu's Custom Shapes moves card all use the new name. Nothing else about it has changed, and it still edits the same two settings, my screen openings and my case openings.",
+    "You can now add and change bumps in Custom Shapes. A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new + Bump button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under height. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Shapes too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show."
   ]
 };
 const RELEASE_DATES = {
@@ -4891,7 +4892,7 @@ async function doRender() {
     baseArgs.push('-D', 'echo_dims="yes"');
     if (project.customizer) {
       const cur = currentFormValues();
-      // The Custom Openings panel previews without touching the Customizer
+      // The Custom Shapes panel previews without touching the Customizer
       // fields (they only change on its Save), so its pending openings are laid
       // over the form's values here, for the viewport only.
       if (ogRenderOverride) Object.assign(cur, ogRenderOverride);
@@ -4970,7 +4971,7 @@ async function doRender() {
         }
         // And (v108 and later) every name the "my … openings" settings accept,
         // valued as this render gives them, with the unit and corner they are
-        // measured in, so the Custom Openings panel can work out any expression.
+        // measured in, so the Custom Shapes panel can work out any expression.
         const ev = ogParseEchoVars(line);
         if (ev) Object.assign(project.dims, ev);
         // Openings placed on a named line follow it to wherever this render put it.
@@ -6001,7 +6002,7 @@ function buildCustomizerForm(sections) {
     }
     container.appendChild(div);
   }
-  // The Custom Openings button edits two of these controls, so its visibility
+  // The Custom Shapes button edits two of these controls, so its visibility
   // follows the same skill gate that decides whether they exist at all.
   updateOpeningsButton();
 }
@@ -7262,7 +7263,7 @@ function updateDirty() {
 }
 
 // Closing the tab or window, refreshing, or navigating away with unsaved
-// preset edits — or unsaved changes in an open Custom Openings panel — makes
+// preset edits — or unsaved changes in an open Custom Shapes panel — makes
 // the browser ask "Leave site?" first. The browser owns that box: its wording
 // can't be changed and our own modal can't stand in for it.
 window.addEventListener('beforeunload', e => {
@@ -7327,7 +7328,7 @@ container.addEventListener('change', async e => {
     else updateScreenshotFitNote();          // ON is handled by the render that follows
     updateScreenshotPicker();
   }
-  // The Custom Openings panel can be open while these two are changed, and its
+  // The Custom Shapes panel can be open while these two are changed, and its
   // "Screen openings" label names both — keep it honest.
   if (e.target.dataset.paramName === 'unit_of_measure_for_screen' ||
       e.target.dataset.paramName === 'starting_corner_for_screen_measurements') {
@@ -8925,7 +8926,7 @@ document.querySelectorAll('#settings-cats .cat').forEach(c => {
   });
 });
 
-// ===== Help menu, Custom Openings moves, Settings → Troubleshooting =====
+// ===== Help menu, Custom Shapes moves, Settings → Troubleshooting =====
 // All of the words here are built into the app, so help works offline and on a
 // network that blocks volksswitch.org. The links open volksswitch.org in a new
 // tab only when clicked; the app itself fetches nothing from there, and a
@@ -9015,7 +9016,7 @@ document.addEventListener('mousedown', e => {
   }
 });
 
-// ---- The Custom Openings moves card ----
+// ---- The Custom Shapes moves card ----
 // Mirrors what the by-eye tab really does (release notes 101, 112, 113 and its
 // keyboard handler). Change the two together.
 const movesOverlay = document.getElementById('moves-overlay');
@@ -9033,7 +9034,7 @@ function movesHTML() {
     <h4>Selecting</h4><table>
       ${row('Click', 'Selects an opening, ridge, support, bump or rounded corner.')}
       ${row('Shift-click', 'Adds another to the selection, so they move together.')}
-      ${row('<kbd>Esc</kbd>', 'Lets go of the selection. With nothing selected, it closes Custom Openings.')}
+      ${row('<kbd>Esc</kbd>', 'Lets go of the selection. With nothing selected, it closes Custom Shapes.')}
     </table>
     <h4>Moving and shaping</h4><table>
       ${row('Drag', 'Moves what you drag. Dragging anywhere else turns the keyguard.')}
@@ -9421,7 +9422,7 @@ function wireTroubleshooting(root) {
   refreshReport();
 }
 
-// ===== Custom Openings panel =====
+// ===== Custom Shapes panel =====
 // A simplified editor for the `my_screen_openings` / `my_case_openings`
 // Customizer fields. Those fields hold O&A "type 2" rows:
 //
@@ -9464,8 +9465,8 @@ function ogFieldInput(name) {
 // doesn't have the params at all.
 //
 // Each of the three tool buttons also has a skill level of its own (Ken, 8 Dec
-// 2026): Beginner sees none of them, Intermediate sees Custom Openings, and
-// Advanced sees Custom Openings, Measure and Styles. buildCustomizerForm calls this
+// 2026): Beginner sees none of them, Intermediate sees Custom Shapes, and
+// Advanced sees Custom Shapes, Measure and Styles. buildCustomizerForm calls this
 // after every skill change, so a tool that is put away is also closed.
 function updateOpeningsButton() {
   const ok = !!project && meetsSkill('intermediate') && OPENINGS_PARAMS.every(n => !!ogFieldInput(n));
@@ -12523,7 +12524,7 @@ function ogeProject(x, y, z, rect) {
 // be readable however the model is turned or zoomed (Ken, 20 Nov 2026), so it is
 // put on the part of the line that is actually in view — at its top end for a
 // line that runs up and down on screen, its left end for one that runs across —
-// kept inside the view, and moved along the line if the Custom Openings window,
+// kept inside the view, and moved along the line if the Custom Shapes window,
 // which floats over the view, would cover it. A line wholly out of view (it
 // can't be in practice: the shape on it is under the pointer) still gets its
 // label, at the nearest edge.
@@ -13572,7 +13573,7 @@ function saveOpenings() {
   doRender();
 }
 
-// Leaving without saving — Cancel, the ✕, Escape or the Custom Openings
+// Leaving without saving — Cancel, the ✕, Escape or the Custom Shapes
 // button — throws away everything done on this visit, so when anything has
 // been added, moved, resized or deleted it asks first (Ken, 16 Oct 2026).
 //
@@ -13596,7 +13597,7 @@ async function ogRequestClose() {
     ogAskingToClose = true;
     const ok = await askConfirm({
       title: 'Discard your changes?',
-      message: 'You have changes in Custom Openings that have not been saved. ' +
+      message: 'You have changes in Custom Shapes that have not been saved. ' +
                'Closing without saving throws them away.',
       ok: 'Discard', cancel: 'Keep editing',
     });
@@ -14020,10 +14021,10 @@ function stFormChanged() {
 
 function stApply(type) {
   if (!project) return;
-  // Custom Openings holds its own unsaved copy of the openings; its Save would
+  // Custom Shapes holds its own unsaved copy of the openings; its Save would
   // write that copy back over the style's.
   if (ogPanel.classList.contains('open')) {
-    stSay('Close Custom Openings first (Save or Cancel), then apply the style.', true);
+    stSay('Close Custom Shapes first (Save or Cancel), then apply the style.', true);
     return;
   }
   const st = stCurrentStyle(type);
