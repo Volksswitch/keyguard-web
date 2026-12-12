@@ -498,7 +498,7 @@ d.table(['Button', 'What it does'], [
     ['Custom Shapes', 'Opens Custom Shapes (Section 7). Shown at Intermediate and Advanced.'],
     ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3). Shown at Advanced.'],
     ['Styles', 'Applies a saved style to the design (Section 5.4). Shown at Advanced.'],
-    ['STL, STL*, SVG, PNG', 'Export the design (Section 10).'],
+    ['STL, SVG, PNG', 'Export the design (Section 10).'],
     ['Undo, Redo', 'Undo and redo changes to the settings.'],
     ['?', 'Opens the Help menu (Section 13.1).'],
     ['Settings (gear)', 'Opens Settings (Section 12).'],
@@ -527,8 +527,6 @@ d.p("Each export button opens a Save As box. The first time, it opens in the pro
     "with the preset's name, followed by the item being generated, filled in; after that, it opens wherever you last saved.")
 d.table(['Button', 'What you get', 'Use it for'], [
     ['STL', 'A 3D file, made in seconds', 'Printing. Open it in your slicer.'],
-    ['STL*', 'The same 3D file, made the slower, more precise way OpenSCAD makes it',
-     'A design your slicer reports problems with. It can take minutes.'],
     ['SVG', 'A flat drawing of the keyguard', 'Laser cutting. Set the type of keyguard to '
      "Laser-Cut first. Clips, cell inserts, split keyguards, frames and keyguards that snap into a "
      "frame can't be laser-cut."],
@@ -656,7 +654,7 @@ d.table(['What you see', 'What to do'], [
      'Info, to 0. The millimeter size is used whenever it isn\'t 0.'],
     ['The by eye tab won\'t place openings in pixels', 'Accept the keyguard designer update when '
      'it\'s offered, or switch the unit of measure to mm.'],
-    ['Your slicer reports problems with the STL', 'Export with STL* instead.'],
+    ['Your slicer reports problems with the STL', 'Click ?, then Report a problem.'],
     ['Your presets are missing, or the app says the preset file is damaged', 'The file was '
      'probably edited in a text editor. The app won\'t write to a damaged file, so your designs '
      'aren\'t lost; restore the file from your backup copy.'],

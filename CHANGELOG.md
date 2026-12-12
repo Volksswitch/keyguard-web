@@ -13,6 +13,7 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **The STL\* button is gone.** It made the same 3D file the slow way, for a slicer that reported problems with the ordinary one. Nobody reported needing it, and it could leave a paper-thin skin where a cut ends exactly on the keyguard's edge, which the ordinary **STL** button never does. If your slicer ever reports a problem with a file, click **?**, then **Report a problem**.
 - **Custom Shapes now shows rounded corners in case openings.** A rounded corner typed into **my case openings** was set aside with a note that the panel couldn’t show it, though the keyguard always made it. It now has its own row on the **pixels or millimeters** tab, under the case openings, where you can change its size and position like any other.
 
 ## Release 143

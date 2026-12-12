@@ -850,7 +850,6 @@
           <div class="vp-sep" id="openings-sep"></div>
           <span class="export-group">
             <button class="vp-btn" id="export-stl" title="Export as STL (3D print)">STL</button>
-            <button class="vp-btn" id="export-stl-cgal" title="Export as STL — precision (slower, cleaner output)">STL*</button>
             <button class="vp-btn" id="export-svg" title="Export as SVG (laser-cut)">SVG</button>
             <button class="vp-btn" id="export-png" title="Export as PNG (current view)">PNG</button>
           </span>
@@ -2112,6 +2111,7 @@ const RELEASE_NOTES = {
     "The “by eye” tab of Custom Shapes is narrower: the shapes are now in a list beside one Add button. Its row of buttons, one for every shape, had grown too wide. Choose Rectangle, Circle, Ridge, Support, Bump or Rounded corner in the list, then press Add. A rectangle, circle or bump appears in the middle of the screen, as before. For a ridge, a support or a rounded corner, Add stays lit while you click or drag on the keyguard, just as the shape's own button did; press Add again, or Esc, to change your mind. Everything else on the tab works as it did."
   ],
   "144": [
+    "The STL* button is gone. It made the same 3D file the slow way, for a slicer that reported problems with the ordinary one. Nobody reported needing it, and it could leave a paper-thin skin where a cut ends exactly on the keyguard's edge, which the ordinary STL button never does. If your slicer ever reports a problem with a file, click ?, then Report a problem.",
     "Custom Shapes now shows rounded corners in case openings. A rounded corner typed into my case openings was set aside with a note that the panel couldn’t show it, though the keyguard always made it. It now has its own row on the pixels or millimeters tab, under the case openings, where you can change its size and position like any other."
   ]
 };
@@ -5696,8 +5696,10 @@ window.__exportSTLBytesPrecision = async () => __stlToBase64(await renderExportB
 async function exportCurrent(fmt) {
   if (fmt === 'PNG') return exportPNG();
   if (!project) { alert('Open a project first.'); return; }
-  // "STL-CGAL" is a synthetic format key from the "Export STL (precision)"
-  // menu item — it means "render STL using the CGAL backend instead of
+  // The STL* button that offered this was removed in release 144 (Ken, 11 Dec
+  // 2026): nobody in the field used it, and it made a paper-thin skin wherever a
+  // cut stops exactly on an edge, which the app's own engine handles cleanly.
+  // "STL-CGAL" is a synthetic format key, kept for the test hooks — it means "render STL using the CGAL backend instead of
   // Manifold." Slow (minutes), but produces a verifiably manifold STL for
   // designs where Manifold's convex_hull_3 UB leaves slicer-visible
   // artifacts (TC57 was the first reported instance). Resolve to a real
@@ -7608,7 +7610,6 @@ if (__fixturePath && __fixtureScad &&
 
 // ---------- export icon buttons ----------
 document.getElementById('export-stl').addEventListener('click', () => exportCurrent('STL'));
-document.getElementById('export-stl-cgal').addEventListener('click', () => exportCurrent('STL-CGAL'));
 document.getElementById('export-svg').addEventListener('click', () => exportCurrent('SVG'));
 document.getElementById('export-png').addEventListener('click', () => exportCurrent('PNG'));
 

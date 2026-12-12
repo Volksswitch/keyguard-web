@@ -22,6 +22,17 @@ quietly waits forever.
 
 ## Open
 
+### At release 144: the documents and the export video catch up
+- **Raised:** 2026-12-11 - Ken removed the STL\* button ("Yes do all three"): it ran desktop
+  OpenSCAD's older engine, which leaves a paper-thin skin where a cut ends exactly on the
+  keyguard's edge, and the ready-to-print collection's notches now do (their "-0.05" fudge
+  was set to 0 the same day). The manual and card text are already changed here (STL\*
+  rows gone, trouble row now "Click ?, then Report a problem."), unpublished, and video
+  1.7's script no longer shows it.
+- **Right after "bump keyguard web app" releases 144:** "sync docs" (retakes the manual's
+  pictures, whose toolbar still shows STL\*, and publishes the manual and card), then
+  "sync videos" (re-makes 1.7 and any video whose picture shows the toolbar).
+
 ### Variables in the "my … openings" settings
 - **Raised:** 2026-12-08 - Ken, while specifying Styles. He wants to explore using
   variables in the `my_screen_openings`, `my_case_openings`, `my_case_additions` and

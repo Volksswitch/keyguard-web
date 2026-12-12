@@ -12,7 +12,7 @@ const SVG_BOX = { kind: 'save', name: 'WordPower 42 - keyguard.svg', type: 'SVG 
 export default {
   id: '1.7-exporting',
   trouble: [
-    "If your slicer reports problems with the file, export again with STL star.",
+    "If your slicer reports problems with the file, click the question mark, then Report a problem.",
     "A keyguard frame, and a keyguard that snaps into one, can't be laser-cut.",
   ],
   steps: [
@@ -25,10 +25,6 @@ export default {
       page: "For a 3D printer, click STL. A Save As box opens in your project folder, with the design's name filled in.",
       say: "Your computer's Save As box opens, in your project folder, with the design's name already " +
            "filled in. It looks a little different on every computer. Click Save." },
-    { highlight: '#export-stl-cgal',
-      page: "If your slicer reports problems with the file, use STL star. It's slower, and more careful.",
-      say: "If your slicer reports problems with the file, use S T L star. It makes the same file " +
-           "the slower, more careful way, and can take a few minutes." },
     { before: all(openSection('Keyguard Basics'), setParam('type_of_keyguard', 'Laser-Cut')),
       highlight: row('type_of_keyguard'),
       page: "For a laser cutter, set the type of keyguard to Laser-Cut. The 3D view shows it as it will be cut.",

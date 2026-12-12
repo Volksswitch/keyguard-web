@@ -113,8 +113,6 @@ d.p("The **pixels or millimeters** tab lists the same openings as numbers, plus 
 d.h1('Exports')
 d.table(['Button', 'Gives you'], [
     ['STL', 'A 3D file for your slicer, made in seconds.'],
-    ['STL*', 'The same file made the slower, more precise way. Use it if your slicer reports '
-     'problems.'],
     ['SVG', 'A flat drawing for a laser cutter. Set the type of keyguard to Laser-Cut first.'],
     ['PNG', 'A picture of the 3D view.'],
 ], W, size=9)
