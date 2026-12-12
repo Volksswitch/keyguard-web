@@ -1086,7 +1086,7 @@
    <div id="og-pane-table">
     <div id="openings-note">
       Openings cut all the way through the keyguard (or the frame, if you have one).
-      For a <b>circle</b>, the <b>height</b> is the diameter — width and corner radius are ignored.
+      For a <b>circle</b> or a <b>bump</b>, the <b>height</b> is the diameter — width and corner radius are ignored.
       A <b>hot dog</b> has fully rounded ends, so it takes only a height and a width.
       Each opening is positioned by its <b>center</b>.
       A <b>tinted box</b> is a number you've changed but not applied yet: press <b>Enter</b>, or
@@ -1112,6 +1112,7 @@
       <button id="oge-add-circ" type="button">+ Circle</button>
       <button id="oge-add-ridge" type="button" title="Then click on the keyguard for a 10 mm ridge, or drag to draw one">+ Ridge</button>
       <button id="oge-add-support" type="button" title="Then click on the keyguard for a 10 mm support, or drag to draw one across an opening">+ Support</button>
+      <button id="oge-add-bump" type="button" title="A bump 4 mm across appears in the middle of the screen">+ Bump</button>
       <button id="oge-add-arc" type="button" title="Then click one of the ringed square corners to round it, or drag from it to set how much">+ Rounded corner</button>
       <button id="oge-del" type="button" title="Delete the selected opening(s)">Delete</button>
       <label id="oge-snap-label" title="Line up any part of a shape (its middle, an edge, a ridge’s end) with the middle or the edges of the screen, the grid or another opening, or the edges of a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. Sizing by a handle lines up only the edge or end you drag. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
@@ -2098,6 +2099,9 @@ const RELEASE_NOTES = {
   ],
   "141": [
     "A rounded corner added by eye against a sloped edge no longer leaves a thin sliver of plastic under it. Where an opening's edge slopes, such as the camera's, + Rounded corner placed the corner a little short of where the slope meets the bottom of the keyguard, and the slope's thin bottom edge was left standing below the rounded corner. It now finds the corner right at the bottom. A rounded corner added before this keeps its old place: delete it and add it again to clear the sliver."
+  ],
+  "142": [
+    "You can now add and change bumps in Custom Openings. A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new + Bump button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under height. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Openings too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show."
   ]
 };
 const RELEASE_DATES = {
@@ -9023,10 +9027,11 @@ function movesHTML() {
       ${row('+ Rectangle, + Circle', 'An opening 10 mm across appears in the middle of the screen.')}
       ${row('+ Ridge', 'Then click on the keyguard for a 10 mm ridge starting there, or press and drag to draw one, in steps of 45°.')}
       ${row('+ Support', 'Then click on the keyguard for a 10 mm support starting there, or press and drag to draw one across an opening, across or up and down.')}
+      ${row('+ Bump', 'A bump 4 mm across appears in the middle of the screen.')}
       ${row('+ Rounded corner', 'Square corners are ringed. Click one to round it by 2 mm, or drag from it along an edge to choose how much.')}
     </table>
     <h4>Selecting</h4><table>
-      ${row('Click', 'Selects an opening, ridge, support or rounded corner.')}
+      ${row('Click', 'Selects an opening, ridge, support, bump or rounded corner.')}
       ${row('Shift-click', 'Adds another to the selection, so they move together.')}
       ${row('<kbd>Esc</kbd>', 'Lets go of the selection. With nothing selected, it closes Custom Openings.')}
     </table>
@@ -9037,7 +9042,7 @@ function movesHTML() {
       ${row('Alt + drag', 'Places the shape freely, without snapping.')}
       ${row(`${k} + drag`, 'Leaves a copy behind and drags the copy.')}
       ${row('Arrow keys', 'Nudge the selection 1 mm. Hold Shift for 10 mm.')}
-      ${row('Handles', 'Drag one to resize an opening, or drag a ridge’s or support’s end to lengthen, shorten or swing it.')}
+      ${row('Handles', 'Drag one to resize an opening or a bump, or drag a ridge’s or support’s end to lengthen, shorten or swing it.')}
       ${row('Yellow dot', 'Drag it to round a rectangle’s corners, or to change a rounded corner.')}
     </table>
     <h4>Taking back and finishing</h4><table>
@@ -9428,7 +9433,8 @@ function wireTroubleshooting(root) {
 // no slopes, no surface, no depth override), and on the screen, straight
 // "ridge" rows 2 mm thick and 2 mm tall at a multiple of 45°, and "support"
 // rows running across or up and down, both anchored at their left (bottom)
-// end ("L"). Everything else in those fields (text, SVG, other
+// end ("L"), and "bump" rows (a raised half-ball, placed by its middle).
+// Everything else in those fields (text, SVG, other
 // ridges, build-ups…) is reported as beyond the panel and KEPT: written back
 // exactly as it was typed, after the rows the panel manages. (Until release
 // 112 Save dropped it.)
@@ -9594,6 +9600,16 @@ const OG_SUPPORT_ANGLES = [0, 90];
 const ogIsLine = shape => shape === 'ridge' || shape === 'support';
 const ogLineAngles = shape => shape === 'support' ? OG_SUPPORT_ANGLES : OG_RIDGE_ANGLES;
 
+// Bumps are the keyguard file's "bump": a half-ball of plastic standing on the
+// keyguard, placed by its middle whatever the anchor column says (the keyguard
+// file ignores it), its diameter in the height column (Ken, 11 Dec 2026). One
+// size both ways, like a circle, so it is drawn and sized as a circle is, but it
+// never turns into another shape. A new one is 4 mm across, as the ready-to-print
+// designs' bumps are.
+const OG_BUMP_MM = 4;
+// A circle or a bump: one size, held in the height column, for both directions.
+const ogIsRound = shape => shape === 'c' || shape === 'bump';
+
 // Outer arcs are the keyguard file's "oa1" … "oa4": a square corner of the
 // keyguard rounded off by cutting the plastic outside a quarter circle. x,y is
 // the corner's own point, the corner-radius column is the arc's radius, and the
@@ -9668,6 +9684,29 @@ function ogSimplifySupport(row, perMM, origin, vals) {
                        th: w > 0 ? w : OG_SUPPORT_W_MM * perMM, rh: 0 }, R.raw, origin, vals);
 }
 
+// A bump row the panel can manage, or null. Any anchor and a top surface are
+// accepted, because the keyguard file reads neither for a bump; it is written
+// back measured from its middle ("c"), which is where it always was. Every other
+// column a bump doesn't use must be empty, or Save would lose what is in it.
+function ogSimplifyBump(row, grid, origin, vals) {
+  const R = ogReader(vals);
+  const at = k => (row.length > k ? row[k] : null);
+  const h = R.num(row[2], 'h'), x = R.num(row[5], 'x'), y = R.num(row[6], 'y');
+  if ([h, x, y].some(v => v === null) || !(h > 0)) return null;
+  if (ogNum(row[3]) !== 0 || ogNum(row[4]) !== 0) return null;
+  if (at(7) && ogNum(at(7)) !== 0) return null;
+  const anchor = at(8) ? ogStr(at(8)) : '', surface = at(9) ? ogStr(at(9)) : '';
+  if (anchor === null || surface === null || !['', 'T', 't'].includes(surface)) return null;
+  if ((at(10) && ogNum(at(10)) !== 0) || (at(11) && ogNum(at(11)) !== 0)) return null;
+  const es = at(12), sp = at(13);
+  if (es && !(es.isList && es.length === 0)) return null;
+  if (sp && !(sp.isList && sp.length === 0)) return null;
+  const id = ogStr(row[0]) !== null ? ogStr(row[0]) : ogNum(row[0]);
+  if (id === null) return null;
+  return ogTakeNames({ id, shape: 'bump', h, w: 0, cr: 0, x, y, converted: false },
+                     R.raw, origin, vals, grid === 'screen');
+}
+
 // The fillet radius a new support takes, in the clinician's unit: the corner
 // radius of the opening its middle lies in — one of the openings on this list,
 // or else a cell, whose corners are the cell corner radius.
@@ -9677,7 +9716,7 @@ function ogSupportRadius(row, rows, perMM) {
   const upperLeft = ogState && ogState.screenOrigin === 'upper-left';
   const my = row.y + (upperLeft ? -1 : 1) * Math.sin(a) * row.len / 2;
   for (const o of rows) {
-    if (o === row || ogIsLine(o.shape) || ogIsArc(o.shape)) continue;
+    if (o === row || ogIsLine(o.shape) || ogIsArc(o.shape) || o.shape === 'bump') continue;
     const w = o.shape === 'c' ? o.h : o.w;
     if (Math.abs(mx - o.x) <= w / 2 && Math.abs(my - o.y) <= o.h / 2) {
       return o.shape === 'c' ? o.h / 2 : o.shape === 'hd' ? ogHotDogCr(o) : o.cr;
@@ -9744,6 +9783,7 @@ function ogSimplify(row, grid, screenOrigin, perMM, vals = null) {
   if (grid !== 'screen' && !OG_FULL.has(vals)) vals = null;
   if (shape === 'ridge') return grid === 'screen' ? ogSimplifyRidge(row, perMM, screenOrigin, vals) : null;
   if (shape === 'support') return grid === 'screen' ? ogSimplifySupport(row, perMM, screenOrigin, vals) : null;
+  if (shape === 'bump') return ogSimplifyBump(row, grid, screenOrigin, vals);
   const isArc = ogIsArc(shape);
   if (isArc && grid !== 'screen') return null;
   if (shape !== 'r' && shape !== 'c' && !isArc) return null;
@@ -9862,6 +9902,10 @@ function ogSerialize(rows, highlighted, kept = [], origin = null, vals = null, k
              `${T.cr !== undefined ? T.cr : ogFmt(r.cr)},${tx},${ty},0,"L","",` +
              `${T.len !== undefined ? T.len : ogFmt(r.len)},0,[],[${r.ang}]],`;
     }
+    if (r.shape === 'bump') {
+      // The keyguard file's bump: its diameter in the height column, placed by its middle.
+      return `[${id},"bump",${T.h !== undefined ? T.h : ogFmt(r.h)},0,0,${tx},${ty},0,"c","",0,0,[],[]],`;
+    }
     if (ogIsArc(r.shape)) {
       return `[${id},"${r.shape}",0,0,${T.cr !== undefined ? T.cr : ogFmt(r.cr)},` +
              `${T.x !== undefined ? T.x : ogFmt(r.x)},${T.y !== undefined ? T.y : ogFmt(r.y)},0,"","",0,0,[],[]],`;
@@ -9979,7 +10023,8 @@ function ogRenderGrid(grid) {
     // A ridge or a rounded corner is shown under its own name and can't be
     // turned into anything else here — nor can anything be turned into one.
     const rowIsArc = ogIsArc(row.shape);
-    const fixed = rowIsArc ? 'rounded corner' : ogIsLine(row.shape) ? row.shape : null;
+    const fixed = rowIsArc ? 'rounded corner'
+                : (ogIsLine(row.shape) || row.shape === 'bump') ? row.shape : null;
     const shapes = fixed ? [[row.shape, fixed]]
                          : [['r', 'rectangle'], ['c', 'circle'], ['hd', 'hot dog']];
     sel.disabled = !!fixed;
@@ -10007,7 +10052,8 @@ function ogRenderGrid(grid) {
     // corner radius are inert — grey them out rather than let a clinician type
     // a value that the .scad will silently ignore. A ridge's height is fixed,
     // so it is shown but greyed; its length goes in the width column.
-    const isCircle = row.shape === 'c';
+    // A bump is sized as a circle is: its diameter in the height column.
+    const isCircle = ogIsRound(row.shape);
     const isRidge  = row.shape === 'ridge';
     // A support's width, length and fillet radius can all be set.
     const isSupport = row.shape === 'support';
@@ -10059,6 +10105,7 @@ function ogRenderGrid(grid) {
                 : namedAt !== undefined ? namedAt
                 : (isRidge && key === 'h') ? row.rh.toFixed(decimals)
                 : disabled ? (0).toFixed(decimals) : row[key].toFixed(decimals);
+      if (row.shape === 'bump') inp.title = { h: 'Diameter of the bump' }[key] || '';
       if (isSupport) inp.title = { th: 'Width of the support', len: 'Length of the support',
                                    cr: 'Radius of the fillets where the support meets the keyguard' }[key] || '';
 
@@ -10545,7 +10592,7 @@ function ogConvertRows(rows, to) {
       continue;
     }
     row.h = Math.max(step, r(row.h));
-    if (row.shape === 'c') { row.w = 0; row.cr = 0; continue; }
+    if (ogIsRound(row.shape)) { row.w = 0; row.cr = 0; continue; }
     row.w  = Math.max(step, r(row.w));
     if (row.shape === 'hd') { if (!ogHotDogToCircle(row)) row.cr = ogHotDogCr(row); continue; }
     row.cr = Math.min(Math.max(0, r(row.cr)), Math.min(row.w, row.h) / 2);
@@ -10776,7 +10823,7 @@ function ogExKeys(row) {
   if (ogIsArc(row.shape)) return ['cr', 'x', 'y'];
   if (row.shape === 'ridge') return ['len', 'x', 'y'];
   if (row.shape === 'support') return ['th', 'len', 'cr', 'x', 'y'];
-  if (row.shape === 'c') return ['h', 'x', 'y'];
+  if (ogIsRound(row.shape)) return ['h', 'x', 'y'];
   if (row.shape === 'hd') return ['h', 'w', 'x', 'y'];
   return ['h', 'w', 'cr', 'x', 'y'];
 }
@@ -10975,7 +11022,7 @@ function ogAxisSpan(row, axis) {
   const role = ogAxisRole(row, axis);
   if (role === 'along') return row.len;
   if (role === 'across') return row.th;
-  if (row.shape === 'c') return row.h;
+  if (ogIsRound(row.shape)) return row.h;
   return axis === 'x' ? row.w : row.h;
 }
 // Where each part of the row lies along the axis, in the clinician's unit.
@@ -11178,7 +11225,7 @@ function ogRowTexts(row, origin, E = {}) {
     const sk = ogSizeKey(row, A), sz = n['s' + A];
     const role = ogAxisRole(row, A);
     const spanKey = role === 'along' ? 'len' : role === 'across' ? 'th'
-                  : row.shape === 'c' ? 'h' : A === 'x' ? 'w' : 'h';
+                  : ogIsRound(row.shape) ? 'h' : A === 'x' ? 'w' : 'h';
     let S = E[spanKey] !== undefined ? E[spanKey] : ogFmt(ogAxisSpan(row, A) || 0);
     if (sk && sz) {
       const e = ogSizeExpr(A, origin, sz.lo, sz.hi);
@@ -11743,7 +11790,7 @@ function ogeSnapResize(row, drag, p, g, ev) {
   const hasW = pos.indexOf('w') >= 0, hasE = pos.indexOf('e') >= 0;
   const hasS = pos.indexOf('s') >= 0, hasN = pos.indexOf('n') >= 0;
   const horiz = hasE || hasW, vert = hasN || hasS;
-  if (horiz && vert && (ev.shiftKey || row.shape === 'c')) return p;
+  if (horiz && vert && (ev.shiftKey || ogIsRound(row.shape))) return p;
   const L = ogeDragLines(drag, g), tol = ogeSnapTol(g, p), q = { ...p };
   const side = (v, lines, elines) => {
     const s = ogeNearer(ogeSnapShift([v], lines, tol, 'middle'), ogeSnapShift([v], elines, tol, 'edge'));
@@ -11951,7 +11998,7 @@ function ogeDragLines(drag, g) {
     if (still.has(i)) return;
     const m = ogeToModel(row, g);
     const of = row.shape === 'support' ? 'a support' : row.shape === 'ridge' ? 'a ridge'
-             : 'a custom opening';
+             : row.shape === 'bump' ? 'a bump' : 'a custom opening';
     const pt = ogeSnapPoints(m)[0];
     if (pt) {
       xs.push(pt.x); ys.push(pt.y);
@@ -12230,13 +12277,13 @@ function ogeToModel(row, g) {
       : -g.ohm / 2 + row.y / g.perMM;
     return { cx, cy, w: 0, h: 0, r: row.cr / g.perMM, sx, sy, isArc: true };
   }
-  const w = (row.shape === 'c' ? row.h : row.w) / g.perMM;
+  const w = (ogIsRound(row.shape) ? row.h : row.w) / g.perMM;
   const h = row.h / g.perMM;
   const cx = -g.owm / 2 + row.x / g.perMM;
   const cy = g.origin === 'upper-left'
     ?  g.ohm / 2 - row.y / g.perMM
     : -g.ohm / 2 + row.y / g.perMM;
-  const r = row.shape === 'c' ? 0 : row.shape === 'hd' ? Math.min(w, h) / 2 : row.cr / g.perMM;
+  const r = ogIsRound(row.shape) ? 0 : row.shape === 'hd' ? Math.min(w, h) / 2 : row.cr / g.perMM;
   return { cx, cy, w, h, r };
 }
 function ogeFromModel(row, m, g) {
@@ -12244,7 +12291,7 @@ function ogeFromModel(row, m, g) {
   row.y = (g.origin === 'upper-left' ? (g.ohm / 2 - m.cy) : (m.cy + g.ohm / 2)) * g.perMM;
   if (ogIsLine(row.shape)) { row.len = m.len * g.perMM; row.ang = m.ang; return; }
   if (ogIsArc(row.shape)) { row.cr = m.r * g.perMM; return; }
-  if (row.shape === 'c') { row.h = Math.max(m.w, m.h) * g.perMM; row.w = 0; row.cr = 0; }
+  if (ogIsRound(row.shape)) { row.h = Math.max(m.w, m.h) * g.perMM; row.w = 0; row.cr = 0; }
   else if (row.shape === 'hd') { row.w = m.w * g.perMM; row.h = m.h * g.perMM; row.cr = ogHotDogCr(row); }
   else { row.w = m.w * g.perMM; row.h = m.h * g.perMM; row.cr = m.r * g.perMM; }
 }
@@ -12271,7 +12318,7 @@ function ogeRoundRowCore(row, g) {
     return;
   }
   row.h = Math.max(g.step, r(row.h));
-  if (row.shape === 'c') { row.w = 0; row.cr = 0; return; }
+  if (ogIsRound(row.shape)) { row.w = 0; row.cr = 0; return; }
   row.w  = Math.max(g.step, r(row.w));
   if (row.shape === 'hd') { if (!ogHotDogToCircle(row)) row.cr = ogHotDogCr(row); return; }
   row.cr = Math.min(Math.max(0, r(row.cr)), Math.min(row.w, row.h) / 2);
@@ -12409,7 +12456,7 @@ function ogeBuildShapes(g) {
   ogeClearShapes();
   ogState.screen.rows.forEach((row, idx) => {
     const m = ogeToModel(row, g);
-    m.isCircle = row.shape === 'c';
+    m.isCircle = ogIsRound(row.shape);
     const mesh = new THREE.Mesh(
       ogeShapeGeometry(m),
       // Flat pink rather than a lit material: this is a marker on the surface,
@@ -12672,6 +12719,8 @@ function ogeRender() {
     } else if (row) {
       const m = ogeToModel(row, g);
       for (const pos of OGE_HANDLES) {
+        // A bump is always round, so it has only its four corner handles.
+        if (row.shape === 'bump' && pos.length !== 2) continue;
         const p = ogeHandleAt(m, pos);
         ogeHandleDefs.push({ pos, x: p.x, y: p.y });
       }
@@ -12833,7 +12882,10 @@ function ogeResize(row, drag, p, g, ev) {
 
   const horiz = hasE || hasW, vert = hasN || hasS;
   const round = row.shape === 'c' || row.shape === 'hd';
-  if (row.shape === 'c' && horiz && vert) {
+  if (row.shape === 'bump') {
+    // A bump has only corner handles and is always round.
+    w = h = Math.max(w, h);
+  } else if (row.shape === 'c' && horiz && vert) {
     w = h = Math.max(w, h);
   } else if (ev.shiftKey && horiz && vert) {
     const s = Math.max(w / b.w, h / b.h, min / b.w, min / b.h);
@@ -13221,6 +13273,8 @@ function ogeAdd(shape) {
   for (let n = 0; n < 40 && taken(); n++) { cx += mm(3); cy += mm(3); }
   const row = shape === 'c'
     ? { id: 0, shape: 'c', h: mm(10), w: 0, cr: 0, x: cx, y: cy }
+    : shape === 'bump'
+    ? { id: 0, shape: 'bump', h: mm(OG_BUMP_MM), w: 0, cr: 0, x: cx, y: cy }
     : { id: 0, shape: 'r', h: mm(10), w: mm(10), cr: mm(2), x: cx, y: cy };
   ogeRoundRow(row, g);
   ogState.screen.rows.push(row);
@@ -13247,6 +13301,7 @@ function ogeDelete() {
 
 document.getElementById('oge-add-rect').addEventListener('click', () => ogeAdd('r'));
 document.getElementById('oge-add-circ').addEventListener('click', () => ogeAdd('c'));
+document.getElementById('oge-add-bump').addEventListener('click', () => ogeAdd('bump'));
 document.getElementById('oge-add-ridge').addEventListener('click', () => {
   if (ogeGeom()) ogeSetDrawing(ogeDrawing === 'ridge' ? null : 'ridge');
 });

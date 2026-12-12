@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **You can now add and change bumps in Custom Openings.** A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new **+ Bump** button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under **height**. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Openings too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show.
+
 ## Release 141
 
 - **A rounded corner added by eye against a sloped edge no longer leaves a thin sliver of plastic under it.** Where an opening's edge slopes, such as the camera's, **+ Rounded corner** placed the corner a little short of where the slope meets the bottom of the keyguard, and the slope's thin bottom edge was left standing below the rounded corner. It now finds the corner right at the bottom. A rounded corner added before this keeps its old place: delete it and add it again to clear the sliver.
