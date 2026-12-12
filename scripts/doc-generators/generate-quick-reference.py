@@ -82,8 +82,8 @@ d.p("The **?** button has the how-to pages, how-to videos, documents, known issu
 
 # ============================== side 2 ==============================
 d.h1('Custom Shapes, by eye').paragraph_format.page_break_before = True
-d.p("Click **Custom Shapes** in the toolbar. On the **by eye** tab you work on the keyguard "
-    "itself: choose a shape in the list, then click Add. On a Mac, use Command where this card says Ctrl.")
+d.p("Click **Custom Shapes** in the toolbar. On the **by eye** tab, choose a shape, then click "
+    "Add. On a Mac, use Command for Ctrl.")
 d.table(['Move', 'What it does'], [
     ['Rectangle, Circle, Bump', 'An opening 10 mm across, or a bump 4 mm across, appears in the '
      'middle of the screen.'],
