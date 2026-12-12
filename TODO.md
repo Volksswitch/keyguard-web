@@ -22,6 +22,20 @@ quietly waits forever.
 
 ## Open
 
+### At release 145: the documents and the Styles video catch up
+- **Raised:** 2026-12-12 - Ken asked for a Refresh for styles and icons in place of the
+  words Apply and Delete. Both are in `app.html`, unreleased.
+- **After release 145:**
+  1. **"sync docs":** the User Manual's Styles section (5.4) still names Apply and Delete
+     buttons and has no Refresh; its picture of the Styles window, if any, shows the words.
+     `SECURITY.md` now says the styles file is also written when a style is renamed or
+     refreshed (rebuilt here, not published).
+  2. **"sync videos":** video 7.14's script already says "the paint can", and points out
+     Refresh (circling arrows) and Delete (trash can); it was made once here to check every
+     ring finds its button.
+- **Why not now:** the documents and videos must show what is live, so they wait for the
+  release.
+
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard
   design pages of the website." Claude does the work (text and screenshots) once Ken hands

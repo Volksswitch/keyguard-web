@@ -503,6 +503,13 @@
   #styles-body .st-msg { color: #333; line-height: 1.4; min-height: 1.4em; margin-top: 4px; }
   #styles-body .st-msg.err { color: #b00; }
   #styles-body .st-sec { border-top: 1px solid #ddd; margin-top: 10px; padding-top: 6px; }
+  /* Apply, Refresh and Delete beside each list are icons; each says what it does
+     when pointed at (Ken, 12 Dec 2026). */
+  #styles-body .st-icon { flex: 0 0 auto; width: 28px; height: 24px; padding: 0; cursor: pointer;
+                          display: inline-flex; align-items: center; justify-content: center; }
+  #styles-body .st-icon svg { width: 17px; height: 17px; }
+  #styles-body .st-icon:disabled { cursor: default; }
+  #styles-body .st-icon:disabled svg { opacity: .35; }
 
   #confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35);
                      display: none; align-items: center; justify-content: center; z-index: 1300; }
@@ -1146,8 +1153,9 @@
                 aria-label="Show style list" title="Show style list">&#9662;</button>
         <ul class="st-list" id="st-app-list" role="listbox"></ul>
       </div>
-      <button id="st-app-apply" title="Copy this style's settings onto the design" disabled>Apply</button>
-      <button id="st-app-del" title="Delete this style from the project folder" disabled>Delete</button>
+      <button class="st-icon" id="st-app-apply" title="Apply: copy this style's settings onto the design" aria-label="Apply this style" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 6.4l6.6 6.6-5.4 5.4a2 2 0 0 1-2.8 0l-3.8-3.8a2 2 0 0 1 0-2.8z"/><path d="M6.2 10.2C4.7 7.2 6.9 3.6 10.2 4.3c2.3.5 2.9 3.4 1.6 6.2"/><circle cx="11.6" cy="10.9" r="0.9" fill="currentColor" stroke="none"/><path d="M16.6 13c2.6 0 4.4 2 4.4 4.9 0 1.5-.4 2.7-1.1 3.3-.5-.3-.4-.9-.3-1.4.3-1.3.2-2.6-.3-3.6-.5-1-1.4-1.7-2.7-2" fill="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="st-icon" id="st-app-refresh" title="Refresh: replace this style's settings with the design's, as they are now" aria-label="Refresh this style from the design" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.5 9.5A8 8 0 0 0 5.2 7.2"/><path d="M5 3.5v4h4"/><path d="M4.5 14.5a8 8 0 0 0 14.3 2.3"/><path d="M19 20.5v-4h-4"/></svg></button>
+      <button class="st-icon" id="st-app-del" title="Delete this style from the project folder" aria-label="Delete this style" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16"/><path d="M9.5 6.5V4.5h5v2"/><path d="M6.5 6.5l1 13h9l1-13"/><path d="M10.3 10v6.5M13.7 10v6.5"/></svg></button>
     </div>
     <label class="st-label" for="st-case-input">Tablet and Case Settings</label>
     <div class="st-line">
@@ -1158,8 +1166,9 @@
                 aria-label="Show style list" title="Show style list">&#9662;</button>
         <ul class="st-list" id="st-case-list" role="listbox"></ul>
       </div>
-      <button id="st-case-apply" title="Copy this style's settings onto the design" disabled>Apply</button>
-      <button id="st-case-del" title="Delete this style from the project folder" disabled>Delete</button>
+      <button class="st-icon" id="st-case-apply" title="Apply: copy this style's settings onto the design" aria-label="Apply this style" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 6.4l6.6 6.6-5.4 5.4a2 2 0 0 1-2.8 0l-3.8-3.8a2 2 0 0 1 0-2.8z"/><path d="M6.2 10.2C4.7 7.2 6.9 3.6 10.2 4.3c2.3.5 2.9 3.4 1.6 6.2"/><circle cx="11.6" cy="10.9" r="0.9" fill="currentColor" stroke="none"/><path d="M16.6 13c2.6 0 4.4 2 4.4 4.9 0 1.5-.4 2.7-1.1 3.3-.5-.3-.4-.9-.3-1.4.3-1.3.2-2.6-.3-3.6-.5-1-1.4-1.7-2.7-2" fill="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="st-icon" id="st-case-refresh" title="Refresh: replace this style's settings with the design's, as they are now" aria-label="Refresh this style from the design" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.5 9.5A8 8 0 0 0 5.2 7.2"/><path d="M5 3.5v4h4"/><path d="M4.5 14.5a8 8 0 0 0 14.3 2.3"/><path d="M19 20.5v-4h-4"/></svg></button>
+      <button class="st-icon" id="st-case-del" title="Delete this style from the project folder" aria-label="Delete this style" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16"/><path d="M9.5 6.5V4.5h5v2"/><path d="M6.5 6.5l1 13h9l1-13"/><path d="M10.3 10v6.5M13.7 10v6.5"/></svg></button>
     </div>
     <div class="st-msg" id="st-msg"></div>
     <div class="st-sec">
@@ -2113,6 +2122,10 @@ const RELEASE_NOTES = {
   "144": [
     "The STL* button is gone. It made the same 3D file the slow way, for a slicer that reported problems with the ordinary one. Nobody reported needing it, and it could leave a paper-thin skin where a cut ends exactly on the keyguard's edge, which the ordinary STL button never does. If your slicer ever reports a problem with a file, click ?, then Report a problem.",
     "Custom Shapes now shows rounded corners in case openings. A rounded corner typed into my case openings was set aside with a note that the panel couldn’t show it, though the keyguard always made it. It now has its own row on the pixels or millimeters tab, under the case openings, where you can change its size and position like any other."
+  ],
+  "145": [
+    "You can now refresh a style from the design you have open. Choose a style in the Styles window and click the new circling-arrows button beside its list: the style's settings are replaced with the design's, as they are now, and the style keeps its name. It asks first, because the style's old settings can't be brought back. Designs the style was applied to before keep their settings. It's the quick way to correct a style after you've improved a design made from it, without deleting the style and saving it again.",
+    "The Styles window's buttons beside each list are now icons: a paint can, like the fill tool in a paint program, to Apply a style, the circling arrows to Refresh it, and a trash can to Delete it. Point at one to see what it does."
   ]
 };
 const RELEASE_DATES = {
@@ -2160,6 +2173,13 @@ const RELEASE_DATES = {
   "144": "2026-12-11"
 };
 const DESIGNER_NOTES = [
+  {
+    "version": 109,
+    "date": "2026-12-12",
+    "notes": [
+      "**A new design now covers the home button and the camera.** \"expose home button\" and \"expose camera\" now start at \"no\". A keyguard fits one layout in one app, so a swipe up from the home bar, or a press of the home button, only takes the user somewhere the keyguard doesn't fit; covering them prevents that. The ambient light sensors have their own setting and are still exposed. Designs you have already saved keep whatever they were saved with, so nothing you have made changes."
+    ]
+  },
   {
     "version": 108,
     "date": "2026-12-09",
@@ -2327,22 +2347,6 @@ const DESIGNER_NOTES = [
     "date": "2026-08-24",
     "notes": [
       "Adds the information the Keyguard Designer web app’s new **by eye** opening editor needs in order to work when your screen measurements are in pixels. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
-    ]
-  },
-  {
-    "version": 86,
-    "date": "2026-08-10",
-    "notes": [
-      "\"Move screenshot horizontally\" and \"move screenshot vertically\" now move the screenshot by the number of millimeters you enter. They were moving it only a tenth of that, so any small adjustment looked like it did nothing at all. The instructions printed in the Console now keep a tenth of a millimeter as well, instead of rounding the suggested border to the nearest whole millimeter."
-    ]
-  },
-  {
-    "version": 85,
-    "date": "2026-08-09",
-    "notes": [
-      "\"First two layers only\" now applies to the keyguard **frame** as well as the keyguard, so you can print a quick two-layer test of a frame to check its fit before committing to the full print. It carries through to the two halves of a split frame as well.",
-      "Fixed: with the number of rows or columns set to 0 there is no grid, so \"hide the grid region\" now leaves your design alone. It used to cut out the area the grid *would* have occupied.",
-      "\"Hide the grid region\" and \"hide the screen region\" now apply to the keyguard **frame** as well as the keyguard. Previously the frame kept that material even though the keyguard had it removed."
     ]
   }
 ];
@@ -13982,6 +13986,7 @@ function stRefreshButtons() {
   for (const [type, id] of Object.entries(ST_IDS)) {
     const cur = stCurrentStyle(type);
     stEl(id + '-apply').disabled = !project || !cur;
+    stEl(id + '-refresh').disabled = !canWrite || !cur;
     stEl(id + '-del').disabled = !canWrite || !cur;
   }
   stEl('st-save').disabled = !canWrite || !stEl('st-new-name').value.trim();
@@ -14110,6 +14115,55 @@ async function stSave() {
   }
 }
 
+// Refresh: put the design's settings, as they are now, into an existing style in
+// place of the ones it was saved with. The style keeps its name and its place in
+// the list; it collects the same settings a new style of its kind would (Ken,
+// 12 Dec 2026).
+async function stRefresh(type) {
+  if (!project) return;
+  // Custom Shapes holds its own unsaved copy of the openings, which the design's
+  // settings don't have yet.
+  if (ogPanel.classList.contains('open')) {
+    stSay('Close Custom Shapes first (Save or Cancel), then refresh the style.', true);
+    return;
+  }
+  const st = stCurrentStyle(type);
+  if (!st || !STYLE_CONFIG.styles[type]) return;
+  const all = allParamValues();
+  const values = {};
+  for (const n of stParamsFor(type)) values[n] = String(all[n] ?? '');
+  if (sameValues(st.values, values)) {
+    logLine(`Styles: "${st.name}" already holds the settings of "${project.currentPreset}"; nothing to refresh.`);
+    stSay('');
+    return;
+  }
+  const sure = await askConfirm({
+    title: 'Refresh style?',
+    message: `Replace the settings in the ${STYLE_LABELS[type]} style "${st.name}" with this design's, `
+      + `as they are now? Designs it was applied to keep their settings. This cannot be undone.`,
+    ok: 'Refresh', cancel: 'Cancel' });
+  if (!sure) return;
+  if (!(await stWritable())) { stSay('The browser did not allow writing to the project folder.', true); return; }
+  try {
+    const key = stKey(st);
+    await stLoad();
+    if (stFault) { stSayFault(); return; }
+    const i = stStyles.findIndex(s => stKey(s) === key);
+    if (i < 0) { stRefreshLists(); stSay(`The style "${st.name}" is no longer in ${STYLES_FILE}.`, true); return; }
+    const next = stStyles.slice();
+    next[i] = { ...next[i], savedAt: new Date().toISOString(),
+                designerVersion: parseDesignerVersion(project.scadText), values };
+    await stWrite(next);
+    logLine(`Styles: refreshed "${st.name}" (${STYLE_LABELS[type]}, ${Object.keys(values).length} settings) `
+      + `from "${project.currentPreset}" in ${STYLES_FILE}.`);
+    stRefreshLists();
+    stSay('');   // the Console has said what happened
+  } catch (e) {
+    stSay('Refreshing the style failed: ' + e.message, true);
+    logLine('Styles: refreshing failed — ' + e.message);
+  }
+}
+
 async function stDelete(type) {
   const st = stCurrentStyle(type);
   if (!st) return;
@@ -14204,6 +14258,7 @@ async function stImport() {
   for (const [type, id] of Object.entries(ST_IDS)) {
     const input = stEl(id + '-input'), list = stEl(id + '-list');
     stEl(id + '-apply').addEventListener('click', () => stApply(type));
+    stEl(id + '-refresh').addEventListener('click', () => stRefresh(type));
     stEl(id + '-del').addEventListener('click', () => stDelete(type));
     stEl(id + '-drop').addEventListener('mousedown', e => {
       e.preventDefault();

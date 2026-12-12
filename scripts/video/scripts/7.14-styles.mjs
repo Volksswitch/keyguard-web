@@ -3,7 +3,7 @@
 // no checking. The sample is Documents/video-samples/styles/: the advanced sample plus a
 // keyguard-styles.json that the app itself saved (three tablet and case styles, one tablet and
 // app style). The video applies the clip-on straps style, takes it back with Undo, saves a
-// tablet and app style from the design, and shows Import Styles with the computer's Open box
+// tablet and app style from the design, points out Refresh and Delete (icons since release 145), and shows Import Styles with the computer's Open box
 // drawn as a stand-in. The Styles button shows only at the Advanced skill level.
 import { all, click, view, closeSections, inDialog, onKeyguard, settled, sleep, wait } from '../helpers.mjs';
 
@@ -49,8 +49,8 @@ export default {
     { before: click('#st-case-drop'), highlight: '#st-case-list',
       say: "Click the arrow to see the styles saved in this project. They're listed in alphabetical order." },
     { before: choose('case', 'clip-on straps'), highlight: '#st-case-apply',
-      page: "Choose a style, then click Apply beside its list.",
-      say: "Choose one, then click Apply beside its list. Each list has its own Apply." },
+      page: "Choose a style, then click Apply, the paint can beside its list.",
+      say: "Choose one, then click Apply, the paint can beside its list. Each list has its own." },
     { before: all(apply('case'), closeStyles()), ringBox: onKeyguard([0.78, 0.2, 0.24, 0.82]),
       say: "Its settings are copied onto the design, and the keyguard redraws, here with notches for clip-on straps. " +
            "The app copies them exactly as they were saved; it doesn't check them." },
@@ -64,9 +64,13 @@ export default {
       say: "To save the design's own settings as a style, choose which kind, type a name, and click " +
            "Save Style." },
     { before: all(click('#st-save'), wait(800)), highlight: '#st-app-input',
-      page: "To rename a style, change its name in the box and press Enter. Delete removes it.",
-      say: "It's added to its list. To rename a style, change its name in the box and press Enter. " +
-           "Delete removes it from the project." },
+      page: "Rename a style in its box, then Enter. The circling arrows refresh it from the design; the trash can deletes it.",
+      say: "It's added to its list. To rename a style, change its name in the box and press Enter." },
+    { highlight: '#st-app-refresh',
+      say: "If you improve a design later, Refresh, the circling arrows, puts its settings as they are " +
+           "now into the style, in place of the old ones. It asks first." },
+    { highlight: '#st-app-del',
+      say: "The trash can deletes a style from the project." },
     { highlight: '#st-import',
       say: "Import Styles adds the styles saved in another project folder." },
     { dialog: { kind: 'open', path: ['Documents', 'another keyguard project'], items: OTHER,
