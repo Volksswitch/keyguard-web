@@ -22,6 +22,39 @@ quietly waits forever.
 
 ## Open
 
+### Redo and reorganize the website's keyguard design pages
+- **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard
+  design pages of the website." Claude does the work (text and screenshots) once Ken hands
+  the website over; until then the pages stay his.
+- **What's wanted:**
+  1. **Reorganize and rewrite the keyguard design pages** (the hub and its children under
+     `.../customizable-3d-printable-keyguard-for-grid-based-free-form-and-hybrid-aac-apps-on-tablets/`,
+     and the pages the app's Help menu links to) so they describe the web app as it is now.
+     Keep every address the app links to (CLAUDE.md, "The Help menu links to six
+     volksswitch.org pages"), or change the app in the same release.
+  2. **Home button and camera now covered by default** (keyguard designer version 109,
+     12 Dec 2026): "expose home button" and "expose camera" start at "no". Update every
+     page that describes these settings or their defaults. The ambient light sensors have
+     their own setting and stay exposed.
+  3. **Make the case for covering them**, in the pages' own words:
+     - A keyguard fits one layout in one app. Swiping up from the home bar (already hard
+       for many AAC users) or pressing the home button takes the user to a screen the
+       keyguard doesn't fit, so neither has a use for the person the keyguard is for, and
+       an accidental one does harm. Covering them prevents that.
+     - The people who need to leave the app (caregivers, clinicians: charging, updates,
+       settings, other apps) can take the keyguard off. Guided Access, the usual way to
+       keep a user in one app, blocks the home swipe anyway.
+     - Leaving room for the home-bar swipe made the ready-to-print designs and their
+       styles much more complicated (a channel of openings, rounded corners and merged
+       cells up from the bottom edge); those runways were removed on 12 Dec 2026.
+     - Be honest about the costs, so a clinician isn't surprised: on an iPad with a home
+       button, leaving Guided Access is a triple-press of that button, so it means taking
+       the keyguard off; on an iPad with Face ID, a covered camera means unlocking with the
+       passcode. Anyone who needs either can set the setting back to "yes".
+- **Fold in when this starts:** "Website pages that disagree with the Advanced videos"
+  and "Website changes from Phase 1 that wait on Ken", below.
+- **Why not now:** waits for Ken to hand over the website and start the work.
+
 ### At release 144: the documents and the export video catch up
 - **Raised:** 2026-12-11 - Ken removed the STL\* button ("Yes do all three"): it ran desktop
   OpenSCAD's older engine, which leaves a paper-thin skin where a cut ends exactly on the
