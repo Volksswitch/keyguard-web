@@ -364,22 +364,23 @@ d.p("Custom Shapes is for openings other than bars and the grid: a button outsid
     "on one appears on the other.")
 d.h2('7.1  The by eye tab')
 d.p("On the **by eye** tab you work on the keyguard itself. Your screen openings appear as "
-    "see-through pink shapes, and the 3D view turns to look straight down.")
+    "see-through pink shapes, and the 3D view turns to look straight down. To add a shape, "
+    "choose it in the list at the top of the tab, then click Add.")
 fig('um-byeye.png', 'Figure 4. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
     'white handles to resize it and the yellow dot to round its corners.', 6.0)
 d.h3('Adding Shapes')
-d.b("**+ Rectangle** and **+ Circle** put an opening 10 mm across in the middle of the screen.")
-d.b("**+ Ridge**, then click the keyguard for a 10 mm ridge starting there, or press and drag "
+d.b("**Rectangle** and **Circle** put an opening 10 mm across in the middle of the screen.")
+d.b("**Ridge**: after Add, click the keyguard for a 10 mm ridge starting there, or press and drag "
     "to draw one, in steps of 45°. Ridges are 2 mm thick and 2 mm tall.")
-d.b("**+ Support**, then click the keyguard for a 10 mm support starting there, or press and drag "
+d.b("**Support**: after Add, click the keyguard for a 10 mm support starting there, or press and drag "
     "to draw one across an opening, across or up and down. A support is a flat bar that stiffens "
     "the keyguard across an opening without standing above it. It starts 2 mm wide, and its "
     "fillets, the rounded corners where it meets the keyguard, take the corner radius of the "
     "opening you drew it across. Supports need version 99 or later of the keyguard designer file.")
-d.b("**+ Bump** puts a bump 4 mm across in the middle of the screen. A bump is a small raised "
+d.b("**Bump** puts a bump 4 mm across in the middle of the screen. A bump is a small raised "
     "half-ball, something to find by touch. Drag one of its corner handles to make it bigger or "
     "smaller; it always stays round.")
-d.b("**+ Rounded corner** puts a ring around every 90-degree corner. Click one to round it "
+d.b("**Rounded corner** puts a ring around every 90-degree corner. Click one to round it "
     "by 2 mm, or drag the yellow circle to choose how much.")
 d.h3('Selecting, moving and shaping')
 d.table(['Move', 'What it does'], [

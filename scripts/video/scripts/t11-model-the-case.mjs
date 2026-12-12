@@ -45,7 +45,7 @@ export default {
     { before: all(closeSections(), view('top'), openOpenings('table')), highlight: '.og-add[data-grid="case"]',
       page: "Openings beside the screen, for the case's own features, are case openings in Custom Shapes.",
       say: "If the case has features beside the screen that need room, add them as case openings, in Custom " +
-           "Openings. They're measured in millimeters from the case opening's lower-left corner." },
+           "Shapes. They're measured in millimeters from the case opening's lower-left corner." },
     { before: all(closeOpenings(), view('fit')), highlight: '#save-preset-btn',
       page: "Click Save preset, and print a two-layer test before the real keyguard.",
       say: "Click Save preset. Then print a two-layer test, from Testing the Fit, before the real keyguard. " +

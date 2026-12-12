@@ -6,7 +6,7 @@
 // the middle of the command bar, by eye. That warning makes the window tall enough to cover
 // the middle of the keyguard, so the lesson drags it down by its title first, as a clinician
 // would, and back up before the table tab, which is taller still.
-import { all, click, view, openOpenings, closeOpenings, drag, atView, sleep } from '../helpers.mjs';
+import { addShape, all, click, view, openOpenings, closeOpenings, drag, atView, sleep } from '../helpers.mjs';
 import { RTP, showScreenshot } from './t3-open-ready-to-print.mjs';
 
 // Drags the Custom Shapes window by its title so its top edge is at `top` (a share of the
@@ -42,9 +42,9 @@ export default {
     { before: movePanel(0.9), highlight: '#openings-title',
       page: "If the window is in the way, drag it by its title.",
       say: "The window is in the way, so drag it by its title, down out of the way." },
-    { before: click('#oge-add-rect'), ringBox: atView(0.5, 0.5, 70, 70),
-      page: "Click + Rectangle. A new opening appears in the middle.",
-      say: "Say the learner needs the middle of the command bar too. Click plus Rectangle. A new opening " +
+    { before: addShape('r'), ringBox: atView(0.5, 0.5, 70, 70),
+      page: "Choose Rectangle in the list, then click Add. A new opening appears in the middle.",
+      say: "Say the learner needs the middle of the command bar too. Choose Rectangle in the list, then click Add. A new opening " +
            "appears in the middle of the screen." },
     { before: drag([0.5, 0.5], TO), ringBox: atView(...TO, 90, 50),
       page: "Drag it over the button, then drag its white handles to fit it.",

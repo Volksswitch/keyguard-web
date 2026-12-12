@@ -44,7 +44,7 @@ export default {
             "up with its button.",
       say: "The keyguard redraws as you go, over a screenshot of the app, so you can see each " +
            "opening line up with its button." },
-    { before: async (page) => { await page.click('#openings-btn'); await page.click('#oge-add-rect'); },
+    { before: async (page) => { await page.click('#openings-btn'); await page.selectOption('#oge-shape', 'r'); await page.click('#oge-add'); },
       highlight: '#oge-bar',
       page: "You draw the openings a grid can't make straight onto the keyguard.",
       say: "For openings a grid can't make, you draw them right onto the keyguard." },

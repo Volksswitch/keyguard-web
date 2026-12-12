@@ -98,7 +98,8 @@ await shot('um-underlay.png', await box('#viewport'));
 // ---- Figures 4 and 5: Custom Shapes ----
 await page.click('#openings-btn');
 await sleep(1500);
-await page.click('#oge-add-rect');
+await page.selectOption('#oge-shape', 'r');
+await page.click('#oge-add');
 await settled(1500);
 await shot('um-byeye.png', await box('#viewport'));
 await page.click('#openings-tabs [data-tab="table"]');

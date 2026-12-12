@@ -2,7 +2,7 @@
 // design ("raised landmarks to help individuals who are blind or visually impaired", the iPad
 // 7, 8, 9 page) is shown as the example, then the WordPower 42 design gets ridges of its own.
 // On WordPower 42, "I" is the first cell of the second row from the top: (5 - 1) x 7 + 1 = 29.
-import { all, click, view, openSection, setParam, row, preset, onKeyguard, openOpenings, closeOpenings,
+import { around, all, click, view, openSection, setParam, row, preset, onKeyguard, openOpenings, closeOpenings,
   closeSections, zoom, atView } from '../helpers.mjs';
 import { RTP, DESIGN, showScreenshot } from './t3-open-ready-to-print.mjs';
 
@@ -30,10 +30,10 @@ export default {
       page: "Height of ridge and thickness of ridge set its size.",
       say: "The ridge stands up around the opening. Height of ridge and thickness of ridge, in the same " +
            "section, set its size." },
-    { before: all(view('top'), openOpenings('eye')), highlight: '#oge-add-ridge',
-      page: "In Custom Shapes, + Ridge puts a ridge anywhere: a line to follow between parts of the page.",
-      say: "To put a ridge anywhere, such as a line between two parts of the page, use plus Ridge in Custom " +
-           "Openings. Ridges and Rounded Corners shows how." },
+    { before: all(view('top'), openOpenings('eye')), ringBox: around('#oge-shape', '#oge-add'),
+      page: "In Custom Shapes, Ridge, in the list beside Add, puts a ridge anywhere: a line to follow between parts of the page.",
+      say: "To put a ridge anywhere, such as a line between two parts of the page, use Ridge, in the list in Custom " +
+           "Shapes. Ridges and Rounded Corners shows how." },
     { before: all(closeOpenings(), click('#add-preset-btn')), highlight: '#preset-input',
       page: "Click the plus and save it under a new name.",
       say: "Click the plus and save it under its own name. Words and braille can go on the keyguard too, at " +

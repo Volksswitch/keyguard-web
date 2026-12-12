@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **The “by eye” tab of Custom Shapes is narrower: the shapes are now in a list beside one Add button.** Its row of buttons, one for every shape, had grown too wide. Choose Rectangle, Circle, Ridge, Support, Bump or Rounded corner in the list, then press **Add**. A rectangle, circle or bump appears in the middle of the screen, as before. For a ridge, a support or a rounded corner, Add stays lit while you click or drag on the keyguard, just as the shape's own button did; press Add again, or Esc, to change your mind. Everything else on the tab works as it did.
+
 ## Release 142
 
 - **Custom Openings is now called Custom Shapes.** It has long made more than openings: ridges, supports, rounded corners and now bumps. The button in the toolbar, the window's title and the Help menu's **Custom Shapes moves** card all use the new name. Nothing else about it has changed, and it still edits the same two settings, **my screen openings** and **my case openings**.

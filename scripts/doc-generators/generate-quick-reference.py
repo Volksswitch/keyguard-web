@@ -83,14 +83,14 @@ d.p("The **?** button has the how-to pages, how-to videos, documents, known issu
 # ============================== side 2 ==============================
 d.h1('Custom Shapes, by eye').paragraph_format.page_break_before = True
 d.p("Click **Custom Shapes** in the toolbar. On the **by eye** tab you work on the keyguard "
-    "itself. On a Mac, use Command where this card says Ctrl.")
+    "itself: choose a shape in the list, then click Add. On a Mac, use Command where this card says Ctrl.")
 d.table(['Move', 'What it does'], [
-    ['+ Rectangle, + Circle, + Bump', 'An opening 10 mm across, or a bump 4 mm across, appears in the '
+    ['Rectangle, Circle, Bump', 'An opening 10 mm across, or a bump 4 mm across, appears in the '
      'middle of the screen.'],
-    ['+ Ridge', 'Then click the keyguard for a 10 mm ridge, or drag to draw one, in steps of 45°.'],
-    ['+ Support', 'Then click the keyguard for a 10 mm support, or drag one across an opening, '
+    ['Ridge', 'Then click the keyguard for a 10 mm ridge, or drag to draw one, in steps of 45°.'],
+    ['Support', 'Then click the keyguard for a 10 mm support, or drag one across an opening, '
      'across or up and down.'],
-    ['+ Rounded corner', 'Square corners are ringed. Click one to round it by 2 mm, or drag from '
+    ['Rounded corner', 'Square corners are ringed. Click one to round it by 2 mm, or drag from '
      'it along an edge.'],
     ['Click, Shift-click', 'Select one; add another to the selection.'],
     ['Drag', 'Move what you drag. Dragging anywhere else turns the keyguard.'],

@@ -427,6 +427,7 @@
   #oge-bar button { padding: 3px 10px; font-size: 12px; cursor: pointer; }
   #oge-bar button:disabled { color: #aaa; cursor: default; }
   #oge-bar button.on { background: #cfe0f5; border-color: #6a8fc0; }
+  #oge-bar select { font-size: 12px; padding: 2px 4px; }
   #oge-bar label { display: flex; align-items: center; gap: 3px; font-size: 12px; cursor: pointer; margin-left: 4px; }
   #viewport.oge-drawing, #viewport.oge-drawing canvas { cursor: crosshair; }
   #oge-blocked { display: none; padding: 10px; line-height: 1.5; color: #555; }
@@ -637,7 +638,7 @@
   /* ---------- Help menu (the ? button) ----------
      The toolbar sits at the bottom of the viewport, so the menu opens UPWARD
      from the button; placed in JS from the button's rectangle. Above the Custom
-     Openings panel (1200), which is open exactly when the moves are wanted. */
+     Shapes panel (1200), which is open exactly when the moves are wanted. */
   #help-btn { font-weight: bold; font-size: 14px; color: #06c; }
   #help-menu { position: fixed; z-index: 1250; margin: 0; padding: 4px 0; list-style: none;
                min-width: 230px; background: #fff; border: 1px solid #888;
@@ -1108,12 +1109,15 @@
    </div>
    <div id="og-pane-eye">
     <div id="oge-bar">
-      <button id="oge-add-rect" type="button">+ Rectangle</button>
-      <button id="oge-add-circ" type="button">+ Circle</button>
-      <button id="oge-add-ridge" type="button" title="Then click on the keyguard for a 10 mm ridge, or drag to draw one">+ Ridge</button>
-      <button id="oge-add-support" type="button" title="Then click on the keyguard for a 10 mm support, or drag to draw one across an opening">+ Support</button>
-      <button id="oge-add-bump" type="button" title="A bump 4 mm across appears in the middle of the screen">+ Bump</button>
-      <button id="oge-add-arc" type="button" title="Then click one of the ringed square corners to round it, or drag from it to set how much">+ Rounded corner</button>
+      <select id="oge-shape" title="The shape Add puts on the keyguard">
+        <option value="r">Rectangle</option>
+        <option value="c">Circle</option>
+        <option value="ridge">Ridge</option>
+        <option value="support">Support</option>
+        <option value="bump">Bump</option>
+        <option value="arc">Rounded corner</option>
+      </select>
+      <button id="oge-add" type="button">Add</button>
       <button id="oge-del" type="button" title="Delete the selected opening(s)">Delete</button>
       <label id="oge-snap-label" title="Line up any part of a shape (its middle, an edge, a ridge’s end) with the middle or the edges of the screen, the grid or another opening, or the edges of a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. Sizing by a handle lines up only the edge or end you drag. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
     </div>
@@ -2103,6 +2107,9 @@ const RELEASE_NOTES = {
   "142": [
     "Custom Openings is now called Custom Shapes. It has long made more than openings: ridges, supports, rounded corners and now bumps. The button in the toolbar, the window's title and the Help menu's Custom Shapes moves card all use the new name. Nothing else about it has changed, and it still edits the same two settings, my screen openings and my case openings.",
     "You can now add and change bumps in Custom Shapes. A bump is a small raised half-ball on the keyguard, the kind some designs place between rows of cells as a guide for the finger. The “by eye” tab has a new + Bump button: press it and a bump 4 mm across appears in the middle of the screen. Drag it into place, and drag one of its corner handles to make it bigger or smaller; it always stays round. On the “pixels or millimeters” tab a bump is listed with its diameter under height. Bumps already in your “my screen openings” or “my case openings” settings now appear in Custom Shapes too, where you can move, resize or delete them, instead of being kept aside as something it couldn't show."
+  ],
+  "143": [
+    "The “by eye” tab of Custom Shapes is narrower: the shapes are now in a list beside one Add button. Its row of buttons, one for every shape, had grown too wide. Choose Rectangle, Circle, Ridge, Support, Bump or Rounded corner in the list, then press Add. A rectangle, circle or bump appears in the middle of the screen, as before. For a ridge, a support or a rounded corner, Add stays lit while you click or drag on the keyguard, just as the shape's own button did; press Add again, or Esc, to change your mind. Everything else on the tab works as it did."
   ]
 };
 const RELEASE_DATES = {
@@ -9026,11 +9033,11 @@ function movesHTML() {
   const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   return `
     <h4>Adding</h4><table>
-      ${row('+ Rectangle, + Circle', 'An opening 10 mm across appears in the middle of the screen.')}
-      ${row('+ Ridge', 'Then click on the keyguard for a 10 mm ridge starting there, or press and drag to draw one, in steps of 45°.')}
-      ${row('+ Support', 'Then click on the keyguard for a 10 mm support starting there, or press and drag to draw one across an opening, across or up and down.')}
-      ${row('+ Bump', 'A bump 4 mm across appears in the middle of the screen.')}
-      ${row('+ Rounded corner', 'Square corners are ringed. Click one to round it by 2 mm, or drag from it along an edge to choose how much.')}
+      ${row('Rectangle or Circle, then Add', 'Choose the shape in the list, then press Add. An opening 10 mm across appears in the middle of the screen.')}
+      ${row('Ridge, then Add', 'Then click on the keyguard for a 10 mm ridge starting there, or press and drag to draw one, in steps of 45°.')}
+      ${row('Support, then Add', 'Then click on the keyguard for a 10 mm support starting there, or press and drag to draw one across an opening, across or up and down.')}
+      ${row('Bump, then Add', 'A bump 4 mm across appears in the middle of the screen.')}
+      ${row('Rounded corner, then Add', 'Square corners are ringed. Click one to round it by 2 mm, or drag from it along an edge to choose how much.')}
     </table>
     <h4>Selecting</h4><table>
       ${row('Click', 'Selects an opening, ridge, support, bump or rounded corner.')}
@@ -11560,7 +11567,13 @@ let ogeKeyRun = null;            // arrow keys held down: one undo step per run
 let ogeDrawing = null;           // 'ridge' / 'support' / 'arc': the next press places one
 let ogeHotCorner = null;         // + Outer arc: the corner the pointer would snap to
 
-// + Ridge arms a single ridge, as PowerPoint's line tool does: the next press
+// One list of shapes and one Add button (Ken, 11 Dec 2026: a button per shape
+// made the tab too wide, and every new shape made it wider). Add puts a
+// rectangle, circle or bump in the middle of the screen at once; for a ridge, a
+// support or a rounded corner it arms the drawing below, and stays lit until
+// the keyguard is clicked, or Add is pressed again.
+//
+// Ridge arms a single ridge, as PowerPoint's line tool does: the next press
 // on the keyguard draws it, and the tab goes straight back to normal, where a
 // drag on empty keyguard turns the model again. Pressing the button a second
 // time, or Escape, stands it down without drawing. + Outer arc works the same
@@ -11568,9 +11581,7 @@ let ogeHotCorner = null;         // + Outer arc: the corner the pointer would sn
 function ogeSetDrawing(kind) {
   ogeDrawing = kind || null;
   ogeHotCorner = null;
-  document.getElementById('oge-add-ridge')?.classList.toggle('on', ogeDrawing === 'ridge');
-  document.getElementById('oge-add-support')?.classList.toggle('on', ogeDrawing === 'support');
-  document.getElementById('oge-add-arc')?.classList.toggle('on', ogeDrawing === 'arc');
+  document.getElementById('oge-add')?.classList.toggle('on', !!ogeDrawing);
   viewport.classList.toggle('oge-drawing', !!ogeDrawing);
   if (ogeBooted) ogeSyncHandles();
 }
@@ -12751,13 +12762,16 @@ function ogSupportsKnown() {
 }
 function ogeUpdateBar() {
   document.getElementById('oge-del').disabled  = ogeSel.size === 0;
-  const sup = document.getElementById('oge-add-support');
-  if (sup) {
-    sup.disabled = !ogSupportsKnown();
-    sup.title = sup.disabled
-      ? `Supports need keyguard file version ${OG_SUPPORT_MIN_SCAD} or later — update your keyguard file first`
-      : 'Then click on the keyguard for a 10 mm support, or drag to draw one across an opening';
-  }
+  // A support the keyguard file can't make is in the list but can't be added.
+  const pick = document.getElementById('oge-shape');
+  const supOk = ogSupportsKnown();
+  const supOpt = pick.querySelector('option[value="support"]');
+  supOpt.textContent = supOk ? 'Support' : `Support (needs keyguard file ${OG_SUPPORT_MIN_SCAD})`;
+  const add = document.getElementById('oge-add');
+  add.disabled = pick.value === 'support' && !supOk;
+  add.title = add.disabled
+    ? `Supports need keyguard file version ${OG_SUPPORT_MIN_SCAD} or later — update your keyguard file first`
+    : OGE_ADD_TIPS[pick.value] || '';
   ogUpdateUndoBtns();
 }
 
@@ -13301,18 +13315,26 @@ function ogeDelete() {
   ogPreview();
 }
 
-document.getElementById('oge-add-rect').addEventListener('click', () => ogeAdd('r'));
-document.getElementById('oge-add-circ').addEventListener('click', () => ogeAdd('c'));
-document.getElementById('oge-add-bump').addEventListener('click', () => ogeAdd('bump'));
-document.getElementById('oge-add-ridge').addEventListener('click', () => {
-  if (ogeGeom()) ogeSetDrawing(ogeDrawing === 'ridge' ? null : 'ridge');
+// What Add does with each shape, said on the button.
+const OGE_ADD_TIPS = {
+  r: 'A rectangle 10 mm across appears in the middle of the screen',
+  c: 'A circle 10 mm across appears in the middle of the screen',
+  bump: 'A bump 4 mm across appears in the middle of the screen',
+  ridge: 'Then click on the keyguard for a 10 mm ridge, or drag to draw one',
+  support: 'Then click on the keyguard for a 10 mm support, or drag to draw one across an opening',
+  arc: 'Then click one of the ringed square corners to round it, or drag from it to set how much',
+};
+document.getElementById('oge-shape').addEventListener('change', () => {
+  // Choosing another shape stands down one that was armed and not yet drawn.
+  if (ogeDrawing) ogeSetDrawing(null);
+  ogeUpdateBar();
 });
-document.getElementById('oge-add-support').addEventListener('click', () => {
-  if (ogeGeom()) ogeSetDrawing(ogeDrawing === 'support' ? null : 'support');
-});
-document.getElementById('oge-add-arc').addEventListener('click', () => {
+document.getElementById('oge-add').addEventListener('click', () => {
+  const kind = document.getElementById('oge-shape').value;
+  if (ogeDrawing) { ogeSetDrawing(null); return; }     // pressed again: stand down
+  if (kind === 'r' || kind === 'c' || kind === 'bump') { ogeAdd(kind); return; }
   if (!ogeGeom()) return;
-  if (ogeDrawing === 'arc') { ogeSetDrawing(null); return; }
+  if (kind === 'ridge' || kind === 'support') { ogeSetDrawing(kind); return; }
   if (!ogeCorners().length) {
     // Said for a moment, then the footer goes back to what it was saying —
     // usually that the changes aren't saved yet, which must not be lost.

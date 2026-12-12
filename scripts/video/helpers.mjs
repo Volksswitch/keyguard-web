@@ -76,6 +76,12 @@ export const wait = (ms) => () => sleep(ms);
 export const all = (...fns) => async (page) => { for (const f of fns) await f(page); };
 
 export const click = (sel) => async (page) => { await page.click(sel); await sleep(300); };
+// Custom Shapes' by-eye tab: choose a shape in the list, then press Add (release 143; until
+// then each shape had its own button). `kind` is the list's value: r, c, ridge, support, bump, arc.
+export const addShape = (kind) => async (page) => {
+  await page.selectOption('#oge-shape', kind); await sleep(300);
+  await page.click('#oge-add'); await sleep(300);
+};
 
 // The Console emptied, when what a render wrote there isn't what the video is about.
 export const clearConsole = () => (page) => page.locator('#clear-btn').evaluate((el) => el.click());
