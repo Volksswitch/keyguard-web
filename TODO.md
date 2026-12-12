@@ -22,24 +22,6 @@ quietly waits forever.
 
 ## Open
 
-### At release 143: the documents and videos catch up with Custom Shapes
-- **Raised:** 2026-12-11 - Ken: "Rename everywhere" (Custom Openings → Custom Shapes, with
-  bumps added). Release 142 shipped the rename, and the website pages were renamed the same
-  day (`rename-custom-shapes.py --apply`: 10 mentions on 5 pages, addresses unchanged).
-  "Sync docs" was then stopped half way, unpublished (pictures retaken, manual and card
-  dated 11 Dec 2026), because Ken replaced the by-eye tab's shape buttons with a list and
-  an Add button for release 143. Publishing before then would show buttons that are going.
-- **Right after "bump keyguard web app" releases 143:**
-  1. "sync docs": retakes the manual's pictures again (Figure 4 still shows the buttons),
-     refreshes its contents list (one entry still reads "7. Custom Openings"), sets the
-     dates and publishes the manual, the card and the security overview. The text of all
-     three is already updated for both the rename and the list.
-  2. "sync videos": re-makes the videos whose narration names the panel or the shape
-     buttons (1.1, 1.3, 2.5, 3.2, 3.4, 3.6, 7.1, 7.12 and lessons T7, T9, T11, T13), and any
-     that show it, and rebuilds the training pages.
-- **Not covered yet:** the website's screenshots of the old dialog. Ken plans to hand the
-  website to Claude soon; until then they are his.
-
 ### Variables in the "my … openings" settings
 - **Raised:** 2026-12-08 - Ken, while specifying Styles. He wants to explore using
   variables in the `my_screen_openings`, `my_case_openings`, `my_case_additions` and

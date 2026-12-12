@@ -2,15 +2,15 @@
   "videos": {
     "1.1-what-for": {
       "signature": "346982144a118139cf8acf7bca9b8bdd0c605f91500b1d56c5a3c2adbdd31ac5",
-      "published": "2026-12-08"
+      "published": "2026-12-12"
     },
     "1.2-open-and-start": {
       "signature": "a5a3e9f6a299a73ceb1a77cd4c928db2da3b27781340fa927a8ec45a391401d2",
       "published": "2026-12-08"
     },
     "1.3-screen-tour": {
-      "signature": "61fbb66e8154d8dd990c5236ecd74aa90cba60352109f322c608d46012e1dc05",
-      "published": "2026-12-08"
+      "signature": "ba3f85fae39aa131eac0b4e2b5b36f1f955c10dfd34050487eaaca38b3e920a6",
+      "published": "2026-12-12"
     },
     "1.4-first-grid": {
       "signature": "9043269c16ba29c274daf86cc1660bba4a392b0fc0d0bb251a85a803f65c9f2c",
@@ -45,24 +45,24 @@
       "published": "2026-12-08"
     },
     "3.2-by-eye": {
-      "signature": "db952470bdacd4f05de5720159adc16048931109d667f464afd60faba999907a",
-      "published": "2026-12-08"
+      "signature": "789386c7d49738e66708e8da05ac87ec0a3f7d8d04d9a109b2b2f54e880182a4",
+      "published": "2026-12-12"
     },
     "3.3-typing-openings": {
       "signature": "ee35b3f3549a8300604dd3132f7bd48ee53f3521c2612bac056fe9c8ea938db7",
-      "published": "2026-12-08"
+      "published": "2026-12-12"
     },
     "3.4-ridges-corners": {
-      "signature": "75d3c7881df7d5a660419bb7eb2c5ed9d1cdf66cc6ba305b963d7e93e7a46ba0",
-      "published": "2026-12-08"
+      "signature": "1ceeb66d78b4304783c3335e9168c958c60658cde05377d2e1ba8e8084ab062d",
+      "published": "2026-12-12"
     },
     "3.5-slopes-bars": {
       "signature": "d0689f19a84660708fa5837663601e4f5a48ebfcd0ce920411c3660c78fc1761",
       "published": "2026-12-08"
     },
     "3.6-free-form": {
-      "signature": "efe04a59b4b2237db30e5036578568850a6ec170588c7bfe831b0e5335eac406",
-      "published": "2026-12-08"
+      "signature": "79e06aeb80f4745215d882e796bfc2dcce9e73d5afa10ef6830e68853ef33e95",
+      "published": "2026-12-12"
     },
     "3.7-splitting": {
       "signature": "340736753f82616538226abb493c180cc7af45b5494f2c2ba7f10bcd6ccecd83",
@@ -109,12 +109,12 @@
       "published": "2026-12-08"
     },
     "2.5-pixels-or-millimeters": {
-      "signature": "06767f40ea95e1430010088b25c2921ab917edf67412e82b949de36cc5a9c4d0",
-      "published": "2026-12-08"
+      "signature": "4b6c257a7aecd87ee326c56bbc50bd8e9ea1c85e127c0758db6869130875b508",
+      "published": "2026-12-12"
     },
     "7.1-padding": {
-      "signature": "d2e5bc03099cc2ce497977662ea49591decbdf701a35bfe2e69c53bfdd11d18d",
-      "published": "2026-12-08"
+      "signature": "785c5a7936e79d2d724ae6c42be8e40ac9199c5f36674f039cb9b77618e1cec5",
+      "published": "2026-12-12"
     },
     "7.2-inset": {
       "signature": "daafc34a66fad6f728862f6c5794ff43934d8eeab19f0fb7882f120897a968c5",
@@ -157,8 +157,8 @@
       "published": "2026-12-08"
     },
     "7.12-my-boxes": {
-      "signature": "684a41803ebcfed02514c32d94efbf6d2496b4bc39b0dbcea4398e5159590844",
-      "published": "2026-12-08"
+      "signature": "6871dd4f7fa24b34f9329a46a4760384af8128b9a6d88e63a37e45b0c04c6dff",
+      "published": "2026-12-12"
     },
     "7.13-settings-text-or-json": {
       "signature": "b38773c21f551f9a734247f306cd9e11d9e4ba33acef1da8be5d75315f80e52a",
@@ -193,32 +193,32 @@
       "published": "2026-12-10"
     },
     "t7-touch-cues": {
-      "signature": "8131a58ce3ef0cbd42a89899f2bf0bacf4d2cf495d43c17cc3afdfc4d2fb0838",
-      "published": "2026-12-10"
+      "signature": "a6770146e539f08f2e54308b8e73ec043ad4aaccf346905770d0e57bab775e07",
+      "published": "2026-12-12"
     },
     "t8-bigger-window": {
       "signature": "d23924e8836b0826c18b98d50775afad4f891b8c32db13fb88090efd29809d10",
       "published": "2026-12-10"
     },
     "t9-move-add-opening": {
-      "signature": "e45ade3f8cb913dba1aab02ebd462cbf265221998b34e2cb5bf7217a17550982",
-      "published": "2026-12-10"
+      "signature": "6904213343c21d7d9e05d59f90c6e62835ae56188db01d4fca7dce2cacbd3099",
+      "published": "2026-12-12"
     },
     "t10-model-the-app": {
       "signature": "79e09530cba4fa2d380f66e3aa7467f7de1ff7b1463f9b9af2746785fa2610aa",
       "published": "2026-12-10"
     },
     "t11-model-the-case": {
-      "signature": "967bc84a704eb2fdb7b31265c37feaa586a75ab5562b6d1a4e3279972c408aa0",
-      "published": "2026-12-10"
+      "signature": "25c6a0512db88522eef7ea23227c264abf1863eda2079d42c924f7077ca2dd76",
+      "published": "2026-12-12"
     },
     "t12-does-not-fit": {
       "signature": "8d6322a47d52c4cf4b0a7dd58e3697751d9c0a53285db432047f0f16670fa99d",
       "published": "2026-12-10"
     },
     "t13-when-openings-file": {
-      "signature": "84a123f71a9964e2ca96c56a1db9873e7a715bd58896bcaa838b1947ed5f51ab",
-      "published": "2026-12-10"
+      "signature": "6002bcd0c1c0c7741ef4d2bc5458f934cb317127f2b0541488c834a23490dee3",
+      "published": "2026-12-12"
     },
     "t14-openings-file-rows": {
       "signature": "35125a01f1a6e1edc69c7069912662bd3b5ddb465de1745c31f1cf1e10fe09b4",
