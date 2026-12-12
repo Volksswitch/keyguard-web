@@ -29,9 +29,10 @@ quietly waits forever.
   was set to 0 the same day). The manual and card text are already changed here (STL\*
   rows gone, trouble row now "Click ?, then Report a problem."), unpublished, and video
   1.7's script no longer shows it.
-- **Right after "bump keyguard web app" releases 144:** "sync docs" (retakes the manual's
-  pictures, whose toolbar still shows STL\*, and publishes the manual and card), then
-  "sync videos" (re-makes 1.7 and any video whose picture shows the toolbar).
+- **Release 144 went out 11 Dec 2026, and "sync docs" is done** (manual and card published
+  without STL\*). **Still to do: "sync videos"** (re-makes 1.7 and any video whose picture
+  shows the toolbar). Started that evening and paused at Ken's request during video 1.3,
+  before anything was published; run it again from the start.
 
 ### Variables in the "my … openings" settings
 - **Raised:** 2026-12-08 - Ken, while specifying Styles. He wants to explore using
