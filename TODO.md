@@ -30,8 +30,17 @@ quietly waits forever.
   1. **Reorganize and rewrite the keyguard design pages** (the hub and its children under
      `.../customizable-3d-printable-keyguard-for-grid-based-free-form-and-hybrid-aac-apps-on-tablets/`,
      and the pages the app's Help menu links to) so they describe the web app as it is now.
-     Keep every address the app links to (CLAUDE.md, "The Help menu links to six
-     volksswitch.org pages"), or change the app in the same release.
+     - **Break up the keyguard home page.** It is far too long; turn it into a tree of
+       shorter pages, deeper than the one it already has.
+     - **Organize the tree around the keyguard design curriculum** (Ken's vision), the
+       same shape as the training course in `scripts/video/training.json`: its routes
+       (What Do You Have?, Download and Print, Foundations, Tweak, Model the App, Model the
+       Case, Start Fresh, Print and Fit, Keyguards for a Caseload) and their stops. Where a
+       page and a lesson or video teach the same thing, link them to each other.
+     - Keep every address the app links to (CLAUDE.md, "The Help menu links to six
+       volksswitch.org pages"), or change the app in the same release. Pages that move
+       need their old addresses to keep working, since other sites, handouts and the
+       videos link to them.
   2. **Home button and camera now covered by default** (keyguard designer version 109,
      12 Dec 2026): "expose home button" and "expose camera" start at "no". Update every
      page that describes these settings or their defaults. The ambient light sensors have
