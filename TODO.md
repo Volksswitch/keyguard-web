@@ -37,10 +37,10 @@ quietly waits forever.
        (What Do You Have?, Download and Print, Foundations, Tweak, Model the App, Model the
        Case, Start Fresh, Print and Fit, Keyguards for a Caseload) and their stops. Where a
        page and a lesson or video teach the same thing, link them to each other.
-     - Keep every address the app links to (CLAUDE.md, "The Help menu links to six
-       volksswitch.org pages"), or change the app in the same release. Pages that move
-       need their old addresses to keep working, since other sites, handouts and the
-       videos link to them.
+     - Moved addresses are a small worry (Ken, 12 Dec 2026): do it during a lull, since few
+       people keep detailed page addresses. Still check the app's Help menu links
+       (CLAUDE.md, "The Help menu links to six volksswitch.org pages"), the videos' and
+       documents' links, and run the link check afterward.
   2. **Home button and camera now covered by default** (keyguard designer version 109,
      12 Dec 2026): "expose home button" and "expose camera" start at "no". Update every
      page that describes these settings or their defaults. The ambient light sensors have
