@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **Custom Shapes now shows rounded corners in case openings.** A rounded corner typed into **my case openings** was set aside with a note that the panel couldn’t show it, though the keyguard always made it. It now has its own row on the **pixels or millimeters** tab, under the case openings, where you can change its size and position like any other.
+
 ## Release 143
 
 - **The “by eye” tab of Custom Shapes is narrower: the shapes are now in a list beside one Add button.** Its row of buttons, one for every shape, had grown too wide. Choose Rectangle, Circle, Ridge, Support, Bump or Rounded corner in the list, then press **Add**. A rectangle, circle or bump appears in the middle of the screen, as before. For a ridge, a support or a rounded corner, Add stays lit while you click or drag on the keyguard, just as the shape's own button did; press Add again, or Esc, to change your mind. Everything else on the tab works as it did.
