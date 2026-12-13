@@ -9,7 +9,7 @@
 //
 // The STL is made exactly as the app's Export STL makes it (openscad-wasm, Manifold,
 // fudge/ff 0.05, extend_through_cuts, no screenshot), from the design's own settings with
-// only the mounting method changed. The picture is the keyguard seen from straight above in
+// only the mounting method changed, and saved as a binary STL. The picture is the keyguard seen from straight above in
 // the app's turquoise, with the screenshot under it where the app puts it: centered on the
 // screen, stretched to the screen's size as the keyguard file reports it.
 //
@@ -63,7 +63,7 @@ if (!isMainThread) {
           '-D', `mounting_method="${job.mounting}"`, '-D', `embed_magnets="${job.magnets}"`];
         const rc = inst.callMain(args);
         if (rc !== 0) throw new Error('OpenSCAD exited with code ' + rc);
-        stl = inst.FS.readFile('/out.stl');
+        stl = binarySTL(parseSTL(inst.FS.readFile('/out.stl')));
         fs.mkdirSync(path.dirname(job.stl), { recursive: true });
         fs.writeFileSync(job.stl, stl);
       }
@@ -78,6 +78,21 @@ if (!isMainThread) {
         warnings: log.filter(l => /WARNING|ERROR/.test(l)).slice(0, 20) });
     }
   });
+
+  // The compact (binary) STL every slicer reads: the same triangles as OpenSCAD's text
+  // STL at about a fifth of the size (Ken, 13 Dec 2026, for the website).
+  function binarySTL(tris) {
+    const out = Buffer.alloc(84 + tris.length * 50);
+    out.write('Volksswitch ready-to-print keyguard', 0, 'ascii');
+    out.writeUInt32LE(tris.length, 80);
+    tris.forEach(([a, b, c], i) => {
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const len = Math.hypot(...n) || 1, o = 84 + i * 50;
+      [...n.map(x => x / len), ...a, ...b, ...c].forEach((x, k) => out.writeFloatLE(x, o + k * 4));
+    });
+    return new Uint8Array(out.buffer, out.byteOffset, out.length);
+  }
 
   function parseSTL(buf) {
     const tris = [];

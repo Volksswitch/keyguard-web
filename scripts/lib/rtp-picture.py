@@ -6,7 +6,8 @@ render), the screen's size in mm (swm x shm, from the keyguard file's __KG_DIMS_
 and the screenshot. Draws the screenshot centered on the screen and stretched to its size,
 as the app's 3D view does, then the keyguard over it in the app's turquoise, lit from the
 upper left, with a thin dark edge so it reads against a busy screenshot. Openings show the
-screenshot through them.
+screenshot through them. Drawn finely (0.15 mm a pixel) and then shrunk to WIDTH pixels
+wide, a web size (Ken, 13 Dec 2026: about 1,000 pixels).
 
 Prints a JSON object to stdout: png path -> {width, height, stretch}, where stretch is how
 much the screenshot's shape had to change to fit the screen (1.0 = not at all).
@@ -21,6 +22,7 @@ from PIL import Image, ImageOps
 TURQUOISE = np.array([0x40, 0xE0, 0xD0], dtype=np.float32)
 BACKGROUND = np.array([245, 245, 245], dtype=np.float32)
 LIGHT = np.array([-1.0, 1.0, 2.0]) / np.sqrt(6.0)
+WIDTH = 1000
 
 
 def draw(job):
@@ -72,7 +74,10 @@ def draw(job):
     region[maskf] = color[maskf]
 
     os.makedirs(os.path.dirname(job["png"]), exist_ok=True)
-    Image.fromarray(canvas.astype(np.uint8)).save(job["png"], optimize=True)
+    pic = Image.fromarray(canvas.astype(np.uint8))
+    pic = pic.resize((WIDTH, round(H * WIDTH / W)), Image.LANCZOS)
+    info["width"], info["height"] = pic.size
+    pic.save(job["png"], optimize=True)
     return info
 
 
