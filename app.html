@@ -2128,7 +2128,7 @@ const RELEASE_NOTES = {
     "The Styles window's buttons beside each list are now icons: a paint can, like the fill tool in a paint program, to Apply a style, the circling arrows to Refresh it, and a trash can to Delete it. Point at one to see what it does."
   ],
   "146": [
-    "Snap now lines shapes up with the lines between the grid's columns and rows. With Snap ticked on the “by eye” tab, a shape you draw, move or size lines up with each line that divides the grid: up and down between its columns (1/4, 2/4 and 3/4 of the way across a grid of four columns), and across between its rows (1/3 and 2/3 of the way down a grid of three rows). Its outside edges are not among them, because Snap already lines shapes up with the edges of the grid. The dashed line says which one, such as “1/4 of the way across the grid”."
+    "Snap now lines shapes up with the lines between the grid's columns and rows. With Snap ticked on the “by eye” tab, a shape you draw, move or size lines up with each line that divides the grid: up and down between its columns (1/4, 2/4 and 3/4 of the way across a grid of four columns), and across between its rows (1/3 and 2/3 of the way down a grid of three rows). Its outside edges are not among them, because Snap already lines shapes up with the edges of the grid. The dashed line says which one, such as “1/4 of the way across the grid”. A shape lined up with one stays on it if you later change the tablet, the padding or the bars: it is saved as a share of the grid, such as gl+gw/4, which you can see on the pixels or millimeters tab. If you change the number of columns or rows, it keeps the same share of the grid."
   ]
 };
 const RELEASE_DATES = {
@@ -10455,7 +10455,10 @@ function ogScreenSpan(unit) {
 // (gt, sbb, at …) are measured from the other corner too. Returns how many did.
 function ogFlipRows(rows, span, unit) {
   const dp = unit === 'px' ? 0 : 1;
-  const flip = t => (t in OG_TPL_FLIP ? OG_TPL_FLIP[t] : t);
+  // A line between rows is the same line from the other corner with its sign
+  // turned: 1/6 of the way down is gt+gh/6 from the top, gt-gh/6 from the bottom.
+  const flip = t => (t in OG_TPL_FLIP ? OG_TPL_FLIP[t]
+    : (/^g[tb][+-](\d+\*)?gh\/\d+$/.test(t) ? t.slice(0, 2) + (t[2] === '+' ? '-' : '+') + t.slice(3) : t));
   let letGo = 0;
   for (const row of rows) {
     if (row.ex) { letGo++; row.ex = undefined; }
@@ -11020,7 +11023,33 @@ const OG_NAME_GROUPS = {
 };
 
 // The names this design can use along one axis: those the keyguard file reported.
-const ogTemplates = (axis, vals) => OG_TPL[axis].filter(t => ogEval(t, vals) !== null);
+const ogTemplates = (axis, vals) => OG_TPL[axis].concat(ogDivTemplates(axis)).filter(t => ogEval(t, vals) !== null);
+
+// The lines between the grid's columns and rows (Ken, 12 Dec 2026), which Snap
+// lines shapes up with: k/n of the way across the grid, written gl+k*gw/n, and
+// k/n of the way down it, from the top. A shape on one is written that way, so it
+// stays on it when the tablet, padding or bars change the grid; if the number of
+// columns or rows changes, it keeps its fraction (Ken: values like 1*gw/5). Only the
+// divisions of the grid as the settings now have it are offered: a row saved on
+// another count is still read and built correctly, kept as written. The half-way
+// line is left to the grid's middle, already named. From the top, as the grid's
+// middle is: gt is the grid's top only with no top padding, gb its bottom only
+// with no bottom padding, and a name is only taken when it equals the line.
+function ogDivTemplates(axis) {
+  let v;
+  try { v = allParamValues(); } catch (e) { return []; }
+  const n = Math.round(+(axis === 'x' ? v.number_of_columns : v.number_of_rows));
+  if (!(n > 2) || n > 100) return [];
+  const f = (k, s) => `${k === 1 ? '' : k + '*'}${s}/${n}`;
+  const out = [];
+  for (let k = 1; k < n; k++) {
+    if (2 * k === n) continue;
+    if (axis === 'x') out.push(`gl+${f(k, 'gw')}`);
+    else out.push(`gt+${f(k, 'gh')}`, `gb-${f(n - k, 'gh')}`,     // from the upper-left corner
+                  `gt-${f(k, 'gh')}`, `gb+${f(n - k, 'gh')}`);    // from the lower-left
+  }
+  return out;
+}
 
 // +1 where the clinician's numbers grow to the right or up, -1 where they grow
 // down (y from the upper-left corner).
