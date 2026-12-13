@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **Snap now lines shapes up with the lines between the grid's columns and rows.** With Snap ticked on the “by eye” tab, a shape you draw, move or size lines up with each line that divides the grid: up and down between its columns (1/4, 2/4 and 3/4 of the way across a grid of four columns), and across between its rows (1/3 and 2/3 of the way down a grid of three rows). Its outside edges are not among them, because Snap already lines shapes up with the edges of the grid. The dashed line says which one, such as “1/4 of the way across the grid”.
+
 ## Release 145
 
 - **You can now refresh a style from the design you have open.** Choose a style in the **Styles** window and click the new circling-arrows button beside its list: the style's settings are replaced with the design's, as they are now, and the style keeps its name. It asks first, because the style's old settings can't be brought back. Designs the style was applied to before keep their settings. It's the quick way to correct a style after you've improved a design made from it, without deleting the style and saving it again.

@@ -1125,7 +1125,7 @@
       </select>
       <button id="oge-add" type="button">Add</button>
       <button id="oge-del" type="button" title="Delete the selected opening(s)">Delete</button>
-      <label id="oge-snap-label" title="Line up any part of a shape (its middle, an edge, a ridge’s end) with the middle or the edges of the screen, the grid or another opening, or the edges of a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. Sizing by a handle lines up only the edge or end you drag. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
+      <label id="oge-snap-label" title="Line up any part of a shape (its middle, an edge, a ridge’s end) with the middle or the edges of the screen, the grid or another opening, the lines between the grid’s columns and rows, or the edges of a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. Sizing by a handle lines up only the edge or end you drag. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
     </div>
     <div id="oge-blocked"></div>
    </div>
@@ -2126,6 +2126,9 @@ const RELEASE_NOTES = {
   "145": [
     "You can now refresh a style from the design you have open. Choose a style in the Styles window and click the new circling-arrows button beside its list: the style's settings are replaced with the design's, as they are now, and the style keeps its name. It asks first, because the style's old settings can't be brought back. Designs the style was applied to before keep their settings. It's the quick way to correct a style after you've improved a design made from it, without deleting the style and saving it again.",
     "The Styles window's buttons beside each list are now icons: a paint can, like the fill tool in a paint program, to Apply a style, the circling arrows to Refresh it, and a trash can to Delete it. Point at one to see what it does."
+  ],
+  "146": [
+    "Snap now lines shapes up with the lines between the grid's columns and rows. With Snap ticked on the “by eye” tab, a shape you draw, move or size lines up with each line that divides the grid: up and down between its columns (1/4, 2/4 and 3/4 of the way across a grid of four columns), and across between its rows (1/3 and 2/3 of the way down a grid of three rows). Its outside edges are not among them, because Snap already lines shapes up with the edges of the grid. The dashed line says which one, such as “1/4 of the way across the grid”."
   ]
 };
 const RELEASE_DATES = {
@@ -5189,6 +5192,11 @@ async function doRender() {
     // outline the model has there.
     kgMesh.userData.frameOpening = null;
     kgMesh.userData.onPosts = allVals.mount_keyguard_with === 'posts';
+    // The grid's columns and rows as this render cut them, for Snap's lines
+    // between them (Ken, 12 Dec 2026). Kept with the mesh, so the lines always
+    // match the grid on show, not a count typed since.
+    kgMesh.userData.gridCols = Math.round(+allVals.number_of_columns) || 0;
+    kgMesh.userData.gridRows = Math.round(+allVals.number_of_rows) || 0;
     // A keyguard made for a frame, for a keyguard file too old to report its
     // outline: what the settings alone fix. Across, keyguard width plus the
     // horizontal tightness of fit, slid; up and down only off posts, since on posts
@@ -9058,7 +9066,7 @@ function movesHTML() {
     <h4>Moving and shaping</h4><table>
       ${row('Drag', 'Moves what you drag. Dragging anywhere else turns the keyguard.')}
       ${row('Shift + drag', 'Keeps to a straight line.')}
-      ${row('Snap', 'With Snap ticked, a shape lines its middle up with the middle of the screen, the grid or another opening, and its edges up with the edges of the screen, the grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size it; a dashed line shows which, labeled with what it is. A ridge or support lines up by its ends too. A shape lined up with the screen or the grid stays on that line if you later change the tablet, the padding or the bars; on the pixels or millimeters tab its number says which line. Dragging it off the line, nudging it or typing a number lets go.')}
+      ${row('Snap', 'With Snap ticked, a shape lines its middle up with the middle of the screen, the grid or another opening or with the lines between the grid’s columns and rows, and its edges up with the edges of the screen, the grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size it; a dashed line shows which, labeled with what it is. A ridge or support lines up by its ends too. A shape lined up with the screen or the grid stays on that line if you later change the tablet, the padding or the bars; on the pixels or millimeters tab its number says which line. Dragging it off the line, nudging it or typing a number lets go.')}
       ${row('Alt + drag', 'Places the shape freely, without snapping.')}
       ${row(`${k} + drag`, 'Leaves a copy behind and drags the copy.')}
       ${row('Arrow keys', 'Nudge the selection 1 mm. Hold Shift for 10 mm.')}
@@ -11669,6 +11677,27 @@ function ogeSnapLines() {
   }
   // The grid's edges are reported by keyguard file v100 and later.
   if ([d.gx0, d.gx1, d.gy0, d.gy1].every(Number.isFinite)) edges('the grid', d.gx0, d.gx1, d.gy0, d.gy1);
+  // The divisions of the grid (Ken, 12 Dec 2026): the lines between its columns,
+  // up and down, at 1/n, 2/n … of its width, and between its rows, across, at
+  // 1/n, 2/n … of its height counted from the top — never 0/n or n/n, which are
+  // its edges. The keyguard file divides the grid exactly so, whatever the case
+  // trims off the first and last cells. They count as middle lines (each is the
+  // middle of the bar between two cells), and the grid's own middle outranks the
+  // division that falls on it, so its label stays "middle of the grid".
+  const gm = ogeSnapCache.mesh;
+  if (gm && [d.gx0, d.gx1, d.gy0, d.gy1].every(Number.isFinite)) {
+    const nc = gm.userData.gridCols, nr = gm.userData.gridRows;
+    if (nc > 1 && nc <= 100) for (let k = 1; k < nc; k++) {
+      const at = d.gx0 + k * (d.gx1 - d.gx0) / nc;
+      xs.push(at);
+      names.push({ axis: 'x', at, what: 'middle', word: `${k}/${nc} of the way across`, join: ' ', of: 'the grid', rank: 0.5 });
+    }
+    if (nr > 1 && nr <= 100) for (let k = 1; k < nr; k++) {
+      const at = d.gy1 - k * (d.gy1 - d.gy0) / nr;
+      ys.push(at);
+      names.push({ axis: 'y', at, what: 'middle', word: `${k}/${nr} of the way down`, join: ' ', of: 'the grid', rank: 0.5 });
+    }
+  }
   // The edges of a keyguard and of a frame's opening for it: edges only, and any
   // side given as null is left out.
   const sides = (of, o) => {
@@ -11718,14 +11747,16 @@ function ogeGuideLabel(names, axis, at, kind) {
   const best = Math.min(...here.map(n => n.rank));
   // Grouped by the word — "left edge of the screen and the grid" — keeping the
   // order the lines were listed in.
+  // A name may join its word to what it is of by other than " of ": "1/4 of the
+  // way across the grid".
   const groups = new Map();
   for (const n of here.filter(n => n.rank === best)) {
     const w = n.word || n.what;
-    if (!groups.has(w)) groups.set(w, []);
-    if (!groups.get(w).includes(n.of)) groups.get(w).push(n.of);
+    if (!groups.has(w)) groups.set(w, { join: n.join || ' of ', ofs: [] });
+    if (!groups.get(w).ofs.includes(n.of)) groups.get(w).ofs.push(n.of);
   }
   const and = list => list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0];
-  return and([...groups].map(([w, ofs]) => `${w} of ${and(ofs)}`));
+  return and([...groups].map(([w, gp]) => `${w}${gp.join}${and(gp.ofs)}`));
 }
 
 // OGE_GUIDE_PX screen pixels, in model millimetres, near model point `at`.
