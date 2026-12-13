@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 147
+
 - **Every shape is now placed with a click on the keyguard.** On the “by eye” tab of Custom Shapes, a rectangle, circle or bump no longer appears in the middle of the screen for you to drag into place. Choose it in the list, press **Add**, then click on the keyguard: it appears at its usual size (a rectangle or circle 10 mm across, a bump 4 mm across) with its middle where you clicked, ready to be sized by its handles. Ridges, supports and rounded corners are added just as before: a ridge or support starts where you press, and a drag draws it out.
 - **Snap now works before you click.** With Snap ticked and a shape chosen with **Add**, the point under the pointer lines up as you move it around the keyguard, and a dashed line shows and names the line it is on, so you can place a shape's middle, or start a ridge or support, exactly on the middle or edge of the screen, the grid, an opening or the lines between the grid's columns and rows. Hold Alt to place it freely. A shape placed on the screen's or the grid's lines stays on them, as it does when you drag it there.
 - **A ridge drawn at 45° now snaps too.** Its end lines up with the lines at right angles to the one it started on: start it on the top edge of a cell and its end stops on an up-and-down line, such as the cell's side. Until now only ridges drawn across or up and down lined up by their ends.
