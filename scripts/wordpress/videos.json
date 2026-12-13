@@ -24,12 +24,12 @@
       "signature": "a5a3e9f6a299a73ceb1a77cd4c928db2da3b27781340fa927a8ec45a391401d2",
       "seconds": 89,
       "video": {
-        "id": 26209,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-1-2-Opening-the-App-and-Starting-a-Project-1.mp4"
+        "id": 26243,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-1-2-Opening-the-App-and-Starting-a-Project.mp4"
       },
       "guide": {
-        "id": 26210,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-1-2-Opening-the-App-and-Starting-a-Project-Guide-1.pdf"
+        "id": 26244,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-1-2-Opening-the-App-and-Starting-a-Project-Guide.pdf"
       },
       "page": {
         "id": 24624,
@@ -661,15 +661,15 @@
       }
     },
     "7.14-styles": {
-      "signature": "8a4afad7f7a0404e944725bc0162a70d057f46b26f46756795fdd6619469e8d7",
-      "seconds": 93,
+      "signature": "d4b5675bfdfa17d7c87de0b9b74a57d04319f68ea994f5fc0be7f9c89160c7c3",
+      "seconds": 104,
       "video": {
-        "id": 26003,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-7-14-Styles-Saving-a-Tablet-App-or-Case-to-Reuse.mp4"
+        "id": 26245,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-7-14-Styles-Saving-a-Tablet-App-or-Case-to-Reuse-1.mp4"
       },
       "guide": {
-        "id": 26004,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-7-14-Styles-Saving-a-Tablet-App-or-Case-to-Reuse-Guide.pdf"
+        "id": 26246,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-7-14-Styles-Saving-a-Tablet-App-or-Case-to-Reuse-Guide-1.pdf"
       },
       "page": {
         "id": 26048,
@@ -683,9 +683,9 @@
     "url": "https://volksswitch.org/wp-content/uploads/2026/12/Learning-the-Keyguard-Designer.pdf"
   },
   "guideBook": {
-    "signature": "61310abe0b5f880ad6f13b3e7cebc2b52c5355297a6cb83ef4c47dc4e224f760",
-    "id": 26223,
-    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides-1.pdf"
+    "signature": "defd053bb41f39d62e8b58c2ce2c6bfe59e058e86302ed043320201ff67610eb",
+    "id": 26247,
+    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides.pdf"
   },
   "oldCopies": []
 }
