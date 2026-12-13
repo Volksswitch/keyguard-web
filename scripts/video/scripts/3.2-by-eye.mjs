@@ -1,7 +1,8 @@
 // How-to video 3.2: placing openings by eye, in Custom Shapes.
-// The new opening appears in the middle of the screen, which is the middle of the 3D view
-// when it looks straight down; it is 10 mm across.
-import { addShape, all, click, view, openOpenings, closeOpenings, drag, atView, key } from '../helpers.mjs';
+// Add arms the shape and a click on the keyguard places it (release 147): here the middle
+// of the 3D view, which is the middle of the screen when it looks straight down. It is
+// 10 mm across.
+import { addShape, clickAt, all, click, view, openOpenings, closeOpenings, drag, atView, key } from '../helpers.mjs';
 
 export default {
   id: '3.2-by-eye',
@@ -15,10 +16,10 @@ export default {
       page: "Click Custom Shapes in the toolbar. The by eye tab lets you draw on the keyguard.",
       say: "Custom Shapes adds openings the grid can't make. Click its button in the toolbar. On " +
            "the by eye tab, you draw them right on the keyguard." },
-    { before: addShape('r'), ringBox: atView(0.5, 0.5, 70, 70),
-      page: "Choose Rectangle or Circle in the list, then click Add. A new opening, 10 millimeters across, appears in the middle.",
-      say: "Choose Rectangle or Circle in the list, then click Add. A new opening, 10 millimeters across, appears in the " +
-           "middle of the screen." },
+    { before: all(addShape('r'), clickAt([0.5, 0.5])), ringBox: atView(0.5, 0.5, 70, 70),
+      page: "Choose Rectangle or Circle in the list, click Add, then click on the keyguard. A new opening, 10 millimeters across, appears where you click.",
+      say: "Choose Rectangle or Circle in the list, and click Add. Then click on the keyguard. A new opening, 10 millimeters " +
+           "across, appears with its middle where you click." },
     { before: drag([0.5, 0.5], [0.66, 0.36]), ringBox: atView(0.66, 0.36, 70, 70),
       page: "Drag it where you want it. The keyguard is re-cut when you let go.",
       say: "Drag it where you want it. The opening follows the pointer, and the keyguard is re-cut " +

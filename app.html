@@ -454,6 +454,8 @@
   #oge-overlay .oge-corner.hot { fill: #06c; fill-opacity: 0.35; stroke-width: 2.5; }
   /* Snap: the line a shape has just lined up with, while the drag lasts. */
   #oge-overlay .oge-guide { stroke: #e0007a; stroke-width: 1.2; stroke-dasharray: 6 4; }
+  /* A shape armed: the point a click would place it at, once it has lined up. */
+  #oge-overlay .oge-aim { fill: #e0007a; fill-opacity: 0.25; stroke: #e0007a; stroke-width: 1.5; }
   /* …and what that line is, on a white halo so it reads over the keyguard. */
   #oge-overlay .oge-guide-tag { font: 600 12px system-ui, sans-serif; fill: #a3005a;
                                 stroke: #fff; stroke-width: 4px; stroke-linejoin: round;
@@ -1125,7 +1127,7 @@
       </select>
       <button id="oge-add" type="button">Add</button>
       <button id="oge-del" type="button" title="Delete the selected opening(s)">Delete</button>
-      <label id="oge-snap-label" title="Line up any part of a shape (its middle, an edge, a ridge’s end) with the middle or the edges of the screen, the grid or another opening, the lines between the grid’s columns and rows, or the edges of a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size them. Sizing by a handle lines up only the edge or end you drag. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
+      <label id="oge-snap-label" title="Line up any part of a shape (its middle, an edge, a ridge’s end) with the middle or the edges of the screen, the grid or another opening, the lines between the grid’s columns and rows, or the edges of a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you place, draw, move or size them. A ridge at 45° ends on a line at right angles to the one it started on. Sizing by a handle lines up only the edge or end you drag. A dashed line shows which, and says what it is. Hold Alt to place one freely."><input type="checkbox" id="oge-snap"> Snap</label>
     </div>
     <div id="oge-blocked"></div>
    </div>
@@ -2129,6 +2131,12 @@ const RELEASE_NOTES = {
   ],
   "146": [
     "Snap now lines shapes up with the lines between the grid's columns and rows. With Snap ticked on the “by eye” tab, a shape you draw, move or size lines up with each line that divides the grid: up and down between its columns (1/4, 2/4 and 3/4 of the way across a grid of four columns), and across between its rows (1/3 and 2/3 of the way down a grid of three rows). Its outside edges are not among them, because Snap already lines shapes up with the edges of the grid. The dashed line says which one, such as “1/4 of the way across the grid”. A shape lined up with one stays on it if you later change the tablet, the padding or the bars: it is saved as a share of the grid, such as gl+gw/4, which you can see on the pixels or millimeters tab. If you change the number of columns or rows, it keeps the same share of the grid."
+  ],
+  "147": [
+    "Every shape is now placed with a click on the keyguard. On the “by eye” tab of Custom Shapes, a rectangle, circle or bump no longer appears in the middle of the screen for you to drag into place. Choose it in the list, press Add, then click on the keyguard: it appears at its usual size (a rectangle or circle 10 mm across, a bump 4 mm across) with its middle where you clicked, ready to be sized by its handles. Ridges, supports and rounded corners are added just as before: a ridge or support starts where you press, and a drag draws it out.",
+    "Snap now works before you click. With Snap ticked and a shape chosen with Add, the point under the pointer lines up as you move it around the keyguard, and a dashed line shows and names the line it is on, so you can place a shape's middle, or start a ridge or support, exactly on the middle or edge of the screen, the grid, an opening or the lines between the grid's columns and rows. Hold Alt to place it freely. A shape placed on the screen's or the grid's lines stays on them, as it does when you drag it there.",
+    "A ridge drawn at 45° now snaps too. Its end lines up with the lines at right angles to the one it started on: start it on the top edge of a cell and its end stops on an up-and-down line, such as the cell's side. Until now only ridges drawn across or up and down lined up by their ends.",
+    "The pointer shows what you are about to add. After you press Add, the pointer carries a small picture of the shape: a rectangle, circle, ridge, support, bump or rounded corner."
   ]
 };
 const RELEASE_DATES = {
@@ -9053,11 +9061,12 @@ function movesHTML() {
   const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   return `
     <h4>Adding</h4><table>
-      ${row('Rectangle or Circle, then Add', 'Choose the shape in the list, then press Add. An opening 10 mm across appears in the middle of the screen.')}
+      ${row('Rectangle or Circle, then Add', 'Choose the shape in the list, then press Add. Click on the keyguard for an opening 10 mm across, centered where you click, then drag its handles to size it.')}
       ${row('Ridge, then Add', 'Then click on the keyguard for a 10 mm ridge starting there, or press and drag to draw one, in steps of 45°.')}
       ${row('Support, then Add', 'Then click on the keyguard for a 10 mm support starting there, or press and drag to draw one across an opening, across or up and down.')}
-      ${row('Bump, then Add', 'A bump 4 mm across appears in the middle of the screen.')}
+      ${row('Bump, then Add', 'Then click on the keyguard for a bump 4 mm across, centered where you click.')}
       ${row('Rounded corner, then Add', 'Square corners are ringed. Click one to round it by 2 mm, or drag from it along an edge to choose how much.')}
+      ${row('Add, then move the pointer', 'The pointer shows the shape you will place. With Snap ticked, the point under it lines up with the lines Snap uses, and a dashed line says which, before you click. Press Add again, or <kbd>Esc</kbd>, to change your mind.')}
     </table>
     <h4>Selecting</h4><table>
       ${row('Click', 'Selects an opening, ridge, support, bump or rounded corner.')}
@@ -9067,7 +9076,7 @@ function movesHTML() {
     <h4>Moving and shaping</h4><table>
       ${row('Drag', 'Moves what you drag. Dragging anywhere else turns the keyguard.')}
       ${row('Shift + drag', 'Keeps to a straight line.')}
-      ${row('Snap', 'With Snap ticked, a shape lines its middle up with the middle of the screen, the grid or another opening or with the lines between the grid’s columns and rows, and its edges up with the edges of the screen, the grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you draw, move or size it; a dashed line shows which, labeled with what it is. A ridge or support lines up by its ends too. A shape lined up with the screen or the grid stays on that line if you later change the tablet, the padding or the bars; on the pixels or millimeters tab its number says which line. Dragging it off the line, nudging it or typing a number lets go.')}
+      ${row('Snap', 'With Snap ticked, a shape lines its middle up with the middle of the screen, the grid or another opening or with the lines between the grid’s columns and rows, and its edges up with the edges of the screen, the grid, other openings, a keyguard frame’s opening for the keyguard and the outside of a keyguard made for a frame, as you place, draw, move or size it; a dashed line shows which, labeled with what it is. A ridge or support lines up by its ends too; a ridge at 45° ends on a line at right angles to the one it started on. A shape lined up with the screen or the grid stays on that line if you later change the tablet, the padding or the bars; on the pixels or millimeters tab its number says which line. Dragging it off the line, nudging it or typing a number lets go.')}
       ${row('Alt + drag', 'Places the shape freely, without snapping.')}
       ${row(`${k} + drag`, 'Leaves a copy behind and drags the copy.')}
       ${row('Arrow keys', 'Nudge the selection 1 mm. Hold Shift for 10 mm.')}
@@ -11614,27 +11623,67 @@ let ogeDrag    = null;      // the gesture in progress, or null
 let ogeGeomKey = null;      // last-drawn screen size, to spot a unit change
 let ogeDragPendingDrop = null;   // shift-clicked an already-selected opening
 let ogeKeyRun = null;            // arrow keys held down: one undo step per run
-let ogeDrawing = null;           // 'ridge' / 'support' / 'arc': the next press places one
+let ogeDrawing = null;           // a shape from the list ('r', 'ridge', 'arc' …): the next press places one
 let ogeHotCorner = null;         // + Outer arc: the corner the pointer would snap to
+let ogeHover = null;             // armed: {x, y, guides} where a press would place the shape
+let ogeHoverDrag = null;         // armed: the lines it can line up with, worked out once
+let ogeHoverLast = null;         // armed: the pointer's last place, for Alt pressed or let go
 
 // One list of shapes and one Add button (Ken, 11 Dec 2026: a button per shape
-// made the tab too wide, and every new shape made it wider). Add puts a
-// rectangle, circle or bump in the middle of the screen at once; for a ridge, a
-// support or a rounded corner it arms the drawing below, and stays lit until
-// the keyguard is clicked, or Add is pressed again.
+// made the tab too wide, and every new shape made it wider). Add arms the shape
+// chosen, and stays lit until the keyguard is clicked, or Add is pressed again.
 //
-// Ridge arms a single ridge, as PowerPoint's line tool does: the next press
-// on the keyguard draws it, and the tab goes straight back to normal, where a
-// drag on empty keyguard turns the model again. Pressing the button a second
-// time, or Escape, stands it down without drawing. + Outer arc works the same
-// way, except that its press has to land on a corner.
+// Every shape is placed by a click on the keyguard (Ken, 13 Dec 2026; until then
+// a rectangle, circle or bump appeared at once in the middle of the screen,
+// where it then had to be dragged from). A rectangle, circle or bump is placed
+// with its middle where the press lands, at its usual size, ready to be sized by
+// its handles; a ridge or support starts where the press lands, and a drag draws
+// it out. With Snap ticked, the point under the pointer lines up as it moves,
+// before anything is pressed, and the dashed lines say with what. The pointer
+// carries a small picture of the shape it will place.
+//
+// One shape per press, as PowerPoint's shape tools do: the tab goes straight
+// back to normal, where a drag on empty keyguard turns the model again.
+// Pressing Add a second time, or Escape, stands it down without placing
+// anything. + Outer arc works the same way, except that its press has to land
+// on a corner.
+const OGE_DRAW_KINDS = ['r', 'c', 'ridge', 'support', 'bump', 'arc'];
 function ogeSetDrawing(kind) {
   ogeDrawing = kind || null;
   ogeHotCorner = null;
+  ogeHover = null;
+  ogeHoverDrag = null;
+  ogeHoverLast = null;
   document.getElementById('oge-add')?.classList.toggle('on', !!ogeDrawing);
   viewport.classList.toggle('oge-drawing', !!ogeDrawing);
+  for (const k of OGE_DRAW_KINDS) viewport.classList.toggle('oge-draw-' + k, ogeDrawing === k);
   if (ogeBooted) ogeSyncHandles();
 }
+
+// The pointer while a shape is armed: a crosshair whose middle is the point
+// that will be placed, with a small picture of the shape beside it, drawn in
+// the shapes' own pink (Ken, 13 Dec 2026).
+(function ogeDrawCursors() {
+  const ink = 'stroke="#333" stroke-width="1.2"';
+  const pink = 'fill="#ff4d4d" fill-opacity="0.75"';
+  const pics = {
+    r:       `<rect x="15.5" y="17.5" width="14" height="11" rx="2.5" ${pink} ${ink}/>`,
+    c:       `<circle cx="23" cy="23" r="6.5" ${pink} ${ink}/>`,
+    bump:    `<circle cx="23" cy="23" r="4.5" ${pink} ${ink}/><circle cx="21.6" cy="21.6" r="1.4" fill="#fff" fill-opacity="0.85"/>`,
+    ridge:   `<path d="M16.5 29.5 L29.5 16.5" stroke="#333" stroke-width="5" stroke-linecap="round"/><path d="M16.5 29.5 L29.5 16.5" stroke="#ff4d4d" stroke-width="3" stroke-linecap="round"/>`,
+    support: `<path d="M15.5 17 V29 M30.5 17 V29" stroke="#333" stroke-width="1.5"/><rect x="15.5" y="21" width="15" height="4" ${pink} ${ink}/>`,
+    arc:     `<path d="M17 30 V24 A7 7 0 0 1 24 17 H30" fill="none" stroke="#333" stroke-width="3.5"/><path d="M17 30 V24 A7 7 0 0 1 24 17 H30" fill="none" stroke="#ff4d4d" stroke-width="1.8"/>`,
+  };
+  const cross = '<path d="M8 1 V15 M1 8 H15" stroke="#fff" stroke-width="3"/><path d="M8 1 V15 M1 8 H15" stroke="#000" stroke-width="1"/>';
+  const css = Object.entries(pics).map(([k, pic]) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${cross}${pic}</svg>`;
+    const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 8 8, crosshair`;
+    return `#viewport.oge-draw-${k}, #viewport.oge-draw-${k} canvas { cursor: ${url}; }`;
+  }).join('\n');
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+})();
 
 // ---- Snap ------------------------------------------------------------------
 // With Snap ticked (Ken, 20 Nov 2026), a shape being drawn, moved or sized lines
@@ -11899,11 +11948,19 @@ function ogeSnapResize(row, drag, p, g, ev) {
 // never the middle (Ken, 9 Dec 2026). `row` has already been drawn to the pointer once, which
 // settles that way. Only across or up and down; Ctrl, which holds the middle, is
 // left alone.
+//
+// A ridge at 45° (Ken, 13 Dec 2026) has no one way it runs, so its end lines up
+// with the lines at right angles to the line it was started on: drawn from the
+// top edge of a cell, its end stops on an up-and-down line, such as the cell's
+// side, and drawn from a side, on an across line. Started on no line, or where
+// two cross, its end lines up with whichever line is nearer, either way. The
+// end slides along the ridge's own 45° to meet the line, so the ridge keeps its
+// angle.
 function ogeSnapLineEnd(row, drag, p, g, ev) {
   if (ev.ctrlKey || ev.metaKey) return p;
   const m = ogeToModel(row, g);
   const axis = (m.ang === 0) ? 'x' : (m.ang === 90) ? 'y' : null;
-  if (!axis) return p;
+  if (!axis) return ogeSnapDiagonalEnd(drag, p, g);
   const L = ogeDragLines(drag, g), tol = ogeSnapTol(g, p);
   const lines = axis === 'x' ? L.xs : L.ys, elines = axis === 'x' ? L.ex : L.ey;
   const v = p[axis];
@@ -11912,6 +11969,31 @@ function ogeSnapLineEnd(row, drag, p, g, ev) {
   if (!pick) return p;
   ogeGuides.push({ axis, at: pick.at, kind: pick.kind });
   return { ...p, [axis]: pick.to };
+}
+function ogeSnapDiagonalEnd(drag, p, g) {
+  const f = drag.fixed;
+  if (!f) return p;
+  const deg = Math.round(Math.atan2(p.y - f.y, p.x - f.x) / (Math.PI / 4)) * 45;
+  const ux = Math.cos(deg * Math.PI / 180), uy = Math.sin(deg * Math.PI / 180);
+  if (Math.abs(ux) < 0.5 || Math.abs(uy) < 0.5) return p;      // not on a diagonal
+  const t = (p.x - f.x) * ux + (p.y - f.y) * uy;                // how far the end reaches
+  const end = { x: f.x + t * ux, y: f.y + t * uy };
+  // Started on one line: the lines across it. On none, or on two: either way.
+  const from = [...new Set((drag.startGuides || []).map(gd => gd.axis))];
+  const axes = from.length === 1 ? [from[0] === 'x' ? 'y' : 'x'] : ['x', 'y'];
+  const L = ogeDragLines(drag, g), tol = ogeSnapTol(g, end);
+  let best = null;
+  for (const axis of axes) {
+    const s = ogeNearer(ogeSnapShift([end[axis]], axis === 'x' ? L.xs : L.ys, tol, 'middle'),
+                        ogeSnapShift([end[axis]], axis === 'x' ? L.ex : L.ey, tol, 'edge'));
+    if (!s) continue;
+    const t2 = (end[axis] + s.d - f[axis]) / (axis === 'x' ? ux : uy);
+    if (!(t2 > 0)) continue;                                    // the line is behind the start
+    if (!best || Math.abs(s.d) < Math.abs(best.s.d)) best = { s, axis, t2 };
+  }
+  if (!best) return p;
+  ogeGuides.push({ axis: best.axis, at: best.s.at, kind: best.s.kind });
+  return { x: f.x + best.t2 * ux, y: f.y + best.t2 * uy };
 }
 
 // Drawing a ridge or support: where its first end goes. The point pressed lines
@@ -11922,9 +12004,13 @@ function ogeSnapLineEnd(row, drag, p, g, ev) {
 // Worked out before the new shape exists, so it can't line up with itself.
 // Returns the point and the dashed lines that go with it, which stay up for the
 // whole of the drawing gesture.
-function ogeSnapDrawStart(p, g, ev) {
+//
+// The same point, worked out as the pointer moves with a shape armed, is where
+// a rectangle's, circle's or bump's middle will be placed (Ken, 13 Dec 2026).
+// `drag` keeps the lines from one pointer move to the next.
+function ogeSnapDrawStart(p, g, ev, drag = { snapFrom: [] }) {
   if (!ogeSnapOn(ev)) return { p, guides: [] };
-  const L = ogeDragLines({ snapFrom: [] }, g), tol = ogeSnapTol(g, p);
+  const L = ogeDragLines(drag, g), tol = ogeSnapTol(g, p);
   const q = { ...p }, guides = [];
   for (const axis of ['x', 'y']) {
     const lines = axis === 'x' ? L.xs : L.ys, elines = axis === 'x' ? L.ex : L.ey;
@@ -12714,14 +12800,21 @@ function ogeSyncHandles() {
   }
 
   // Snap: the lines lined up with, drawn right across the keyguard, each with
-  // a label saying what it is.
-  if (ogeDrag && ogeGuides.length) {
+  // a label saying what it is. With a shape armed and nothing pressed yet, the
+  // lines the point under the pointer lines up with, and a ring on that point.
+  const aiming = !ogeDrag && ogeHover && ogeDrawing && ogeDrawing !== 'arc';
+  const shown = ogeDrag ? ogeGuides : aiming ? ogeHover.guides : [];
+  if (aiming && shown.length) {
+    const q = ogeProject(ogeHover.x, ogeHover.y, g.topZ, rect);
+    ogeOverlay.appendChild(ogeEl('circle', { class: 'oge-aim', cx: q.x + ox, cy: q.y + oy, r: 4 }));
+  }
+  if (shown.length) {
     const b = ogeSnapLines().box;
     const x0 = b ? b.min.x : -g.owm / 2 - 20, x1 = b ? b.max.x : g.owm / 2 + 20;
     const y0 = b ? b.min.y : -g.ohm / 2 - 20, y1 = b ? b.max.y : g.ohm / 2 + 20;
-    const names = (ogeDrag.lines && ogeDrag.lines.names) || ogeSnapLines().names;
+    const names = (ogeDrag && ogeDrag.lines && ogeDrag.lines.names) || ogeSnapLines().names;
     const seen = new Set();
-    for (const gd of ogeGuides) {
+    for (const gd of shown) {
       const key = `${gd.axis}|${gd.at.toFixed(3)}`;
       if (seen.has(key)) continue;          // the same line, met twice
       seen.add(key);
@@ -12781,6 +12874,7 @@ function ogeRender() {
   }
   const key = `${g.unit}|${g.origin}|${g.sw}|${g.sh}`;
   if (key !== ogeGeomKey) ogeGeomKey = key;
+  ogeHoverDrag = null;      // the shapes, or the keyguard, may have changed the lines
 
   ogeBuildShapes(g);
   ogeOverlay.classList.add('on');
@@ -13051,10 +13145,11 @@ viewport.addEventListener('pointerdown', ev => {
   let p = ogePlanePoint(ev, g);   // let: drawing a ridge or support lines it up
   if (!p) return;
 
-  // + Ridge was pressed: this press draws one, wherever it lands — even on top
-  // of an opening. It starts life as the standard 10 mm horizontal ridge with
-  // its left end where the button went down, which is exactly what a click
-  // leaves behind; a drag then swings and stretches it from that point.
+  // Any shape armed: this press places one, wherever it lands — even on top of
+  // an opening.
+  // A ridge starts life as the standard 10 mm horizontal ridge with its left
+  // end where the button went down, which is exactly what a click leaves
+  // behind; a drag then swings and stretches it from that point.
   // + Rounded corner was pressed: a press on a ringed corner rounds it, at
   // 2 mm, and a drag from there sets how much. A press anywhere else does
   // nothing and leaves the button armed — the rings show where to aim.
@@ -13077,6 +13172,36 @@ viewport.addEventListener('pointerdown', ev => {
       kind: 'arc-radius', idx, g, start: p, model: ogeToModel(row, g),
       moved: false, pushed: true, draw: { x: ev.clientX, y: ev.clientY },
     });
+    return;
+  }
+
+  // A rectangle, circle or bump armed: this press places one, its middle where
+  // the press lands (lined up first, as the pointer showed while it moved), at
+  // its usual size — a 10 mm rectangle with 2 mm corners, a 10 mm circle, a
+  // 4 mm bump. Its handles then size it. Until the button comes up the press
+  // goes on as a move, so a drag slides the new shape into place and lines it
+  // up as any move does.
+  if (ogeDrawing === 'r' || ogeDrawing === 'c' || ogeDrawing === 'bump') {
+    const kind = ogeDrawing;
+    ogeSetDrawing(null);
+    const first = ogeSnapDrawStart(p, g, ev);
+    p = first.p;
+    ogePush();
+    const row = ogeNewShape(kind, g);
+    ogeFromModel(row, { ...ogeToModel(row, g), cx: p.x, cy: p.y }, g);
+    ogeRoundRow(row, g);
+    ogState.screen.rows.push(row);
+    const idx = ogState.screen.rows.length - 1;
+    ogeSel = new Set([idx]);
+    ogeRender();
+    ogeStart(ev, {
+      kind: 'move', g, start: p, moved: false, pushed: true, hit: idx,
+      from: [{ i: idx, model: ogeToModel(row, g) }], draw: { x: ev.clientX, y: ev.clientY },
+    });
+    // Shown until the shape moves off them; a click keeps them, for its names.
+    ogeGuides = first.guides.map(gd =>
+      ({ ...gd, label: ogeGuideLabel(first.names, gd.axis, gd.at, gd.kind) }));
+    ogeSyncHandles();
     return;
   }
 
@@ -13217,14 +13342,42 @@ viewport.addEventListener('pointermove', ev => {
     if (c !== ogeHotCorner) { ogeHotCorner = c; ogeSyncHandles(); }
     return;
   }
+  // Any other shape armed: show where a press would place it, lined up.
+  if (!ogeDrag && ogeDrawing && ogeLive()) { ogeAimAt(ev); return; }
   ogeDragMove(ev);
 });
+viewport.addEventListener('pointerleave', () => {
+  if (!ogeHover) return;
+  ogeHover = null;
+  ogeHoverLast = null;
+  ogeSyncHandles();
+});
+
+// A shape armed and nothing pressed: where a press at the pointer would place
+// it, after Snap, and the lines that point lines up with, labeled.
+function ogeAimAt(ev) {
+  const g = ogeGeom();
+  const p = g ? ogePlanePoint(ev, g) : null;
+  ogeHoverLast = { clientX: ev.clientX, clientY: ev.clientY };
+  if (!p) { ogeHover = null; ogeSyncHandles(); return; }
+  if (!ogeHoverDrag) ogeHoverDrag = { snapFrom: [] };
+  const s = ogeSnapDrawStart(p, g, ev, ogeHoverDrag);
+  ogeHover = { x: s.p.x, y: s.p.y,
+               guides: s.guides.map(gd => ({ ...gd, label: ogeGuideLabel(s.names, gd.axis, gd.at, gd.kind) })) };
+  ogeSyncHandles();
+}
 
 // Pressing or letting go of Shift or Ctrl mid-drag changes the shape at once,
 // as in PowerPoint, without waiting for the mouse to move again.
 // Alt too, which lets go of Snap for as long as it is held; it is kept from the
 // browser, which would otherwise move to its own menu when Alt is let go.
 function ogeDragKeys(e) {
+  // A shape armed, not yet placed: Alt lets go of Snap for the point too.
+  if (!ogeDrag && e.key === 'Alt' && ogeHoverLast && ogeDrawing && ogeDrawing !== 'arc' && ogeLive()) {
+    e.preventDefault();
+    ogeAimAt({ ...ogeHoverLast, altKey: e.type === 'keydown' });
+    return;
+  }
   if (!ogeDrag || !ogeDrag.last || !['Shift', 'Control', 'Meta', 'Alt'].includes(e.key)) return;
   if (e.key === 'Alt') e.preventDefault();
   ogeDragMove({ ...ogeDrag.last, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey,
@@ -13334,8 +13487,9 @@ function ogeEndDrag(ev) {
       return;
     }
     // A Ctrl-click that made copies but never moved them: the copies are real,
-    // so they stand — commit them rather than leave the keyguard behind.
-    if (pushed) { ogeCommit(g); return; }
+    // so they stand — commit them rather than leave the keyguard behind. So
+    // does a shape placed by a click, along with the lines it was placed on.
+    if (pushed) { ogeCommit(g, guides); return; }
     ogeUpdateBar();
     return;
   }
@@ -13347,28 +13501,16 @@ viewport.addEventListener('pointercancel', ogeEndDrag);
 
 // ---- Toolbar actions -----------------------------------------------------
 // A new opening arrives at the size Ken specified — 10 mm square with a 2 mm
-// corner, or 10 mm across for a circle — converted into whatever unit the
-// clinician is working in, and dropped in the middle of the screen. If that
-// spot is taken it steps aside, so adding several in a row leaves a readable
-// staircase instead of one shape hiding four others.
-function ogeAdd(shape) {
-  const g = ogeGeom();
-  if (!g) return;
-  ogePush();
+// corner, or 10 mm across for a circle; a bump 4 mm across — converted into
+// whatever unit the clinician is working in. Where it goes is the press that
+// placed it (see pointerdown); here it is at the screen's corner.
+function ogeNewShape(shape, g) {
   const mm = v => v * g.perMM;
-  let cx = g.sw / 2, cy = g.sh / 2;
-  const taken = () => ogState.screen.rows.some(r =>
-    Math.abs(r.x - cx) < g.step && Math.abs(r.y - cy) < g.step);
-  for (let n = 0; n < 40 && taken(); n++) { cx += mm(3); cy += mm(3); }
-  const row = shape === 'c'
-    ? { id: 0, shape: 'c', h: mm(10), w: 0, cr: 0, x: cx, y: cy }
+  return shape === 'c'
+    ? { id: 0, shape: 'c', h: mm(10), w: 0, cr: 0, x: 0, y: 0 }
     : shape === 'bump'
-    ? { id: 0, shape: 'bump', h: mm(OG_BUMP_MM), w: 0, cr: 0, x: cx, y: cy }
-    : { id: 0, shape: 'r', h: mm(10), w: mm(10), cr: mm(2), x: cx, y: cy };
-  ogeRoundRow(row, g);
-  ogState.screen.rows.push(row);
-  ogeSel = new Set([ogState.screen.rows.length - 1]);
-  ogeCommit(g);
+    ? { id: 0, shape: 'bump', h: mm(OG_BUMP_MM), w: 0, cr: 0, x: 0, y: 0 }
+    : { id: 0, shape: 'r', h: mm(10), w: mm(10), cr: mm(2), x: 0, y: 0 };
 }
 
 function ogeDelete() {
@@ -13390,9 +13532,9 @@ function ogeDelete() {
 
 // What Add does with each shape, said on the button.
 const OGE_ADD_TIPS = {
-  r: 'A rectangle 10 mm across appears in the middle of the screen',
-  c: 'A circle 10 mm across appears in the middle of the screen',
-  bump: 'A bump 4 mm across appears in the middle of the screen',
+  r: 'Then click on the keyguard for a rectangle 10 mm across, centered where you click; drag its handles to size it',
+  c: 'Then click on the keyguard for a circle 10 mm across, centered where you click; drag its handles to size it',
+  bump: 'Then click on the keyguard for a bump 4 mm across, centered where you click; drag its handles to size it',
   ridge: 'Then click on the keyguard for a 10 mm ridge, or drag to draw one',
   support: 'Then click on the keyguard for a 10 mm support, or drag to draw one across an opening',
   arc: 'Then click one of the ringed square corners to round it, or drag from it to set how much',
@@ -13405,9 +13547,8 @@ document.getElementById('oge-shape').addEventListener('change', () => {
 document.getElementById('oge-add').addEventListener('click', () => {
   const kind = document.getElementById('oge-shape').value;
   if (ogeDrawing) { ogeSetDrawing(null); return; }     // pressed again: stand down
-  if (kind === 'r' || kind === 'c' || kind === 'bump') { ogeAdd(kind); return; }
   if (!ogeGeom()) return;
-  if (kind === 'ridge' || kind === 'support') { ogeSetDrawing(kind); return; }
+  if (kind !== 'arc') { ogeSetDrawing(kind); return; }
   if (!ogeCorners().length) {
     // Said for a moment, then the footer goes back to what it was saying —
     // usually that the changes aren't saved yet, which must not be lost.

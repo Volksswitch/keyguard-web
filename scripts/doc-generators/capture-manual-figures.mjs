@@ -100,6 +100,9 @@ await page.click('#openings-btn');
 await sleep(1500);
 await page.selectOption('#oge-shape', 'r');
 await page.click('#oge-add');
+// Add arms the shape; a click on the keyguard places it (release 147).
+{ const vb = await page.locator('#viewport').boundingBox();
+  await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2); }
 await settled(1500);
 await shot('um-byeye.png', await box('#viewport'));
 await page.click('#openings-tabs [data-tab="table"]');

@@ -6,7 +6,7 @@
 // the middle of the command bar, by eye. That warning makes the window tall enough to cover
 // the middle of the keyguard, so the lesson drags it down by its title first, as a clinician
 // would, and back up before the table tab, which is taller still.
-import { addShape, all, click, view, openOpenings, closeOpenings, drag, atView, sleep } from '../helpers.mjs';
+import { addShape, clickAt, all, click, view, openOpenings, closeOpenings, drag, atView, sleep } from '../helpers.mjs';
 import { RTP, showScreenshot } from './t3-open-ready-to-print.mjs';
 
 // Drags the Custom Shapes window by its title so its top edge is at `top` (a share of the
@@ -42,14 +42,14 @@ export default {
     { before: movePanel(0.9), highlight: '#openings-title',
       page: "If the window is in the way, drag it by its title.",
       say: "The window is in the way, so drag it by its title, down out of the way." },
-    { before: addShape('r'), ringBox: atView(0.5, 0.5, 70, 70),
-      page: "Choose Rectangle in the list, then click Add. A new opening appears in the middle.",
-      say: "Say the learner needs the middle of the command bar too. Choose Rectangle in the list, then click Add. A new opening " +
-           "appears in the middle of the screen." },
-    { before: drag([0.5, 0.5], TO), ringBox: atView(...TO, 90, 50),
-      page: "Drag it over the button, then drag its white handles to fit it.",
-      say: "Drag it over the button, and the keyguard is re-cut when you let go. Drag its white handles to " +
-           "fit it to the button. An opening the design already has moves the same way." },
+    { before: addShape('r'), ringBox: atView(...TO, 90, 50),
+      page: "Choose Rectangle in the list, then click Add.",
+      say: "Say the learner needs the middle of the command bar too. Choose Rectangle in the list, then click Add." },
+    { before: clickAt(TO), ringBox: atView(...TO, 90, 50),
+      page: "Click the middle of the button, then drag the opening's white handles to fit it.",
+      say: "Click on the keyguard, in the middle of the button. A new opening appears there, and the keyguard is " +
+           "re-cut. Drag its white handles to fit it to the button. To move an opening, this one or one the design " +
+           "already has, drag it." },
     { before: all(movePanel(0.06), click('#openings-tabs [data-tab="table"]')), highlight: '#og-screen',
       page: "On the pixels or millimeters tab, check it or type it exactly.",
       say: "On the pixels or millimeters tab, each opening is a row of numbers, to check it or type it " +
