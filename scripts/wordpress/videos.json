@@ -184,12 +184,12 @@
       "signature": "789386c7d49738e66708e8da05ac87ec0a3f7d8d04d9a109b2b2f54e880182a4",
       "seconds": 62,
       "video": {
-        "id": 26152,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-3-2-Placing-Openings-by-Eye-1.mp4"
+        "id": 26261,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-3-2-Placing-Openings-by-Eye.mp4"
       },
       "guide": {
-        "id": 26153,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-3-2-Placing-Openings-by-Eye-Guide-1.pdf"
+        "id": 26262,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-3-2-Placing-Openings-by-Eye-Guide.pdf"
       },
       "page": {
         "id": 24634,
@@ -683,9 +683,9 @@
     "url": "https://volksswitch.org/wp-content/uploads/2026/12/Learning-the-Keyguard-Designer.pdf"
   },
   "guideBook": {
-    "signature": "defd053bb41f39d62e8b58c2ce2c6bfe59e058e86302ed043320201ff67610eb",
-    "id": 26247,
-    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides.pdf"
+    "signature": "8fab5a2134fd19a273c09047a11434c5dbbc1c5b08f0392447d39381d4b5ed51",
+    "id": 26263,
+    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides-1.pdf"
   },
   "oldCopies": []
 }
