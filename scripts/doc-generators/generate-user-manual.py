@@ -396,16 +396,19 @@ d.table(['Move', 'What it does'], [
     ['Ctrl + drag', 'Leaves a copy behind and drags the copy.'],
     ['Shift + Ctrl + drag', 'Makes a copy and moves the copy in a straight line'],
     ['Snap', "Tick Snap and, as you draw, move or size a shape, it lines up with the middle or the "
-     "edges of the screen, the grid or another opening, and with the edges of a keyguard frame’s "
+     "edges of the screen, the grid or another opening, with the lines between the grid’s columns "
+     "and rows, and with the edges of a keyguard frame’s "
      "opening for the keyguard and the outside of a keyguard made for a frame. When you move a "
      "shape, any part of it can line up with any of those lines: its middle, any edge, or a "
      "ridge’s or support’s ends. When you size it by a handle, only the edge or end you are "
      "dragging lines up, so a support can stop exactly at an opening's wall. A dashed line shows "
      "what it lined up with, and its label says what that line is; the nearest line wins. A shape "
      "lined up with the screen or the grid stays on that line if you later change the tablet, the "
-     "padding or the bars. Dragging it off the line, nudging it or typing a number lets go. Lining "
+     "padding or the bars. One lined up with a line between the grid’s columns or rows keeps its "
+     "share of the grid, such as 1/4 of the way across, even if you change the number of columns or "
+     "rows. Dragging it off the line, nudging it or typing a number lets go. Lining "
      "up with the grid needs version 99 or later of the keyguard designer file, and with its "
-     "edges version 100."],
+     "edges and the lines between its columns and rows version 100."],
     ['Alt + drag', 'Places the shape freely, without snapping.'],
     ['Arrow keys', 'Nudge the selection 1 mm. Hold Shift for 10 mm.'],
     ['Handles', "Drag one to resize an opening or a bump, or drag a ridge's or support's end to lengthen, shorten or "

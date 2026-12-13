@@ -96,7 +96,7 @@ d.table(['Move', 'What it does'], [
     ['Drag', 'Move what you drag. Dragging anywhere else turns the keyguard.'],
     ['Shift + drag', 'Keep to a straight line.'],
     ['Ctrl + drag', 'Leave a copy behind and drag the copy.'],
-    ['Snap, Alt + drag', 'Tick Snap to line shapes up with the screen, grid, other openings and the edges '
+    ['Snap, Alt + drag', 'Tick Snap to line shapes up with the screen, grid, lines between cells, other openings and the edges '
      'where a keyguard meets its frame; '
      'a label names the line. Alt places one freely.'],
     ['Arrow keys', 'Nudge 1 mm. Hold Shift for 10 mm.'],
