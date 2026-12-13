@@ -2,6 +2,7 @@
 
     python scripts/wordpress/publish-rtp-files.py            # dry run: previews, changes nothing
     python scripts/wordpress/publish-rtp-files.py --apply    # do it
+    add --laser-cut for the ready-to-cut pages ("publish the ready-to-cut files")
 
 Trigger phrase: "publish the ready-to-print files". Run "build the ready-to-print files"
 first: this publishes what that made (its build-record.json in the collection's "Keyguard
@@ -34,6 +35,12 @@ REPEATABLE. scripts/wordpress/rtp-files.json records every uploaded file with a
 fingerprint of its contents, so a later run uploads only files that changed and lists the
 copies they replace as old copies to delete.
 
+LASER-CUT (--laser-cut, Ken, 13 Dec 2026): the same for the four ready-to-cut case pages,
+from "build the ready-to-cut files" (the collection's "Laser-cut pictures" folder): an SVG
+and a picture in every cell ("SVG / image"), media folders "Ready to Laser Cut Designs >
+<tablet> > <case>", file names ending "-laser-cut", its own record (rtc-files.json). These
+pages never had print-cost or frame columns, so only their tables change.
+
 ORDER (--apply): back up each page's text; upload; save each page; check every link on the
 14 pages downloads and points at the design its row names; only then delete old copies.
 """
@@ -44,16 +51,28 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wp  # noqa: E402
 
 APPLY = '--apply' in sys.argv
+LASER = '--laser-cut' in sys.argv
 OD = os.environ['OneDrive']
 COLLECTION = os.environ.get('RTP_NEW') or os.path.join(OD, 'Desktop', 'ready_to_print_designs (no openings files)')
-RECORD = os.path.join(COLLECTION, 'Keyguard pictures', 'build-record.json')
-STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rtp-files.json')
-BACKUP = os.path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'RTP website backup ' + datetime.date.today().isoformat())
-PREVIEW = os.path.join(tempfile.gettempdir(), 'rtp-publish')
+RECORD = os.path.join(COLLECTION, 'Laser-cut pictures' if LASER else 'Keyguard pictures', 'build-record.json')
+HERE = os.path.dirname(os.path.abspath(__file__))
+STATE = os.path.join(HERE, 'rtc-files.json' if LASER else 'rtp-files.json')
+OTHER_STATE = os.path.join(HERE, 'rtp-files.json' if LASER else 'rtc-files.json')
+BACKUP = os.path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', ('RTC' if LASER else 'RTP') + ' website backup ' + datetime.date.today().isoformat())
+PREVIEW = os.path.join(tempfile.gettempdir(), 'rtc-publish' if LASER else 'rtp-publish')
 BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
-RTP_FOLDER = 83   # Volks-Devices > Customizable, 3D Printable Keyguard > Ready to Print Keyguard Designs
-STL_MIME = 'application/vnd.ms-pki.stl'
+RTP_FOLDER = 86 if LASER else 83   # ... Customizable, 3D Printable Keyguard > Ready to Laser Cut / Ready to Print Keyguard Designs
+# Swept for old copies once the pages point at the new files. The laser-cut pages also showed two
+# SEYMAC pictures kept in the Ready to Print folder; files any page still uses are never deleted.
+SWEEP = [86, 83] if LASER else [83]
+KIND, FILE_EXT, FILE_MIME = ('SVG', '.svg', 'image/svg+xml') if LASER else ('STL', '.stl', 'application/vnd.ms-pki.stl')
+SUFFIX = '-laser-cut' if LASER else ''
 
+CASE_PAGES_LC = {11421: ('iPad 7,8,9', 'Fintie'), 12810: ('iPad 7,8,9', 'Rug-Ed'), 11501: ('iPad 7,8,9', 'LTROP'),
+                 11511: ('iPad 7,8,9', 'SEYMAC')}
+# Designs the collection has that a page deliberately has no row for: they are left out, not an error.
+# The laser-cut pages keep their 24 rows, without Proloquo and LWFL-VI (Ken, 13 Dec 2026).
+LEAVE_OUT = {'proloquo', 'lwflvi'} if LASER else set()
 CASE_PAGES = {
     9661: ('iPad 7,8,9', 'Fintie'), 12803: ('iPad 7,8,9', 'Rug-Ed'), 9670: ('iPad 7,8,9', 'LTROP'),
     19625: ('iPad 7,8,9', 'SP LTROP'), 9681: ('iPad 7,8,9', 'SUPCASE'), 9692: ('iPad 7,8,9', 'SEYMAC'),
@@ -168,7 +187,7 @@ def write_table(rows, heading, links):
             out.append(f'<td style="width: 18%; {S}">{r["layout"]}</td>')
             for m in ms:
                 got = links.get((i + k, m))
-                body = (f'<a href="{got[0]}">STL</a> / <a href="{got[1]}">image</a>' if got else r['cells'][m])
+                body = (f'<a href="{got[0]}">{KIND}</a> / <a href="{got[1]}">image</a>' if got else r['cells'][m])
                 out.append(f'<td style="width: {mw}%; {S}">{body}</td>')
             out.append('</tr>')
         i += span
@@ -224,7 +243,7 @@ EDITS = {
 
 def web_name(design, method, ext):
     tablet, case, layout = design.split(' - ', 2)
-    return re.sub(r'[^A-Za-z0-9]+', '-', f'{TABLET_CODE[tablet]} {case} {layout} {method}').strip('-') + ext
+    return re.sub(r'[^A-Za-z0-9]+', '-', f'{TABLET_CODE[tablet]} {case} {layout} {method}').strip('-') + SUFFIX + ext
 
 
 def sha1(path):
@@ -240,6 +259,8 @@ def public(url, method='GET'):
 
 def main():
     record = json.load(open(RECORD, encoding='utf-8'))
+    for r in record:                     # older records name the file "stl"
+        r.setdefault('file', r.get('stl') or r.get('svg'))
     made = {(r['design'], r['method']): r for r in record if r['ok']}
     state = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'uploaded': {}, 'oldCopies': []}
     save_state = lambda: json.dump(state, open(STATE, 'w', encoding='utf-8'), indent=1)
@@ -247,7 +268,7 @@ def main():
 
     # ---- plan every page: rows matched to designs, the new table, the text edits ----
     plans = {}
-    for pid, (tablet, case) in CASE_PAGES.items():
+    for pid, (tablet, case) in (CASE_PAGES_LC if LASER else CASE_PAGES).items():
         page = wp.call('GET', f'/wp/v2/pages/{pid}?context=edit&_fields=id,title,content,link')
         raw = page['content']['raw']
         tables = [t for t in re.findall(r'<table.*?</table>', raw, re.S) if 'AAC App' in t]
@@ -274,7 +295,7 @@ def main():
                 links[(i, m)] = (d, m)
                 need.append((d, m))
         for key, d in designs.items():
-            if key not in seen:
+            if key not in seen and key not in LEAVE_OUT:
                 problems.append(f'design "{d}" has no row on the page')
         if set(heading) != {m for (d, m) in made if d.startswith(f'{tablet} - {case} - ')}:
             problems.append(f'the page offers {sorted(heading)}, the build made {sorted({m for (d, m) in made if d.startswith(f"{tablet} - {case} - ")})}')
@@ -297,7 +318,7 @@ def main():
     for p in plans.values():
         for d, m in p['need']:
             r = made[(d, m)]
-            for local, ext, mime in ((r['stl'], '.stl', STL_MIME), (r['png'], '.png', 'image/png')):
+            for local, ext, mime in ((r['file'], FILE_EXT, FILE_MIME), (r['png'], '.png', 'image/png')):
                 rel = os.path.relpath(local, COLLECTION)
                 have = state['uploaded'].get(rel)
                 if have and have['sha1'] == sha1(local):
@@ -307,7 +328,7 @@ def main():
     print(f'\n{len(todo)} files to upload, {len(urls)} already on the site unchanged')
     if not APPLY:
         for p_id, p in plans.items():          # previews show placeholder addresses for new files
-            links = {k: tuple(urls.get(made[v][x], f'(new {web_name(*v, e)})') for x, e in (('stl', '.stl'), ('png', '.png')))
+            links = {k: tuple(urls.get(made[v][x], f'(new {web_name(*v, e)})') for x, e in (('file', FILE_EXT), ('png', '.png')))
                      for k, v in p['links'].items()}
             content = p['after_edits'].replace(p['table'], write_table(p['rows'], p['heading'], links))
             open(os.path.join(PREVIEW, 'preview', f'{p_id}.html'), 'w', encoding='utf-8').write(
@@ -338,7 +359,7 @@ def main():
     # ---- save the pages ----
     expected = {}
     for pid, p in plans.items():
-        links = {k: (urls[made[v]['stl']], urls[made[v]['png']]) for k, v in p['links'].items()}
+        links = {k: (urls[made[v]['file']], urls[made[v]['png']]) for k, v in p['links'].items()}
         content = p['after_edits'].replace(p['table'], write_table(p['rows'], p['heading'], links))
         if content != p['raw']:
             wp.call('POST', f'/wp/v2/pages/{pid}', {'content': content})
@@ -357,7 +378,7 @@ def main():
         page_html = html.unescape(body.decode('utf-8', 'replace'))
         for (i, m), (stl, png) in links.items():
             d, _ = p['links'][(i, m)]
-            for u, ext in ((stl, '.stl'), (png, '.png')):
+            for u, ext in ((stl, FILE_EXT), (png, '.png')):
                 if u not in page_html:
                     bad.append(f'{p["page"]["title"]["raw"]}: {d} {m} link missing from the page')
                 stem = os.path.splitext(web_name(d, m, ext))[0].lower()
@@ -397,13 +418,17 @@ def main():
                 break
             pg += 1
     live |= {v['url'] for v in state['uploaded'].values()}
-    media, pg = [], 1
-    while True:
-        got = wp.call('GET', f'/wp/v2/media?media_folder={RTP_FOLDER}&per_page=100&page={pg}&_fields=id,source_url,title,mime_type')
-        media += got
-        if len(got) < 100:
-            break
-        pg += 1
+    if os.path.exists(OTHER_STATE):      # the other collection's files are never old copies of this one
+        live |= {v['url'] for v in json.load(open(OTHER_STATE, encoding='utf-8'))['uploaded'].values()}
+    media = []
+    for folder in SWEEP:
+        pg = 1
+        while True:
+            got = wp.call('GET', f'/wp/v2/media?media_folder={folder}&per_page=100&page={pg}&_fields=id,source_url,title,mime_type')
+            media += got
+            if len(got) < 100:
+                break
+            pg += 1
     known = {m['id'] for m in state['oldCopies']}
     for m in media:
         if m['source_url'] not in live and m['mime_type'] != 'application/zip' and m['id'] not in known:

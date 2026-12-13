@@ -21,7 +21,14 @@
 // app and layout ("max rails", "(merged)" and LWFL-VI use their plain layout's picture).
 // A design with no screenshot, or two, stops the run before anything is made.
 //
-// Usage: node scripts/build-rtp-files.mjs [--only <text>] [--workers N] [--pictures-only] [--plan]
+// LASER-CUT (--laser-cut, Ken, 13 Dec 2026): the same for the website's ready-to-cut pages.
+// One SVG for each mounting method the laser-cut case page offers, made as the app's Export
+// SVG makes it (type_of_keyguard "Laser-Cut", generate "first layer for SVG/DXF file"), and
+// a picture of each, drawn the same way:
+//   <collection>\SVG files\<tablet>\<case>\<design> - <mounting method>.svg
+//   <collection>\Laser-cut pictures\<tablet>\<case>\<design> - <mounting method>.png
+//
+// Usage: node scripts/build-rtp-files.mjs [--laser-cut] [--only <text>] [--workers N] [--pictures-only] [--plan]
 //   --plan           list what would be made and from which screenshot; makes nothing
 //   --only <text>    only designs whose name contains <text>
 //   --pictures-only  re-draw the pictures from STL files already made
@@ -48,7 +55,36 @@ if (!isMainThread) {
     const log = [];
     try {
       let stl;
-      if (job.reuse) stl = new Uint8Array(fs.readFileSync(job.stl));
+      if (job.laser) {
+        let svg;
+        if (job.reuse) svg = fs.readFileSync(job.file, 'utf8');
+        else {
+          const oscad = await createOpenSCAD({ print: t => log.push(t), printErr: t => log.push(t) });
+          const inst = oscad.getInstance();
+          addFonts(inst);
+          inst.FS.writeFile('/keyguard.scad', read(job.scad));
+          inst.FS.writeFile('/keyguard.json', read(job.json));
+          inst.FS.writeFile('/openings_and_additions.txt', read(job.oa));
+          const rc = inst.callMain(['/keyguard.scad', '-o', '/out.svg', '--backend=Manifold',
+            '-p', '/keyguard.json', '-P', job.preset,
+            '-D', 'fudge=0.05', '-D', 'ff=0.05', '-D', 'extend_through_cuts="yes"',
+            '-D', 'include_screenshot="no"', '-D', 'echo_dims="yes"',
+            '-D', `mounting_method="${job.mounting}"`, '-D', `embed_magnets="${job.magnets}"`,
+            '-D', 'type_of_keyguard="Laser-Cut"', '-D', 'generate="first layer for SVG/DXF file"']);
+          if (rc !== 0) throw new Error('OpenSCAD exited with code ' + rc);
+          svg = Buffer.from(inst.FS.readFile('/out.svg')).toString('utf8');
+          fs.mkdirSync(path.dirname(job.file), { recursive: true });
+          fs.writeFileSync(job.file, svg);
+        }
+        const dimsLine = log.find(l => l.includes('__KG_DIMS__')) || (job.dimsLine ?? '');
+        const num = k => { const m = dimsLine.match(new RegExp(`(?:^|[\\s,(])${k}\\s*=\\s*(-?\\d+(?:\\.\\d+)?(?:e-?\\d+)?)`)); return m ? +m[1] : null; };
+        const meta = outlineMap(svg, job.map);
+        meta.swm = num('swm'); meta.shm = num('shm'); meta.dimsLine = dimsLine;
+        parentPort.postMessage({ id: job.id, ok: true, meta,
+          warnings: log.filter(l => /WARNING|ERROR|\*{6}/.test(l) && !/__KG_DIMS__|Viewall and autocenter disabled/.test(l)).slice(0, 20) });
+        return;
+      }
+      if (job.reuse) stl = new Uint8Array(fs.readFileSync(job.file));
       else {
         const oscad = await createOpenSCAD({ print: t => log.push(t), printErr: t => log.push(t) });
         const inst = oscad.getInstance();
@@ -64,8 +100,8 @@ if (!isMainThread) {
         const rc = inst.callMain(args);
         if (rc !== 0) throw new Error('OpenSCAD exited with code ' + rc);
         stl = binarySTL(parseSTL(inst.FS.readFile('/out.stl')));
-        fs.mkdirSync(path.dirname(job.stl), { recursive: true });
-        fs.writeFileSync(job.stl, stl);
+        fs.mkdirSync(path.dirname(job.file), { recursive: true });
+        fs.writeFileSync(job.file, stl);
       }
       const dimsLine = log.find(l => l.includes('__KG_DIMS__')) || (job.dimsLine ?? '');
       const num = k => { const m = dimsLine.match(new RegExp(`(?:^|[\\s,(])${k}\\s*=\\s*(-?\\d+(?:\\.\\d+)?(?:e-?\\d+)?)`)); return m ? +m[1] : null; };
@@ -109,6 +145,41 @@ if (!isMainThread) {
       }
     }
     return tris;
+  }
+
+  // A laser-cut keyguard is a flat sheet: its outline, filled even-odd (the openings are
+  // holes), is the picture's plastic, at the acrylic's 3.175 mm. OpenSCAD writes SVG with
+  // y pointing down, so y is turned back to the model's way up here.
+  function outlineMap(svg, file) {
+    const loops = [];
+    for (const d of svg.matchAll(/\sd="([^"]*)"/g)) {
+      let cur = null;
+      for (const m of d[1].matchAll(/([MLZz])\s*(?:(-?[\d.e+-]+)[ ,]+(-?[\d.e+-]+))?/g)) {
+        if (m[1] === 'M') { cur = [[+m[2], -m[3]]]; loops.push(cur); }
+        else if (m[1] === 'L') cur.push([+m[2], -m[3]]);
+      }
+    }
+    const pts = loops.flat();
+    const x0 = Math.min(...pts.map(p => p[0])) - 2, y0 = Math.min(...pts.map(p => p[1])) - 2;
+    const nx = Math.ceil((Math.max(...pts.map(p => p[0])) + 2 - x0) / CELL), ny = Math.ceil((Math.max(...pts.map(p => p[1])) + 2 - y0) / CELL);
+    const top = new Float32Array(nx * ny).fill(0), thick = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) {
+      const y = y0 + (j + 0.5) * CELL, xs = [];
+      for (const L of loops) for (let k = 0; k < L.length; k++) {
+        const a = L[k], b = L[(k + 1) % L.length];
+        if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+      }
+      xs.sort((p, q) => p - q);
+      for (let k = 0; k + 1 < xs.length; k += 2) {
+        const ia = Math.max(0, Math.ceil((xs[k] - x0) / CELL - 0.5)), ib = Math.min(nx - 1, Math.floor((xs[k + 1] - x0) / CELL - 0.5));
+        for (let i = ia; i <= ib; i++) { top[j * nx + i] = 3.175; thick[j * nx + i] = 3.175; }
+      }
+    }
+    const out = Buffer.alloc(nx * ny * 8);
+    Buffer.from(top.buffer).copy(out, 0); Buffer.from(thick.buffer).copy(out, nx * ny * 4);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, out);
+    return { nx, ny, x0, y0, cell: CELL, zlo: 0, zhi: 3.175 };
   }
 
   // Seen from straight above: the height of the top surface at each pixel (the highest
@@ -156,7 +227,9 @@ if (!isMainThread) {
   const SCAD = path.join(NEW, 'keyguard.scad'), JSONF = path.join(NEW, 'keyguard.json');
   const OA = path.join(NEW, 'openings_and_additions.txt');
   const IMAGES = path.join(NEW, 'Image files');
-  const STL_DIR = path.join(NEW, 'STL files'), PIC_DIR = path.join(NEW, 'Keyguard pictures');
+  const LASER = argv.includes('--laser-cut');
+  const STL_DIR = path.join(NEW, LASER ? 'SVG files' : 'STL files'), PIC_DIR = path.join(NEW, LASER ? 'Laser-cut pictures' : 'Keyguard pictures');
+  const EXT = LASER ? '.svg' : '.stl', WHAT = LASER ? 'SVG files' : 'STL files';
   const WORK = path.join(os.tmpdir(), 'rtp-files');
   const WORKERS = +(opt('--workers') || 3);
   const ONLY = opt('--only');
@@ -173,6 +246,8 @@ if (!isMainThread) {
     'iPad 10,11': { 'ProCase': [SIT], 'AVAWO': [SHELF], 'SUPCASE': [SHELF], 'Andnary': [SHELF] },
     'iPad mini 6,7': { 'Fintie': [SIT], 'AVAWO': [SHELF], 'SUPCASE': [SHELF], 'Andnary': [SHELF] },
   };
+  // The laser-cut case pages (13 Dec 2026). Raised tabs can't be cut, so SEYMAC is slide-in tabs.
+  const METHODS_LC = { 'iPad 7,8,9': { 'Fintie': [SIT, MST], 'Rug-Ed': [SIT, MST], 'LTROP': [SIT, MST], 'SEYMAC': [SIT] } };
   const SETTING = { [SIT]: ['Slide-in Tabs', 'no'], [MST]: ['- none -', 'no'], [SHELF]: ['Shelf', 'no'],
                     [RT]: ['Raised Tabs', 'no'], [RTM]: ['Raised Tabs', 'yes'] };
 
@@ -200,13 +275,14 @@ if (!isMainThread) {
   }
 
   const sets = JSON.parse(fs.readFileSync(JSONF, 'utf8')).parameterSets;
-  const names = Object.keys(sets).filter(n => !ONLY || n.includes(ONLY));
+  const TABLE = LASER ? METHODS_LC : METHODS;
+  const names = Object.keys(sets).filter(n => (!ONLY || n.includes(ONLY)) && (!LASER || TABLE[n.split(' - ')[0]]?.[n.split(' - ')[1]]));
   const problems = [], jobs = [];
   const clean = s => s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
   for (const n of names) {
     const [tablet, kase, ...rest] = n.split(' - ');
     const layout = rest.join(' - ');
-    const methods = METHODS[tablet]?.[kase];
+    const methods = TABLE[tablet]?.[kase];
     if (!methods) { problems.push(`${n}: no mounting methods known for ${tablet} / ${kase}`); continue; }
     const key = appOf(layout) + ':' + layoutOf(layout);
     const shots = images[tablet]?.[key] || [];
@@ -214,27 +290,27 @@ if (!isMainThread) {
     for (const m of methods) {
       const base = clean(`${n} - ${m}`), id = jobs.length;
       jobs.push({ id, preset: n, method: m, mounting: SETTING[m][0], magnets: SETTING[m][1], shot: shots[0],
-        scad: SCAD, json: JSONF, oa: OA, reuse: PICTURES_ONLY,
-        stl: path.join(STL_DIR, tablet, kase, base + '.stl'), png: path.join(PIC_DIR, tablet, kase, base + '.png'),
+        scad: SCAD, json: JSONF, oa: OA, reuse: PICTURES_ONLY, laser: LASER,
+        file: path.join(STL_DIR, tablet, kase, base + EXT), png: path.join(PIC_DIR, tablet, kase, base + '.png'),
         map: path.join(WORK, id + '.bin') });
     }
   }
   if (problems.length) { console.error('STOPPING - nothing made:\n  ' + problems.join('\n  ')); process.exit(1); }
   if (argv.includes('--plan')) {   // what would be made, and from which screenshot; makes nothing
     const used = new Set(jobs.map(j => j.shot));
-    for (const j of jobs) console.log(`${path.relative(NEW, j.stl)}  <-  ${path.relative(IMAGES, j.shot)}`);
-    console.log(`${jobs.length} STL files and pictures from ${names.length} designs.`);
+    for (const j of jobs) console.log(`${path.relative(NEW, j.file)}  <-  ${path.relative(IMAGES, j.shot)}`);
+    console.log(`${jobs.length} ${WHAT} and pictures from ${names.length} designs.`);
     const unused = Object.values(images).flatMap(t => Object.values(t).flat()).filter(f => !used.has(f));
     if (unused.length && !ONLY) console.log('Screenshots no design uses:\n  ' + unused.map(f => path.relative(IMAGES, f)).join('\n  '));
     process.exit(0);
   }
   if (PICTURES_ONLY) {   // the screen's size comes from a render, so take it from the last run's record
     const prev = JSON.parse(fs.readFileSync(path.join(PIC_DIR, 'build-record.json'), 'utf8'));
-    const dl = Object.fromEntries(prev.map(r => [r.stl, r.dimsLine]));
-    for (const j of jobs) { if (!fs.existsSync(j.stl)) { console.error('STOPPING - no STL yet: ' + j.stl); process.exit(1); } j.dimsLine = dl[j.stl]; }
+    const dl = Object.fromEntries(prev.map(r => [r.file ?? r.stl, r.dimsLine]));
+    for (const j of jobs) { if (!fs.existsSync(j.file)) { console.error('STOPPING - not made yet: ' + j.file); process.exit(1); } j.dimsLine = dl[j.file]; }
   }
   fs.mkdirSync(WORK, { recursive: true });
-  say(`build the ready-to-print files: ${names.length} designs, ${jobs.length} ${PICTURES_ONLY ? 'pictures' : 'STL files and pictures'}, ${WORKERS} at a time`);
+  say(`build the ready-to-${LASER ? 'cut' : 'print'} files: ${names.length} designs, ${jobs.length} ${PICTURES_ONLY ? 'pictures' : WHAT + ' and pictures'}, ${WORKERS} at a time`);
 
   const results = new Array(jobs.length);
   let next = 0, done = 0; const t0 = Date.now();
@@ -267,14 +343,14 @@ if (!isMainThread) {
   const drawn = JSON.parse(py.stdout);
   for (const j of jobs) fs.rmSync(j.map, { force: true });
 
-  const record = jobs.map(j => ({ design: j.preset, method: j.method, stl: j.stl, png: j.png, screenshot: path.relative(NEW, j.shot),
+  const record = jobs.map(j => ({ design: j.preset, method: j.method, file: j.file, [LASER ? 'svg' : 'stl']: j.file, png: j.png, screenshot: path.relative(NEW, j.shot),
     ok: !!results[j.id]?.ok, error: results[j.id]?.error, warnings: results[j.id]?.warnings || [],
     dimsLine: results[j.id]?.meta?.dimsLine, picture: drawn[j.png] || null }));
   // The record of every file made, kept beside the pictures; a partial run (--only) updates
   // its own entries and keeps the rest.
   const recFile = path.join(PIC_DIR, 'build-record.json');
-  const merged = Object.fromEntries((fs.existsSync(recFile) ? JSON.parse(fs.readFileSync(recFile, 'utf8')) : []).map(r => [r.stl, r]));
-  for (const r of record) merged[r.stl] = r;
+  const merged = Object.fromEntries((fs.existsSync(recFile) ? JSON.parse(fs.readFileSync(recFile, 'utf8')) : []).map(r => [r.file ?? r.stl, r]));
+  for (const r of record) merged[r.file] = r;
   fs.mkdirSync(PIC_DIR, { recursive: true });
   fs.writeFileSync(recFile, JSON.stringify(Object.values(merged), null, 1));
   const failed = record.filter(r => !r.ok), warned = record.filter(r => r.ok && r.warnings.length);
