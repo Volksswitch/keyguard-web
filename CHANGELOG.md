@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 146
+
 - **Snap now lines shapes up with the lines between the grid's columns and rows.** With Snap ticked on the “by eye” tab, a shape you draw, move or size lines up with each line that divides the grid: up and down between its columns (1/4, 2/4 and 3/4 of the way across a grid of four columns), and across between its rows (1/3 and 2/3 of the way down a grid of three rows). Its outside edges are not among them, because Snap already lines shapes up with the edges of the grid. The dashed line says which one, such as “1/4 of the way across the grid”. A shape lined up with one stays on it if you later change the tablet, the padding or the bars: it is saved as a share of the grid, such as gl+gw/4, which you can see on the **pixels or millimeters** tab. If you change the number of columns or rows, it keeps the same share of the grid.
 
 ## Release 145
