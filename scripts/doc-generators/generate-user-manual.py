@@ -20,7 +20,7 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'December 27, 2026'
+UPDATED = 'December 28, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
@@ -552,7 +552,9 @@ d.table(['Button', 'What you get', 'Use it for'], [
 ], [0.9, 2.7, 2.9], size=10)
 d.p("For a split keyguard, "
     "export each half: set **generate** in Keyguard Basics to the first half, export, then to "
-    "the second half and export again.")
+    "the second half and export again. If the keyguard turns gray, the split line is outside it, so "
+    "nothing would be split: change split line location to a number in the range the message gives, "
+    "or to 0.")
 
 # =====================================================================
 d.h1('11.  Sharing a Design')
@@ -660,6 +662,9 @@ d.table(['What you see', 'What to do'], [
      'install any waiting updates.'],
     ['The keyguard looks wrong', 'Read the Console. It usually names a setting that is out of '
      'range, or a line in the openings-and-additions file the designer couldn\'t read.'],
+    ['The keyguard or its frame is gray, and the app says the split line is outside it', 'One half would be '
+     'empty, and the other would be the whole thing. In Split Keyguard Info, set split line location to a '
+     'number in the range the message gives, or to 0 to split it near the middle.'],
     ['The openings don\'t line up with the screenshot', 'Check the bar heights, that only one of '
      'App Layout in px and App Layout in mm is filled in, and the case opening. A screenshot from '
      'a different tablet or orientation won\'t line up.'],
@@ -677,6 +682,9 @@ d.table(['What you see', 'What to do'], [
      'aren\'t lost; restore the file from your backup copy.'],
     ['The app never offers updates', 'Run Check my setup. Your network may be blocking the app\'s '
      'address.'],
+    ['The app says a design was not saved', 'Your changes are still on screen. The preset file may be in '
+     'use by another program, or OneDrive may still be syncing it. Wait a moment, then click Save preset '
+     'again. If the browser asks to change files in the folder, allow it.'],
 ], [2.6, 3.9], size=10)
 d.p("The Known Issues page on volksswitch.org lists the problems already known. If yours isn't "
     "there, use **Report a problem**.")
