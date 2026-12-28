@@ -146,6 +146,7 @@
   #screenshot-picker { font-size: 12px; max-width: 240px; }
   #viewport-status.rendering { color: #aa6; background: rgba(255,250,200,0.9); }
   #viewport-status.error { color: #c00; background: rgba(255,220,220,0.9); }
+  #viewport-status.warn { color: #7a4a00; background: rgba(255,243,214,0.95); max-width: 34em; }
   #viewport-status.ok { color: #060; background: rgba(220,250,220,0.9); }
   #viewport-toolbar { height: 32px; background: #e8e8e8; border-top: 1px solid #ccc;
                       display: flex; align-items: center; gap: 4px; padding: 0 6px; flex-shrink: 0;
@@ -2152,7 +2153,8 @@ const RELEASE_NOTES = {
     "One file that can't be read no longer keeps a project from opening. A video or document that is online only, or in use by another program, is left out and named in the Console. The keyguard, saved designs and openings files are still needed.",
     "\"Got it\" on the \"Your settings have been restored\" message no longer opens the folder picker too.",
     "The app keeps working offline after an update on a slow connection. An update that took longer than eight seconds to download could leave the app unable to open without the internet. Now it finishes downloading while you work and is used the next time you open the app, and a missing offline copy is put back by itself.",
-    "You're asked about unsaved changes before a keyguard update is installed, not after. Choosing Cancel then leaves everything as it was."
+    "You're asked about unsaved changes before a keyguard update is installed, not after. Choosing Cancel then leaves everything as it was.",
+    "The app tells you when the split line misses the keyguard. A split line location beyond the edge of the keyguard leaves one half empty and makes the other half the whole keyguard. The empty half used to say only that the render had failed, and the other gave no hint that nothing had been split. Now you see the whole keyguard in gray with the split line beside it, even when “show split line” is off, and a message says which has happened and gives the range of locations that will split it. Exporting the empty half shows the same message."
   ]
 };
 const RELEASE_DATES = {
@@ -2958,7 +2960,7 @@ function applyLighting() {
 function applyItemColor() {
   if (!currentMesh) return;
   currentMesh.traverse(o => {
-    if (o.isMesh && o.userData.kgBody && o.material) {
+    if (o.isMesh && o.userData.kgBody && !o.userData.notAsMade && o.material) {
       o.material.color.set(settings.itemColor || DEFAULT_ITEM_COLOR);
     }
   });
@@ -4931,6 +4933,37 @@ function incompatibleSettingsMessage(vals) {
   return null;
 }
 
+// ---- A split line outside the keyguard (Ken, 28 Dec 2026) ----
+// One half is then empty and the other is the whole keyguard, unsplit. Neither
+// looked like a split-line mistake: the empty half was a failed render, and the
+// whole one said nothing at all. Both now show the whole keyguard in gray with the
+// split line drawn where it is, out past the edge, so the mistake can be seen.
+const NOT_AS_MADE_COLOR = 0xa8a8a8;
+// Returns the half being made and which side of the line it keeps, or null when
+// there is nothing to check. A location of 0 is the keyguard file's own choice of
+// line, always inside. split_keyguard() cuts landscape left/right and portrait
+// top/bottom, and the first half is the left or the top.
+function splitHalfBeingMade(vals) {
+  const half = { 'first half of keyguard': 'first', 'second half of keyguard': 'second' }[vals.generate];
+  const at = Number(vals.split_line_location);
+  if (!half || !at) return null;
+  const landscape = vals.orientation === 'landscape';
+  return { half, at, axis: landscape ? 'x' : 'y', keepsLow: (half === 'first') === landscape };
+}
+// lo and hi are how far the whole keyguard reaches along the split's direction.
+// Null when the line does cross it.
+function splitOutside(split, lo, hi) {
+  if (split.at > lo && split.at < hi) return null;
+  const empty = split.keepsLow ? split.at <= lo : split.at >= hi;
+  // Rounded inward, so both numbers are really on the keyguard.
+  const from = Math.ceil(lo * 10) / 10, to = Math.floor(hi * 10) / 10;
+  return { empty, note: 'The split line is outside the keyguard, so '
+    + (empty ? `the ${split.half} half is empty. `
+             : `nothing was split: the ${split.half} half is the whole keyguard. `)
+    + `This keyguard runs from ${from} to ${to} mm, measured from the center. Choose a split line `
+    + 'location between those, or 0 to split it near the middle.' };
+}
+
 async function doRender() {
   if (!project) {
     setStatus('Open a project folder first.', 'error');
@@ -4946,6 +4979,8 @@ async function doRender() {
   renderInProgress = true;
   window.__renderState = 'rendering';
   setStatus('Rendering...', 'rendering');
+  let splitNote = null;            // set when the split line misses the keyguard
+  project.emptyHalfNote = null;    // the same, when it leaves nothing to export
   try {
     // Build the base CLI args. Manifold backend (~100x faster than CGAL).
     //
@@ -5143,6 +5178,7 @@ async function doRender() {
     // produce valid manifold solids) — it is not actionable by a clinician
     // and won't be fixed soon, so it's suppressed unconditionally rather
     // than dumping a scary CGAL stack into the console on a normal render.
+    const split = splitHalfBeingMade(allParamValues());
     let suppressedEmpty = false;
     function isNoise(t) {
       if (isNoiseLine(t)) return true;
@@ -5158,11 +5194,12 @@ async function doRender() {
       // the "Rendering X (N extra args)" and per-STL byte-count lines below.
       // The user-facing render time appears on the status bar instead.
       suppressedEmpty = false;
+      // 'measure' only finds out how far the whole keyguard reaches; anything it
+      // has to say was, or will be, said by the renders the clinician asked for.
+      const quiet = label === 'measure';
       const sink = makeConsoleSink(logRaw, isNoise);
-      const oscad = await createOpenSCAD({
-        print:    t => { sink(t); maybeCaptureDims(t); },
-        printErr: t => { sink(t); maybeCaptureDims(t); }
-      });
+      const hear = t => { if (!quiet) { sink(t); maybeCaptureDims(t); } };
+      const oscad = await createOpenSCAD({ print: hear, printErr: hear });
       // Install OpenSCAD's bundled fonts (Liberation Sans + fontconfig)
       // into the virtual FS so text() primitives render. Without this,
       // keyguard.scad's embossed labels come out blank in the wasm build.
@@ -5191,9 +5228,12 @@ async function doRender() {
         // code N" on every such render is noise — the underlying CGAL
         // assertion (when present) is left visible by isNoise() so the real
         // signal still shows.
-        if (label === 'highlights') {
+        if (label === 'highlights' || quiet) {
           return { elapsed, bytes: null };
         }
+        // An empty half may only mean the split line is off the keyguard, which
+        // the caller works out and explains in words.
+        if (split && suppressedEmpty) return { elapsed, bytes: null, rc };
         // generate="Customizer settings" intentionally exits with rc=1
         // (echoes-only, no STL); don't surface the return-code line for it.
         if (!(label === 'keyguard' && currentFormValues().generate === 'Customizer settings')) {
@@ -5233,8 +5273,31 @@ async function doRender() {
     // We therefore render the keyguard and the highlight overlays separately,
     // load each as its own mesh, and apply Three.js materials per role.
     const kg = await runOnce(['-D', 'show_oa_highlights="no"'], '/keyguard.stl', 'keyguard');
-    if (!kg.bytes) throw new Error('keyguard render produced no STL');
-    const kgBytes = kg.bytes;
+    let kgBytes = kg.bytes;
+    let splitOff = null;       // set when the split line misses the keyguard
+    if (split && (kgBytes || kg.rc != null)) {
+      const boxOf = bytes => {
+        const g = new STLLoader().parse(bytes.slice().buffer);
+        g.computeBoundingBox();
+        g.dispose();
+        return g.boundingBox;
+      };
+      // A half that is empty, or stops short of the line, may never have been cut by
+      // it. Only then is the whole keyguard made as well, to measure and to show.
+      const box = kgBytes && boxOf(kgBytes);
+      if (!box || box.max[split.axis] < split.at - 0.05 || box.min[split.axis] > split.at + 0.05) {
+        const whole = await runOnce(['-D', 'show_oa_highlights="no"', '-D', 'generate="keyguard"'],
+                                    '/whole.stl', 'measure');
+        const wb = whole.bytes && boxOf(whole.bytes);
+        splitOff = wb && splitOutside(split, wb.min[split.axis], wb.max[split.axis]);
+        if (splitOff) {
+          splitNote = splitOff.note;
+          if (splitOff.empty) project.emptyHalfNote = splitNote;
+          kgBytes = whole.bytes;
+        } else if (!kgBytes) logLine(`  keyguard render returned code ${kg.rc}`);
+      }
+    }
+    if (!kgBytes) throw new Error('keyguard render produced no STL');
     const tkElapsed = kg.elapsed;
 
     // ---- Render 2: overlays only ----
@@ -5249,12 +5312,27 @@ async function doRender() {
     const toAB = u8 => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
     const kgGeom = loader.parse(toAB(kgBytes));
     kgGeom.computeVertexNormals();
-    const kgMat = new THREE.MeshPhongMaterial({ color: new THREE.Color(keyguardColorName()), shininess: 30, flatShading: false });
+    const kgMat = new THREE.MeshPhongMaterial({ color: new THREE.Color(splitOff ? NOT_AS_MADE_COLOR : keyguardColorName()), shininess: 30, flatShading: false });
     const kgMesh = new THREE.Mesh(kgGeom, kgMat);
     kgMesh.userData.kgBody = true;   // lets a live item-colour change recolour it
+    kgMesh.userData.notAsMade = !!splitOff;   // stays gray whatever the item color
 
     const group = new THREE.Group();
     group.add(kgMesh);
+    // The line the keyguard file draws for "show split line" (1 mm wide, 10 mm
+    // deep), drawn here when that is off.
+    if (splitOff && allParamValues().show_split_line !== 'yes') {
+      kgGeom.computeBoundingBox();
+      const size = kgGeom.boundingBox.getSize(new THREE.Vector3());
+      const mid  = kgGeom.boundingBox.getCenter(new THREE.Vector3());
+      const across = split.axis === 'x';
+      const line = new THREE.Mesh(
+        across ? new THREE.BoxGeometry(1, size.y + 10, 10) : new THREE.BoxGeometry(size.x + 10, 1, 10),
+        new THREE.MeshBasicMaterial({ color: 0xff4d4d, transparent: true, opacity: 0.42, depthWrite: false }));
+      line.position.set(across ? split.at : mid.x, across ? mid.y : split.at, 0);
+      line.renderOrder = 1;
+      group.add(line);
+    }
 
     const cur = currentFormValues();
     // What this mesh is, so Snap on the by-eye tab knows a frame when it sees one.
@@ -5402,7 +5480,9 @@ async function doRender() {
     // camera from the resolved $vpt/$vpr/$vpd that keyguard.scad echoes.
     const dispAngle = Number(cur.keyguard_display_angle) || 0;
     const showBack  = cur.show_back_of_keyguard;
-    const camKey    = `${dispAngle}|${showBack}`;
+    // A split line off the keyguard may be far from it: bring both into view, and
+    // go back to the keyguard alone when it is put right.
+    const camKey    = `${dispAngle}|${showBack}|${splitOff ? split.at : ''}`;
     const camChanged = camKey !== lastCamKey;
     if (ogeLive()) {
       // The "by eye" tab is open and the clinician is placing openings on the
@@ -5452,6 +5532,10 @@ async function doRender() {
     }
     console.error(e);
   } finally {
+    // On screen as well as in the Console: a half that is really the whole
+    // keyguard looks perfectly normal.
+    if (splitNote) { setStickyLine('split-line', splitNote); setStatus(splitNote, 'warn'); }
+    else clearStickyLine('split-line');
     renderInProgress = false;
     if (pendingRerender) {
       pendingRerender = false;
@@ -5805,6 +5889,7 @@ async function exportCurrent(fmt) {
   // makes OpenSCAD's STL export fail; without this guard the save-as dialog
   // still pops up and leaves a 0-byte file behind. Catch them up front.
   if (fmt === 'STL') {
+    if (project.emptyHalfNote && !renderInProgress) { alert(project.emptyHalfNote); return; }
     const gen = currentFormValues().generate;
     if (gen === 'first layer for SVG/DXF file') {
       alert('STL is a 3D format, but generate="first layer for SVG/DXF file" produces a 2D outline. Export as SVG instead, or change "generate" to a 3D option.');
@@ -9408,7 +9493,7 @@ function setupCheckHTML() {
 }
 
 // ---- Recent problems ----
-const PROBLEM_RE = /\berror\b|3D view stopped|failed|failure|out of bounds|out of memory|exception|damaged|couldn.t|could not|cannot|blocked|wasn.t saved|hasn.t let the app/i;
+const PROBLEM_RE = /\berror\b|3D view stopped|failed|failure|out of bounds|out of memory|exception|damaged|couldn.t|could not|cannot|blocked|wasn.t saved|split line is outside|hasn.t let the app/i;
 const PROBLEM_WHY = [
   [/3D view stopped/i,
    'The computer’s graphics driver crashed or restarted, so the browser dropped the 3D view. The app brings it '
