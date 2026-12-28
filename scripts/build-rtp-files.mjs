@@ -32,7 +32,7 @@
 //   --plan           list what would be made and from which screenshot; makes nothing
 //   --only <text>    only designs whose name contains <text>
 //   --pictures-only  re-draw the pictures from STL files already made
-// The collection defaults to %OneDrive%\Desktop\ready_to_print_designs (no openings files);
+// The collection defaults to %OneDrive%\Desktop\ready_to_print_designs;
 // override with RTP_NEW.
 import fs from 'fs';
 import os from 'os';
@@ -223,7 +223,7 @@ if (!isMainThread) {
   const argv = process.argv.slice(2);
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
   const OD = process.env.OneDrive;
-  const NEW = process.env.RTP_NEW || path.join(OD, 'Desktop', 'ready_to_print_designs (no openings files)');
+  const NEW = process.env.RTP_NEW || path.join(OD, 'Desktop', 'ready_to_print_designs');
   const SCAD = path.join(NEW, 'keyguard.scad'), JSONF = path.join(NEW, 'keyguard.json');
   const OA = path.join(NEW, 'openings_and_additions.txt');
   const IMAGES = path.join(NEW, 'Image files');

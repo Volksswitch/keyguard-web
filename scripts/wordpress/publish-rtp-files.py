@@ -3,6 +3,8 @@
     python scripts/wordpress/publish-rtp-files.py            # dry run: previews, changes nothing
     python scripts/wordpress/publish-rtp-files.py --apply    # do it
     add --laser-cut for the ready-to-cut pages ("publish the ready-to-cut files")
+    add --only "<tablet> - <case>" (repeatable) to publish only those cases' pages, after
+    "build ... --only" rebuilt just those designs (Ken, 14 Dec 2026: SEYMAC and SUPCASE)
 
 Trigger phrase: "publish the ready-to-print files". Run "build the ready-to-print files"
 first: this publishes what that made (its build-record.json in the collection's "Keyguard
@@ -52,8 +54,9 @@ import wp  # noqa: E402
 
 APPLY = '--apply' in sys.argv
 LASER = '--laser-cut' in sys.argv
+ONLY = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--only']
 OD = os.environ['OneDrive']
-COLLECTION = os.environ.get('RTP_NEW') or os.path.join(OD, 'Desktop', 'ready_to_print_designs (no openings files)')
+COLLECTION = os.environ.get('RTP_NEW') or os.path.join(OD, 'Desktop', 'ready_to_print_designs')
 RECORD = os.path.join(COLLECTION, 'Laser-cut pictures' if LASER else 'Keyguard pictures', 'build-record.json')
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, 'rtc-files.json' if LASER else 'rtp-files.json')
@@ -269,6 +272,8 @@ def main():
     # ---- plan every page: rows matched to designs, the new table, the text edits ----
     plans = {}
     for pid, (tablet, case) in (CASE_PAGES_LC if LASER else CASE_PAGES).items():
+        if ONLY and f'{tablet} - {case}' not in ONLY:
+            continue
         page = wp.call('GET', f'/wp/v2/pages/{pid}?context=edit&_fields=id,title,content,link')
         raw = page['content']['raw']
         tables = [t for t in re.findall(r'<table.*?</table>', raw, re.S) if 'AAC App' in t]

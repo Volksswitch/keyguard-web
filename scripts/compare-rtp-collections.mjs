@@ -138,7 +138,7 @@ if (!isMainThread) {
   const OD = process.env.OneDrive;
   if (!OD && !(process.env.RTP_OLD && process.env.RTP_NEW)) { console.error('OneDrive is not set; set RTP_OLD and RTP_NEW.'); process.exit(1); }
   const OLD = process.env.RTP_OLD || path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'OTS Designs', 'ready_to_print_designs');
-  const NEW = process.env.RTP_NEW || path.join(OD, 'Desktop', 'ready_to_print_designs (no openings files)');
+  const NEW = process.env.RTP_NEW || path.join(OD, 'Desktop', 'ready_to_print_designs');
   const SCAD = process.env.RTP_SCAD || path.join(NEW, 'keyguard.scad');
   const OUT = opt('--out') || path.join(os.tmpdir(), 'rtp-compare');
   const WORKERS = +(opt('--workers') || 3);
