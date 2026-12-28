@@ -211,6 +211,19 @@ quietly waits forever.
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
 
+### Print fins: what follows the release that brings them
+- **Raised:** 2026-12-27 - from building print fins (built-in supports for the sloped edge)
+  into the keyguard designer. Design and reasons: `Keyguard/Features/fin supports/SETTLED DESIGN.md`.
+- **What's wanted:**
+  1. **One real keyguard printed with a wide lip** (extend lip to edge of case) before release:
+     the test pieces' flat shelves were 10 mm wide, and a lip can be wider.
+  2. **How-to video 5.1 (printing)** says a sloped edge prints face down. Print fins become the
+     usual advice, with face down (add print fins set to "no") as the alternative. Then "sync videos".
+  3. **The published manual**: describe "add print fins" with the other sloped edge settings ("sync docs").
+  4. **Raised tabs and raised case additions** also need supports. Rare (Ken, 26 Dec 2026), so later.
+- **Why not now:** 1 needs Ken's printer; 2 and 3 describe a keyguard version nobody has yet;
+  4 was set aside by Ken.
+
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It
