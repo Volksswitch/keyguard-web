@@ -224,6 +224,21 @@ quietly waits forever.
 - **Why not now:** 1 needs Ken's printer;
   2 matters only if such a design turns up.
 
+### Raised tab magnets: 20 x 8 x 1.5 mm may no longer be sold
+- **Raised:** 2026-12-28 - Ken could not find a 20 x 8 x 1.5 mm magnet on Amazon. It is the
+  standard choice in "magnet size" (the other is 40 x 10 x 2), and what the ready-to-print
+  "raised tabs with magnets" files for the iPad 7,8,9 SEYMAC and SUPCASE cases (52 designs)
+  are made for. The Mounting with Raised Tabs page had the size wrong (20x18x1.5); the same
+  day it was corrected and its Amazon link removed.
+- **What's wanted:**
+  1. **Check the SEYMAC page's own link** for that size, `https://a.co/d/6P7M8D2`. If it still
+     sells the magnet, link it from Mounting with Raised Tabs too; if not, remove it.
+  2. **If nobody sells that size,** choose one that is easy to buy, add it to "magnet size" in
+     `keyguard.scad`, and rebuild and republish those 52 designs for it.
+- **Why not now:** Ken, 2026-12-28: "add the issue with that magnet size to the to do list".
+  1 needs Ken to open the link (Claude cannot open Amazon); 2 waits on 1 and on which size
+  Ken picks.
+
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It
