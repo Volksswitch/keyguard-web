@@ -28,7 +28,7 @@ export default {
     { highlight: head('Tablet Case'),
       page: "The case's settings are Tablet Case, Mounting Method and its Info section. Change only those.",
       say: "The case is described in Tablet Case," },
-    { ringBox: around(...['Mounting Method', 'Clip-on Straps Info', 'Shelf Info', 'Slide-in Tabs Info'].map(head)),
+    { ringBox: around(...['Mounting Method', 'Slide-in Tabs Info'].map(head)),
       say: "in Mounting Method and the mounting method's own section, and by any openings beside the " +
            "screen. Change only those." },
     { before: all(openSection('Tablet Case'), setParam('height_of_opening_in_case', 165),

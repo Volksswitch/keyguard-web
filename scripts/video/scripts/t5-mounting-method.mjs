@@ -22,13 +22,14 @@ export default {
       page: "In Mounting Method, choose another way to hold the keyguard on.",
       say: "For a different way, open Mounting Method. The website offers this design with micro-suction " +
            "tape, too." },
-    { before: all(setParam('mounting_method', '- none -'), view('fit')), ringBox: onKeyguard(),
-      page: "None adds nothing to hold it: it's stuck in place with micro-suction tape.",
-      say: "Choose none. Nothing is added to hold it, because micro-suction tape does that. The tabs are gone." },
     { before: openSection('Slide-in Tabs Info'), highlight: '.section[data-section="Slide-in Tabs Info"] .section-header',
-      page: "Each method has its own Info section. The design keeps those settings, so you can switch back.",
-      say: "Each mounting method has its own section of settings, like Slide-in Tabs Info. The design keeps " +
-           "them, so switching back is one change." },
+      page: "The method you choose has its own Info section, just below.",
+      say: "The method you choose has its own section of settings, just below it. For this design, that's " +
+           "Slide-in Tabs Info." },
+    { before: all(setParam('mounting_method', '- none -'), view('fit')), ringBox: onKeyguard(),
+      page: "None adds nothing to hold it: it's stuck in place with micro-suction tape. The tab settings are kept.",
+      say: "Choose none. Nothing is added to hold it, because micro-suction tape does that. The tabs are gone, " +
+           "and so is their section. The design keeps those settings, so switching back is one change." },
     { before: all(closeSections(), click('#add-preset-btn')), highlight: '#preset-input',
       page: "Click the plus and save it under a new name.",
       say: "Click the plus, and save it under its own name. Clip-on straps, posts and frames each have a " +

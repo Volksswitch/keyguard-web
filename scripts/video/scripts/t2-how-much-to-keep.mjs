@@ -10,7 +10,8 @@ import { RTP } from './t3-open-ready-to-print.mjs';
 
 const head = (name) => `.section[data-section="${name}"] .section-header`;
 const APP = ['App Layout in px', 'App Layout in mm', 'Bar Info', 'Grid Info', 'Grid Special Settings'].map(head);
-const MOUNT = ['Mounting Method', 'Clip-on Straps Info', 'Shelf Info', 'Slide-in Tabs Info'].map(head);
+// The app shows only the chosen method's section, and this design has slide-in tabs.
+const MOUNT = ['Mounting Method', 'Slide-in Tabs Info'].map(head);
 
 export default {
   id: 't2-how-much-to-keep',
@@ -30,7 +31,7 @@ export default {
     { highlight: head('Tablet Case'),
       say: "And the tablet and case: the case opening, in Tablet Case," },
     { ringBox: around(...MOUNT),
-      say: "and how the keyguard is held on, in Mounting Method and its sections." },
+      say: "and how the keyguard is held on, in Mounting Method and the section under it." },
     { before: async (page) => { await page.click('#styles-btn'); await sleep(600); }, highlight: '#styles-panel',
       say: "They're the same two halves the Styles window saves, at the Advanced skill level. The question is " +
            "which halves of the nearest design you can keep." },

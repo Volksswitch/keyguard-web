@@ -13,6 +13,9 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **The app tells you when the bar heights can't be right.** In App Layout in px, a number still at 0, such as the two lower bars before you get to them, could make every opening disappear and leave a solid plate, with nothing to say why. A message in the 3D view now names the numbers and offers to fill them in: the height of the screen for bars your app doesn't have at the bottom. It also tells you when a number is smaller than the one before it, and when App Layout in px and App Layout in mm are both filled in.
+- **Only the chosen mounting method's settings are shown.** The Customizer used to list the details of every method your skill level offers, such as Shelf Info and Slide-in Tabs Info, even with no mounting method chosen. Now you see only the section that goes with your choice. The others keep their settings, so switching back is one change. Clip-on Straps Info is also there while you make the clips, and Posts Info when posts hold a keyguard in its frame.
+
 ## Release 148
 
 - **Switching designs with Custom Shapes open no longer carries the shapes along.** The next design used to be drawn with the first one's openings, and saving them put them into the wrong design. The app now asks about unsaved changes in Custom Shapes before you switch designs, reset a design, open another JSON file or open another project, and then puts the panel away.
