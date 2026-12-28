@@ -64,6 +64,21 @@
      "question": "",
      "drafter_notes": "The web app leaves 'first layer for SVG/DXF file' out of this list (the SVG button makes that layer itself), so the reference should probably not list it as a choice. For a Laser-Cut keyguard the halves, frames and cell insert make nothing but a Console message. The mini and micro clip descriptions come from the Clip-on Straps page (438), not from the code.",
      "source": "keyguard.scad 167, 1166, 1792-2130, 8708; app.html 4376-4384, 4721-4733, 5070-5076; pages 438, 1787, 12066"
+    },
+    {
+     "name": "add_print_fins",
+     "shown_as": "add print fins",
+     "level": "beginner",
+     "tip": "Yes adds thin supports wherever the outer edge hangs over the build plate, such as under raised tabs or a sloped edge, so the keyguard can be 3D printed on its back without turning on your slicer's supports. They pull away after printing.",
+     "when": "Set it to no when you print the keyguard face down.",
+     "values": "Yes: fins under a sloped edge, raised tabs, mini tabs and shelves that stick out from the edge, joined along the build plate, with a thin wall under the outer edge where the underside is flat or nearly flat. An underside that rises at 40 degrees or more, such as a chamfer, gets none. No: no supports are added.",
+     "note": "",
+     "note_decision": "none",
+     "picture": "no vs yes, with add sloped keyguard edge = yes, have a case = yes and keyguard thickness = 6, seen from below",
+     "section": "Keyguard Basics",
+     "question": "",
+     "drafter_notes": "",
+     "source": "keyguard.scad print_fins(), edge_fins()"
     }
    ]
   },
@@ -2257,21 +2272,6 @@
      "question": "",
      "drafter_notes": "",
      "source": "keyguard.scad 375, 1503-1510, 3742-3746, 7325-7331, 7372-7381; page 21145"
-    },
-    {
-     "name": "add_print_fins",
-     "shown_as": "add print fins",
-     "level": "advanced",
-     "tip": "Yes adds thin supports under the sloped edge, so the keyguard can be 3D printed on its back without turning on your slicer's supports. They pull away after printing.",
-     "when": "Set it to no when you print the keyguard face down.",
-     "values": "Yes: fins under the slope, joined along the build plate, with a thin wall under the outer edge where the underside is flat or nearly flat. No: no supports are added.",
-     "note": "",
-     "note_decision": "none",
-     "picture": "no vs yes, with add sloped keyguard edge = yes, have a case = yes and keyguard thickness = 6, seen from below",
-     "section": "Sloped Keyguard Edge Info",
-     "question": "",
-     "drafter_notes": "",
-     "source": "keyguard.scad print_fins()"
     }
    ]
   },
