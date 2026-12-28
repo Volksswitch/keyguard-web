@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 148
+
 - **Switching designs with Custom Shapes open no longer carries the shapes along.** The next design used to be drawn with the first one's openings, and saving them put them into the wrong design. The app now asks about unsaved changes in Custom Shapes before you switch designs, reset a design, open another JSON file or open another project, and then puts the panel away.
 - **Saving can't wipe out designs the app couldn't read.** If the file of saved designs was busy for a moment, for example while OneDrive was syncing it, saving could remove designs added in another window or on another computer. Now nothing is written, and the app asks you to try again.
 - **The app tells you on screen when a design wasn't saved.** If the browser or another program stopped the app from saving, adding, renaming, deleting or importing a design, only the Console said so. Now a message does, and your changes stay on screen.
