@@ -328,12 +328,12 @@
       "signature": "8fe91ceedb49066fc706a92618f43538c5545ad2e8092b6accbcffe8b0514e85",
       "seconds": 33,
       "video": {
-        "id": 26215,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-4-2-When-a-Keyguard-Update-Is-Offered.mp4"
+        "id": 28175,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-4-2-When-a-Keyguard-Update-Is-Offered-1.mp4"
       },
       "guide": {
-        "id": 26216,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-4-2-When-a-Keyguard-Update-Is-Offered-Guide.pdf"
+        "id": 28176,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-4-2-When-a-Keyguard-Update-Is-Offered-Guide-1.pdf"
       },
       "page": {
         "id": 24643,
@@ -683,9 +683,9 @@
     "url": "https://volksswitch.org/wp-content/uploads/2026/12/Learning-the-Keyguard-Designer-1.pdf"
   },
   "guideBook": {
-    "signature": "39dd472b89404ee722d3de96a2c11629d605c8f20e19d90286a7d1fe194a0bec",
-    "id": 27924,
-    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides-1.pdf"
+    "signature": "98f1196c237cb7dd8dfaf555881b7d5d8cc3d93bfd703dacc60adb70559b802e",
+    "id": 28177,
+    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides.pdf"
   },
   "oldCopies": []
 }

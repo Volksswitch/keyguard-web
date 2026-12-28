@@ -82,7 +82,7 @@
     },
     "4.2-update-offered": {
       "signature": "8fe91ceedb49066fc706a92618f43538c5545ad2e8092b6accbcffe8b0514e85",
-      "published": "2026-12-12"
+      "published": "2026-12-28"
     },
     "4.3-skill-levels": {
       "signature": "93df803d9d16fa6afe4a057d4742c2c103762abdbd3d4e6745304a172fdcde0b",
@@ -170,7 +170,7 @@
     },
     "t1-find-ready-to-print": {
       "signature": "3879c12b9d4c9c9cec029dba2d7bad3eb64383c9706b22dbde3c3a564e7cf38a",
-      "published": "2026-12-13"
+      "published": "2026-12-28"
     },
     "t2-how-much-to-keep": {
       "signature": "ee3d60d70b811ff94516e7c6c4714ebbef529c6c2dabdabc0156816400a42ebd",
