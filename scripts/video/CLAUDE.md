@@ -50,8 +50,10 @@ the pages and in the published PDFs as a visitor (`check-links.py`), and names a
 User Manual doesn't link yet, for "sync docs". **Old copies of replaced files are deleted
 (Ken, 20 Nov 2026: "delete all old videos after an update")** — every video, guide, guide
 book and course map a run replaces is recorded in `videos.json`'s `oldCopies` as it is
-replaced and deleted at the end of a successful publish, once the pages point at the new
-files. Each is checked first (its address matches the record; the site isn't using it);
+replaced and deleted at the end of a successful publish, once the videos' pages AND the
+training pages point at the new files (the training pages play the same videos, so nothing
+is deleted if either half fails; 28 Dec 2026). Each is checked first (its address matches the record; the site
+isn't using it);
 one that fails stays on the list and is tried next run, so report any "NOT DELETED" line to
 Ken. Report what was deleted. (Until that date they were only listed, for Ken to delete by
 hand.) "sync docs" does the same for replaced documents, through the same check

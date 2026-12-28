@@ -42,8 +42,11 @@ whenever any of them, or the list, changes, and the videos page links it.
 
 OLD COPIES ARE DELETED (Ken, 20 Nov 2026: "delete all old videos after an update").
 Every file a run replaces (a video, its guide, the guide book, the course map) is written
-into videos.json's "oldCopies" the moment it is replaced, and deleted at the very end of a
-successful --apply run, after the pages point at the new files. Deleting media is
+into videos.json's "oldCopies" the moment it is replaced. They are deleted by a run of their
+own, `--delete-old --apply`, which "sync videos" makes only after publish-training.py too has
+succeeded: the training pages play these same files, and until 28 Dec 2026 a sync that
+stopped between the two left them playing videos already deleted. That run looks at the
+training pages itself and keeps any old copy one still uses. Deleting media is
 permanent (WordPress has no trash for it), so each one is checked first: its address must
 match what was recorded, and it must not be one the site is using now. One that fails a
 check or the delete stays on the list and is tried again next run. Until 20 Nov 2026 they
@@ -61,6 +64,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from guide_book import BOOK, make_book  # noqa: E402
 
 LIST = os.path.join(os.path.dirname(__file__), 'videos.json')
+TRAINING_LIST = os.path.join(os.path.dirname(__file__), 'training.json')
 VIDEOS = os.path.join(ROOT, 'Videos')
 COURSE = os.path.join(ROOT, 'scripts', 'video', 'course.json')
 SYNC = os.path.join(ROOT, 'scripts', 'video', 'sync-videos.mjs')
@@ -251,9 +255,38 @@ def save(cfg):
         f.write('\n')
 
 
+def on_training_pages():
+    """The text of every training page, joined: an old copy named in it is still being played."""
+    if not os.path.exists(TRAINING_LIST):
+        return ''
+    t = json.load(open(TRAINING_LIST, encoding='utf-8'))
+    pages = [p for p in [t.get('page'), *(t.get('routes') or {}).values()] if p]
+    return '\n'.join(html.unescape(call('GET', f'/wp/v2/pages/{p["id"]}?context=edit')['content']['raw'])
+                     for p in pages)
+
+
+def delete_old(cfg, apply):
+    old = cfg.get('oldCopies') or []
+    if not old:
+        return
+    text = on_training_pages()
+    held = [m for m in old if m['url'] in text]
+    for m in held:
+        print(f'  NOT DELETED, a training page still plays it; kept for next run: {m["url"]}')
+    free = [m for m in old if m not in held]
+
+    def record():
+        cfg['oldCopies'] = free + held
+        save(cfg)
+    delete_old_copies(free, live_addresses(cfg), record, apply)
+
+
 def main():
     apply = '--apply' in sys.argv
     cfg = json.load(open(LIST, encoding='utf-8')) if os.path.exists(LIST) else json.loads(json.dumps(DEFAULT))
+    if '--delete-old' in sys.argv:
+        delete_old(cfg, apply)
+        return
     course = json.load(open(COURSE, encoding='utf-8'))
     items = {i['id']: i for g in course['groups'] for i in g['items'] if i.get('id')}
     ids = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -352,7 +385,10 @@ def main():
         save(cfg)
         for vid in ids:
             subprocess.run(['node', SYNC, '--published', vid], check=True, cwd=ROOT)
-    delete_old_copies(cfg.get('oldCopies') or [], live_addresses(cfg), lambda: save(cfg), apply)
+    if cfg.get('oldCopies'):
+        print(f'  {len(cfg["oldCopies"])} old copies to delete once the training pages are up to date: '
+              '"sync videos" does it next (or publish-training.py --apply --pages-only, then this with '
+              '--delete-old --apply).')
 
 
 def live_addresses(cfg):

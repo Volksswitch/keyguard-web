@@ -47,6 +47,11 @@
 //   node scripts/release-designer.mjs --deliver  -> Phase 2 alone, for a version whose
 //        Phase 1 already pushed ("finish the keyguard delivery"). Never finish one by
 //        hand with a plain push of this repo: that would carry the held-back work out.
+//
+// IF A PUSH FAILS (28 Dec 2026). Each half picks up where it stopped. If the .scad push
+// failed, run "bump keyguard designer" again: it finds the release commit that never
+// reached GitHub and resumes at that push. If the web app push failed, "finish the
+// keyguard delivery" finds the designer commit already made here and resumes at that one.
 
 import { readFileSync, writeFileSync, copyFileSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -80,6 +85,13 @@ function node(cwd, script, ...args) {
   if (DRY) return '';
   return execFileSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
 }
+function gitPush(cwd, ref, advice) {
+  try { git(cwd, 'push', 'origin', ref); }
+  catch (e) {
+    const why = String(e.stderr || e.message).trim().split(NL).slice(-3).join(NL + '    ');
+    die(`the push failed:${NL}    ${why}${NL}${NL}  ${advice}`);
+  }
+}
 const read  = p => readFileSync(p, 'utf8');
 const write = (p, s) => { if (!DRY) writeFileSync(p, s, 'utf8'); };
 
@@ -109,6 +121,17 @@ for (const [name, root] of [['.scad', SCAD_ROOT], ['web app', WEB_ROOT]]) {
   if (branch !== 'main') die(`${name} repo is on branch "${branch}", not main. Refusing.`);
 }
 
+// What GitHub really has, so an earlier run that stopped at a push is recognized.
+for (const [name, root] of [['.scad', SCAD_ROOT], ['web app', WEB_ROOT]]) {
+  try { git(root, 'fetch', '--quiet', 'origin', 'main:refs/remotes/origin/main'); }
+  catch (e) {
+    die(`could not reach GitHub for the ${name} repo, so nothing was changed.${NL}  `
+      + String(e.stderr || e.message).trim().split(NL)[0]);
+  }
+}
+const versionOnGitHub = root =>
+  JSON.parse(git(root, 'show', 'origin/main:latest_scad_version.json')).version;
+
 const scadPath      = join(SCAD_ROOT, 'keyguard.scad');
 const scadChangelog = join(SCAD_ROOT, 'CHANGELOG.md');
 const scadManifest  = join(SCAD_ROOT, 'latest_scad_version.json');
@@ -133,13 +156,28 @@ const publishedNow = JSON.parse(read(scadManifest)).version;
 const N = DELIVER ? publishedNow : versionOf(read(scadPath));
 if (N == null) die(`no keyguard_designer_version found in ${scadPath}`);
 
-if (!DELIVER && N <= publishedNow) {
+// The .scad repo says vN is released, but its release commit never reached GitHub: an
+// earlier run stopped at the first push. Nothing before that push needs doing again.
+const onGitHub = versionOnGitHub(SCAD_ROOT);
+const releaseWaiting = N === publishedNow && onGitHub < N
+  && git(SCAD_ROOT, 'log', '--format=%s', 'origin/main..main').split(NL)
+       .includes(`Release Keyguard Designer version ${N}`);
+if (DELIVER && onGitHub < N) {
+  die(`keyguard designer v${N} has not reached GitHub (it has v${onGitHub}), so there is nothing`
+    + ` to deliver yet.${NL}  An earlier run stopped at its first push. Say "bump keyguard designer"`
+    + ` again: it${NL}  carries on from that push.`);
+}
+const RESUME = !DELIVER && releaseWaiting;
+
+if (!DELIVER && !RESUME && N <= publishedNow) {
   die(`keyguard.scad is at v${N} and v${publishedNow} is already published — nothing to release.${NL}`
     + `  The dev copy should lead the published one by one. If you meant to release app\n`
     + `  changes only, say "bump keyguard web app" instead.`);
 }
 
-const scadBullets = DELIVER ? [] : unreleasedBullets(read(scadChangelog));
+const scadBullets = DELIVER ? []
+  : RESUME ? [].concat(JSON.parse(read(scadManifest)).notes || [])     // already under "## Version N"
+  : unreleasedBullets(read(scadChangelog));
 if (scadBullets === null) die(`.scad CHANGELOG.md has no "${UNRELEASED.trim()}" heading.`);
 if (!scadBullets.length && !DELIVER) {
   die(`.scad CHANGELOG.md has nothing under "${UNRELEASED.trim()}", so v${N} has no clinician`
@@ -189,28 +227,47 @@ if (!DELIVER) {
 const NOTES = ['CLAUDE.md', 'TODO.md', 'HANDBOOK.md', 'README.md', 'RELEASING.md', '.gitignore'];
 const TOOL_DIRS = ['scripts/', '.claude/', 'Documents/'];
 const HELD_BACK_OK = f => NOTES.includes(f) || TOOL_DIRS.some(d => f.startsWith(d));
-const unpushed = git(WEB_ROOT, 'log', '--format=%h %s', 'origin/main..main')
-  .split(NL).filter(Boolean);
-if (unpushed.length) {
-  const touched = git(WEB_ROOT, 'diff', '--name-only', 'origin/main..main')
-    .split(NL).filter(Boolean);
+const DESIGNER_FILE = f => f === 'latest_scad_version.json' || f === 'openings_and_additions.txt'
+  || /^keyguard_v\d+\.scad$/.test(f);
+const deliverySubject = v => `Publish keyguard designer v${v} beside the app`;
+const filesIn = c => git(WEB_ROOT, 'show', '--name-only', '--format=', c).split(NL).filter(Boolean);
+const waiting = git(WEB_ROOT, 'log', '--reverse', '--format=%H%x09%s', 'origin/main..main')
+  .split(NL).filter(Boolean).map(l => { const [sha, subject] = l.split('\t'); return { sha, subject }; });
+// A delivery an earlier run committed here and could not push.
+const stranded = waiting.find(c => /^Publish keyguard designer v\d+ beside the app$/.test(c.subject)
+  && filesIn(c.sha).every(DESIGNER_FILE));
+if (stranded && !(DELIVER && stranded.subject === deliverySubject(N))) {
+  die(`an earlier delivery is committed here but was never pushed: "${stranded.subject}".${NL}`
+    + `  Say "finish the keyguard delivery" first (node scripts/release-designer.mjs --deliver).`);
+}
+const liveHasIt = DELIVER && versionOnGitHub(WEB_ROOT) === N;     // pushed, but never confirmed
+const heldBack = waiting.filter(c => c !== stranded);
+if (heldBack.length) {
+  const touched = [...new Set([
+    ...git(WEB_ROOT, 'diff', '--name-only', 'origin/main..main').split(NL).filter(Boolean)
+      .filter(f => !(stranded && DESIGNER_FILE(f))),
+    ...heldBack.flatMap(c => filesIn(c.sha)).filter(DESIGNER_FILE),
+  ])];
   const appChanges = git(WEB_ROOT, 'diff', '-U0', 'origin/main..main', '--', 'app.html')
     .split(NL).filter(l => /^[-+](?![-+])/.test(l) && !/^[-+]const APP_RELEASE = \d+;$/.test(l));
   const other = touched.filter(f => f !== 'app.html' && !HELD_BACK_OK(f));
   if (other.length || appChanges.length) {
     die(`the web app has unpushed work of its own, which needs its own release:${NL}`
-      + unpushed.map(l => '    ' + l).join(NL)
+      + heldBack.map(c => `    ${c.sha.slice(0, 7)} ${c.subject}`).join(NL)
       + `${NL}${NL}  Changed beyond notes, tools and the version number: `
       + [...other, ...(appChanges.length ? ['app.html'] : [])].join(', ')
       + `${NL}  Pushing that repo serves whatever is on its main. Release that work`
       + `${NL}  deliberately with "bump keyguard web app" first, then run this.`);
   }
-  say(`Held back, staying on this computer: ${unpushed.length} unpushed web app commit(s) of`
+  say(`Held back, staying on this computer: ${heldBack.length} unpushed web app commit(s) of`
     + ` notes, tools and the version number.`);
 }
 
 if (DELIVER) {
   say(`Delivering keyguard designer v${N}, already published to GitHub by an earlier run.`);
+}
+else if (RESUME) {
+  say(`Keyguard designer v${N}: an earlier run stopped at its first push. Carrying on from there.`);
 }
 else {
   say(`Keyguard designer v${publishedNow} -> v${N}   (${scadBullets.length} clinician note(s))`);
@@ -222,23 +279,26 @@ say(`The web app is NOT released by this command and does not change.`);
 if (!DELIVER) {
   say(`${NL}Phase 1 — publish the keyguard designer:`);
 
-  let cl = read(scadChangelog);
-  plan(`CHANGELOG: "Unreleased" -> "## Version ${N}", open a fresh Unreleased`);
-  write(scadChangelog, cl.replace(UNRELEASED, UNRELEASED + NL + `## Version ${N}` + NL, 1));
+  if (!RESUME) {
+    let cl = read(scadChangelog);
+    plan(`CHANGELOG: "Unreleased" -> "## Version ${N}", open a fresh Unreleased`);
+    write(scadChangelog, cl.replace(UNRELEASED, UNRELEASED + NL + `## Version ${N}` + NL, 1));
 
-  plan('regenerate latest_scad_version.json from keyguard.scad + CHANGELOG');
-  node(WEB_ROOT, join(WEB_ROOT, 'scripts', 'publish-scad-version.mjs'));
-  if (!DRY) {
-    const got = JSON.parse(read(scadManifest)).version;
-    if (got !== N) die(`manifest says v${got} but keyguard.scad says v${N} — aborting before the push.`);
+    plan('regenerate latest_scad_version.json from keyguard.scad + CHANGELOG');
+    node(WEB_ROOT, join(WEB_ROOT, 'scripts', 'publish-scad-version.mjs'));
+    if (!DRY) {
+      const got = JSON.parse(read(scadManifest)).version;
+      if (got !== N) die(`manifest says v${got} but keyguard.scad says v${N} — aborting before the push.`);
+    }
+
+    plan(`commit the v${N} release in the .scad repo`);
+    git(SCAD_ROOT, 'add', 'keyguard.scad', 'CHANGELOG.md', 'latest_scad_version.json');
+    git(SCAD_ROOT, 'commit', '-m', `Release Keyguard Designer version ${N}`);
   }
 
-  plan(`commit the v${N} release in the .scad repo`);
-  git(SCAD_ROOT, 'add', 'keyguard.scad', 'CHANGELOG.md', 'latest_scad_version.json');
-  git(SCAD_ROOT, 'commit', '-m', `Release Keyguard Designer version ${N}`);
-
   plan('PUSH the .scad repo — keyguard.scad on main is what clinicians download');
-  git(SCAD_ROOT, 'push', 'origin', 'main');
+  gitPush(SCAD_ROOT, 'main', `v${N} has not reached anyone. Once the cause is fixed, say "bump keyguard`
+    + ` designer"${NL}  again: it carries on from this push.`);
 
   plan(`pre-bump keyguard_designer_version ${N} -> ${N + 1} (local only)`);
   write(scadPath, read(scadPath).replace(
@@ -251,6 +311,10 @@ if (!DELIVER) {
 
 say(`${NL}Phase 2 — deliver it through the web app:`);
 
+if (stranded || liveHasIt) {
+  say(liveHasIt ? `  v${N} was already pushed by an earlier run.`
+                : `  v${N} was already committed here by an earlier run; only its push is left.`);
+} else {
 // GitHub serves the new bytes some time after the push; publish-designer-file
 // verifies what it fetched, so a stale read would abort it rather than ship the
 // wrong file. Wait for the version we just pushed. raw.githubusercontent.com lets
@@ -291,12 +355,13 @@ git(WEB_ROOT, 'add', 'openings_and_additions.txt');
 // 18 Sep 2026). -A on the pattern stages additions and removals, nothing else.
 git(WEB_ROOT, 'add', '-A', '--', 'keyguard_v*.scad');
 git(WEB_ROOT, 'commit', '-m',
-  `Publish keyguard designer v${N} beside the app`
+  deliverySubject(N)
   + `${NL}${NL}Clinicians fetch the designer file and its version list from this app's own`
   + `${NL}address, not from GitHub, so this is the push that actually reaches them.`
   + `${NL}${NL}Not an app release: APP_RELEASE, CACHE_NAME, the changelog and`
   + `${NL}latest_app_version.json are untouched. Both files sit outside sw.js's SHELL`
   + `${NL}precache, so a running app fetches them from the network and needs no refresh.`);
+}
 
 // ⚠ PUSH ONLY THE DESIGNER COMMIT, never the app's standing pre-bump beneath it.
 // Pushing local main as-is carried that pre-bump out with every keyguard version
@@ -308,57 +373,60 @@ git(WEB_ROOT, 'commit', '-m',
 // as live + pre-bump, with exactly the files on disk it had before.
 plan('PUSH the web app repo — this is the push clinicians actually receive');
 plan('  (the designer files alone; the app\'s unreleased pre-bump stays local)');
+// The re-stack is built and checked BEFORE the push (28 Dec 2026): it used to come after,
+// so a held-back commit it could not handle stopped the run with the version already out
+// and the live address never checked. Until the push succeeds nothing here has moved.
 if (!DRY) {
-  const D       = git(WEB_ROOT, 'rev-parse', 'HEAD');
-  const live    = git(WEB_ROOT, 'rev-parse', 'origin/main');
-  const between = git(WEB_ROOT, 'rev-list', '--reverse', `${live}..${D}^`).split(NL).filter(Boolean);
-  if (!between.length) {
-    git(WEB_ROOT, 'push', 'origin', 'main');      // nothing to hold back
-  } else {
-    const tmpIndex = join(WEB_ROOT, '.git', 'release-designer.index');
-    const env = { ...process.env, GIT_INDEX_FILE: tmpIndex };
-    const run = (args, input) => execFileSync('git', args,
-      { cwd: WEB_ROOT, encoding: 'utf8', env, input }).trim();
-    // A commit's patch, byte for byte. Not through git(), which trims: a patch whose
-    // last line is a blank context line (a lone space) loses it and git apply calls
-    // it corrupt. That stopped the re-stack after v97 was pushed (29 Oct 2026).
-    const patch = c => execFileSync('git', ['diff', '--binary', `${c}^`, c],
-      { cwd: WEB_ROOT, encoding: 'utf8' });
-    try {
-      run(['read-tree', live]);
-      run(['apply', '--cached', '--binary'], patch(D));
-      const tree = run(['write-tree']);
-      const msg  = git(WEB_ROOT, 'log', '-1', '--format=%B', D);
-      const P = execFileSync('git', ['commit-tree', tree, '-p', live, '-F', '-'],
-        { cwd: WEB_ROOT, encoding: 'utf8', input: msg }).trim();
-      git(WEB_ROOT, 'push', 'origin', `${P}:refs/heads/main`);
-      // Re-stack local main: live designer commit, then the held-back commits.
-      // Their combined tree is D's tree, so the files on disk do not change.
-      let parent = P;
-      try {
-        for (const c of between) {
-          const cmsg = git(WEB_ROOT, 'log', '-1', '--format=%B', c);
-          // Tree = parent's tree plus this commit's own change.
-          run(['read-tree', parent]);
-          run(['apply', '--cached', '--binary'], patch(c));
-          parent = execFileSync('git', ['commit-tree', run(['write-tree']), '-p', parent, '-F', '-'],
-            { cwd: WEB_ROOT, encoding: 'utf8', input: cmsg }).trim();
-        }
-      } catch (e) {
-        die(`the designer file is pushed, but re-stacking local main failed (${e.message.split(NL)[0]}).`
-          + `${NL}  Local main was left as it was (${D.slice(0, 7)}). "git rebase origin/main" re-stacks it:`
-          + `${NL}  it drops the designer commit, which is already live, and keeps the held-back ones.`
-          + `${NL}  Then check the live address reports v${N} before telling Ken the release is out.`);
-      }
-      if (git(WEB_ROOT, 'rev-parse', `${parent}^{tree}`) !== git(WEB_ROOT, 'rev-parse', `${D}^{tree}`)) {
-        die(`the designer file is pushed and live, but re-stacking local main came out`
-          + `${NL}  different from before. Local main was left as it was (${D.slice(0, 7)}); tell Ken.`);
-      }
-      git(WEB_ROOT, 'update-ref', 'refs/heads/main', parent, D);
-    } finally {
-      try { unlinkSync(tmpIndex); } catch { /* never created */ }
+  const head  = git(WEB_ROOT, 'rev-parse', 'HEAD');
+  const live  = git(WEB_ROOT, 'rev-parse', 'origin/main');
+  const D     = liveHasIt ? null : stranded ? stranded.sha : head;
+  const others = git(WEB_ROOT, 'rev-list', '--reverse', `${live}..${head}`)
+    .split(NL).filter(c => c && c !== D && c !== stranded?.sha);
+  const tmpIndex = join(WEB_ROOT, '.git', 'release-designer.index');
+  const env = { ...process.env, GIT_INDEX_FILE: tmpIndex };
+  // Node stops a command whose output passes 1 MB unless told otherwise, and one sample
+  // screenshot in a held-back commit is more than that.
+  const big = { cwd: WEB_ROOT, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 };
+  const run = (args, input) => execFileSync('git', args, { ...big, env, input }).trim();
+  // A commit's patch, byte for byte. Not through git(), which trims: a patch whose
+  // last line is a blank context line (a lone space) loses it and git apply calls
+  // it corrupt. That stopped the re-stack after v97 was pushed (29 Oct 2026).
+  const patch = c => execFileSync('git', ['diff', '--binary', `${c}^`, c], big);
+  // `c` again, on top of `parent`: parent's tree plus this commit's own change.
+  const restack = (c, parent) => {
+    const changes = patch(c);
+    run(['read-tree', parent]);
+    if (changes) run(['apply', '--cached', '--binary'], changes);
+    return execFileSync('git', ['commit-tree', run(['write-tree']), '-p', parent, '-F', '-'],
+      { ...big, input: git(WEB_ROOT, 'log', '-1', '--format=%B', c) }).trim();
+  };
+  const notPushed = liveHasIt ? '' : ' Nothing was pushed from this repo, so clinicians are still on the old version.';
+  let P = live, top = head;
+  try {
+    if (D) P = restack(D, live);
+    // Nothing to move when what is held back already sits on top of what is live.
+    if (D || git(WEB_ROOT, 'merge-base', live, head) !== live) {
+      top = P;
+      for (const c of others) top = restack(c, top);
     }
+  } catch (e) {
+    die(`re-stacking the held-back commits failed (${String(e.stderr || e.message).trim().split(NL)[0]}).`
+      + `${NL} ${notPushed} Local main was left as it was (${head.slice(0, 7)}); tell Ken.`);
+  } finally {
+    try { unlinkSync(tmpIndex); } catch { /* never created */ }
   }
+  // The files on disk must not change, so the re-stacked commits must add up to exactly
+  // what is committed here now.
+  if (git(WEB_ROOT, 'rev-parse', `${top}^{tree}`) !== git(WEB_ROOT, 'rev-parse', `${head}^{tree}`)) {
+    die(`re-stacking the held-back commits came out different from what is here now.`
+      + `${NL} ${notPushed} Local main was left as it was (${head.slice(0, 7)}); tell Ken.`);
+  }
+  if (D) {
+    gitPush(WEB_ROOT, `${P}:refs/heads/main`, `v${N} is on GitHub but has not reached clinicians. Once the`
+      + ` cause is fixed, say${NL}  "finish the keyguard delivery": it carries on from this push. Never with a`
+      + `${NL}  plain push of this repo: that would carry the held-back work out.`);
+  }
+  if (top !== head) git(WEB_ROOT, 'update-ref', 'refs/heads/main', top, head);
 }
 
 // Don't declare the release done on a push alone — that is precisely the mistake

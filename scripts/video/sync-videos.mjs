@@ -172,9 +172,11 @@ if (PUBLISH) {
   const step = (script, ids) => py(script, ids.length ? ['--apply', ...ids] : ['--apply', '--pages-only']);
   if (step('scripts/wordpress/publish-videos.py', videos) !== 0 || step('scripts/wordpress/publish-training.py', lessons) !== 0) {
     publishFailed = true;
-    console.log('PUBLISHING FAILED: see above. The link check was not run.');
+    console.log('PUBLISHING FAILED: see above. The link check was not run, and no old video was deleted.');
   } else {
-    publishFailed = py('scripts/wordpress/check-links.py', []) !== 0;
+    // Only now does nothing play the replaced videos any more, on either set of pages.
+    publishFailed = py('scripts/wordpress/publish-videos.py', ['--delete-old', '--apply']) !== 0;
+    publishFailed = py('scripts/wordpress/check-links.py', []) !== 0 || publishFailed;
     py('scripts/video/add-manual-links.py', []);
   }
 }

@@ -346,10 +346,12 @@ if (!isMainThread) {
   const record = jobs.map(j => ({ design: j.preset, method: j.method, file: j.file, [LASER ? 'svg' : 'stl']: j.file, png: j.png, screenshot: path.relative(NEW, j.shot),
     ok: !!results[j.id]?.ok, error: results[j.id]?.error, warnings: results[j.id]?.warnings || [],
     dimsLine: results[j.id]?.meta?.dimsLine, picture: drawn[j.png] || null }));
-  // The record of every file made, kept beside the pictures; a partial run (--only) updates
-  // its own entries and keeps the rest.
+  // The record of every file made, kept beside the pictures. A full run writes it afresh; a
+  // partial run (--only) updates its own entries and keeps the rest, except designs renamed or
+  // taken out of the collection since: the publisher expects a website row for every design here.
   const recFile = path.join(PIC_DIR, 'build-record.json');
-  const merged = Object.fromEntries((fs.existsSync(recFile) ? JSON.parse(fs.readFileSync(recFile, 'utf8')) : []).map(r => [r.file ?? r.stl, r]));
+  const kept = ONLY && fs.existsSync(recFile) ? JSON.parse(fs.readFileSync(recFile, 'utf8')).filter(r => r.design in sets) : [];
+  const merged = Object.fromEntries(kept.map(r => [r.file ?? r.stl, r]));
   for (const r of record) merged[r.file] = r;
   fs.mkdirSync(PIC_DIR, { recursive: true });
   fs.writeFileSync(recFile, JSON.stringify(Object.values(merged), null, 1));

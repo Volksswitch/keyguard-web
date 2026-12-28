@@ -154,11 +154,6 @@ if (got !== version) {
     + `  Nothing written. Push the matching keyguard.scad and manifest, then retry.`);
 }
 
-// 3. Write the new file, then clear out superseded ones. Write-before-delete,
-//    the same ordering the app itself uses when swapping a clinician's folder.
-const scadFilename = srcManifest.scad_filename || `keyguard_v${version}.scad`;
-await writeFile(join(WEB_ROOT, scadFilename), scadText, 'utf8');
-
 // The starter openings file rides along with the keyguard file it belongs to.
 // Unversioned by nature, so there is no version to prove — but it must not be
 // published empty or half-written, which would leave a beginner with a file
@@ -170,11 +165,19 @@ try {
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   oaText = await resp.text();
 } catch (e) {
-  die(`could not download the published openings file: ${e.message}`);
+  die(`could not download the published openings file: ${e.message}\n  Nothing written.`);
 }
 if (!/screen_openings\s*=/.test(oaText)) {
   die(`the published openings file does not look like one (no screen_openings). Nothing written.`);
 }
+const history = designerHistory();
+
+// 3. Everything is in hand and checked, so write it: a failure above leaves this
+//    folder exactly as it was, and the same command can simply be run again. The new
+//    keyguard file first, then clear out superseded ones. Write-before-delete, the
+//    same ordering the app itself uses when swapping a clinician's folder.
+const scadFilename = srcManifest.scad_filename || `keyguard_v${version}.scad`;
+await writeFile(join(WEB_ROOT, scadFilename), scadText, 'utf8');
 await writeFile(join(WEB_ROOT, OA_FILENAME), oaText, 'utf8');
 
 const stale = (await readdir(WEB_ROOT))
@@ -190,7 +193,7 @@ const outManifest = {
   oa_filename: OA_FILENAME,
   oa_url: `./${OA_FILENAME}`,
   notes,
-  history: designerHistory(),
+  history,
 };
 await writeFile(
   join(WEB_ROOT, 'latest_scad_version.json'),

@@ -260,6 +260,47 @@ def public(url, method='GET'):
         return r.status, (r.read() if method == 'GET' else b'')
 
 
+def addresses_used(url):
+    """Every file an address on a page may stand for. WordPress shows a resized copy as
+    name-300x200.png (and stores a very large picture as name-scaled.png), so the original is
+    in use too. But a file's own name can end the same way, as TD-Snap-8x10.png does, so the
+    address as written always counts."""
+    original = re.sub(r'-\d+x\d+(\.\w+)$', r'\1', url)
+    stem, ext = os.path.splitext(original)
+    return {url, original, f'{stem}-scaled{ext}'}
+
+
+def back_up_file(url, dest):
+    """Keep a copy of a website file before it is deleted for good. Written under a temporary
+    name and renamed once complete, so a file at `dest` is always a whole one; an empty one
+    (left by a download that failed before 28 Dec 2026) is fetched again."""
+    if os.path.exists(dest) and os.path.getsize(dest) > 0:
+        return
+    data = public(url)[1]
+    if not data:
+        raise OSError('the site sent an empty file')
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest + '.part', 'wb') as f:
+        f.write(data)
+    os.replace(dest + '.part', dest)
+
+
+def back_up_page(folder, pid, page):
+    """Keep a page's text as it was. The first copy of the day is never written over: it is the
+    page before any of today's runs. A later run's differing text goes beside it, with the time."""
+    dest = os.path.join(folder, f'{pid}.json')
+    if os.path.exists(dest):
+        try:
+            with open(dest, encoding='utf-8') as f:
+                if json.load(f) == page:
+                    return
+        except ValueError:
+            pass                          # not a whole backup; it is left, and this one goes beside it
+        dest = os.path.join(folder, f'{pid} {datetime.datetime.now():%H-%M-%S}.json')
+    with open(dest, 'w', encoding='utf-8') as f:
+        json.dump(page, f)
+
+
 def main():
     record = json.load(open(RECORD, encoding='utf-8'))
     for r in record:                     # older records name the file "stl"
@@ -345,8 +386,8 @@ def main():
 
     os.makedirs(os.path.join(BACKUP, 'pages'), exist_ok=True)
     for pid, p in plans.items():
-        json.dump({'title': p['page']['title']['raw'], 'content': p['raw'], 'link': p['page']['link']},
-                  open(os.path.join(BACKUP, 'pages', f'{pid}.json'), 'w', encoding='utf-8'))
+        back_up_page(os.path.join(BACKUP, 'pages'), pid,
+                     {'title': p['page']['title']['raw'], 'content': p['raw'], 'link': p['page']['link']})
     t0 = time.time()
     for n, (d, m, local, rel, ext, mime, have) in enumerate(todo, 1):
         tablet, case = d.split(' - ')[:2]
@@ -418,7 +459,7 @@ def main():
             got = wp.call('GET', f'/wp/v2/{kind}?per_page=100&page={pg}&context=edit&status=publish,draft,private,future&_fields=content')
             for it in got:
                 for u in re.findall(r'(?:href|src)="([^"]+/wp-content/uploads/[^"]+)"', it['content']['raw']):
-                    live.add(re.sub(r'-\d+x\d+(\.\w+)$', r'\1', u))
+                    live |= addresses_used(u)
             if len(got) < 100:
                 break
             pg += 1
@@ -443,11 +484,8 @@ def main():
     kept = []
     for m in state['oldCopies']:
         dest = os.path.join(BACKUP, 'files', *m['url'].split('/wp-content/uploads/')[1].split('/'))
-        if os.path.exists(dest):
-            continue
         try:
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            open(dest, 'wb').write(public(m['url'])[1])
+            back_up_file(m['url'], dest)
         except Exception as e:  # noqa: BLE001
             kept.append(m)
             print(f'  NOT BACKED UP, so not deleted: {m["url"]} ({e})')

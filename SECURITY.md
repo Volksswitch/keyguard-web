@@ -1,6 +1,6 @@
 # Keyguard Designer (web) — Security Overview for IT
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-28_
 
 This document is written for IT / information-security teams evaluating whether the
 **Keyguard Designer** web app is safe for clinicians to use on managed workstations.
@@ -87,13 +87,16 @@ Nothing in this loop touches a network or a server.
   `openings_and_additions.txt`, optional `.png` or `.jpg` screenshots) are read and processed
   in-browser only. They are never sent anywhere.
 - **Local browser storage** is used only for convenience and stays on the device:
-  - a reference to the **last-opened folder** (a browser "file handle") and its
-    name, so the clinician can reopen it without re-browsing;
+  - references to the **last-opened folder** and to up to eight **recently opened
+    project folders** (browser "file handles"), with their names, so the clinician can
+    reopen them without re-browsing;
   - **UI preferences** (e.g. theme);
   - the keyguard designer's **recent change notes**, as last received with the
     update check, so Settings → About can list them offline.
-  No design content and no personal data are stored in this way, and none of it
-  is transmitted.
+  No design content is stored in this way, and none of it is transmitted. The only
+  part that could identify anyone is a folder's name: if a clinician names a project
+  folder after a student, that name is in the list, on that computer only, until the
+  site data is cleared or eight newer projects have taken its place.
 - **Windows of the app talk only to each other.** When the app is open in more than
   one window or tab, each tells the others which folder it has open and when it has
   saved a design, so that two windows on the same project never overwrite each
