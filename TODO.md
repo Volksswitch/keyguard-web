@@ -211,11 +211,11 @@ quietly waits forever.
     tablet-and-app style plus a tablet-and-case style would NOT reproduce, checked by
     rendering, was being made for him the same day.
 
-### Print fins: what follows the release that brings them
+### Print fins: what is left now that they are released (v110, 27 Dec 2026)
 - **Raised:** 2026-12-27 - from building print fins (built-in supports for the sloped edge)
   into the keyguard designer. Sizes and reasons: the notes above `print_fins()` in `keyguard.scad`.
 - **What's wanted:**
-  1. **One real keyguard printed with a wide lip** (extend lip to edge of case) before release:
+  1. **One real keyguard printed with a wide lip** (extend lip to edge of case):
      the test pieces' flat shelves were 10 mm wide, and a lip can be wider. **And one with raised
      tabs or shelves** (TD I-13): their fins have the tested sizes but have not been printed.
   2. **How-to video 5.1 (printing)** says a sloped edge prints face down. Print fins become the
@@ -223,7 +223,7 @@ quietly waits forever.
   3. **The published manual**: describe "add print fins" in Keyguard Basics ("sync docs").
   4. **Openings files in the original (version 1) column order** get no fins under shelves made
      by cutting the bottom away from an addition. Raised tabs and sloped edges do.
-- **Why not now:** 1 needs Ken's printer; 2 and 3 describe a keyguard version nobody has yet;
+- **Why not now:** 1 needs Ken's printer; 2 and 3 are the next step, now that clinicians have v110;
   4 matters only if such a design turns up.
 
 ### Ruler: spacing between round openings
