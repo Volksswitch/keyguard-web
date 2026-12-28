@@ -2154,7 +2154,7 @@ const RELEASE_NOTES = {
     "\"Got it\" on the \"Your settings have been restored\" message no longer opens the folder picker too.",
     "The app keeps working offline after an update on a slow connection. An update that took longer than eight seconds to download could leave the app unable to open without the internet. Now it finishes downloading while you work and is used the next time you open the app, and a missing offline copy is put back by itself.",
     "You're asked about unsaved changes before a keyguard update is installed, not after. Choosing Cancel then leaves everything as it was.",
-    "The app tells you when the split line misses the keyguard. A split line location beyond the edge of the keyguard leaves one half empty and makes the other half the whole keyguard. The empty half used to say only that the render had failed, and the other gave no hint that nothing had been split. Now you see the whole keyguard in gray with the split line beside it, even when “show split line” is off, and a message says which has happened and gives the range of locations that will split it. Exporting the empty half shows the same message."
+    "The app tells you when the split line misses the keyguard. A split line location beyond the edge of the keyguard leaves one half empty and makes the other half the whole keyguard. The empty half used to say only that the render had failed, and the other gave no hint that nothing had been split. Now you see the whole keyguard in gray with the split line beside it, even when “show split line” is off, and a message says which has happened and gives the range of locations that will split it. Exporting the empty half shows the same message. The halves of a keyguard frame work the same way; for a frame in portrait, you need version 111 of the keyguard file."
   ]
 };
 const RELEASE_DATES = {
@@ -4933,34 +4933,38 @@ function incompatibleSettingsMessage(vals) {
   return null;
 }
 
-// ---- A split line outside the keyguard (Ken, 28 Dec 2026) ----
+// ---- A split line outside the keyguard, or the keyguard frame (Ken, 28 Dec 2026) ----
 // One half is then empty and the other is the whole keyguard, unsplit. Neither
 // looked like a split-line mistake: the empty half was a failed render, and the
 // whole one said nothing at all. Both now show the whole keyguard in gray with the
 // split line drawn where it is, out past the edge, so the mistake can be seen.
 const NOT_AS_MADE_COLOR = 0xa8a8a8;
-// Returns the half being made and which side of the line it keeps, or null when
-// there is nothing to check. A location of 0 is the keyguard file's own choice of
-// line, always inside. split_keyguard() cuts landscape left/right and portrait
-// top/bottom, and the first half is the left or the top.
+// Returns the half being made, of what, and which side of the line it keeps, or null
+// when there is nothing to check. A location of 0 is the keyguard file's own choice of
+// line, always inside. split_keyguard() and split_keyguard_frame() cut landscape
+// left/right and portrait top/bottom, and the first half is the left or the top.
+// Keyguard files before v111 cut a portrait frame at the mirror image of the line they
+// show, so nothing true could be said about one: those are left alone.
 function splitHalfBeingMade(vals) {
-  const half = { 'first half of keyguard': 'first', 'second half of keyguard': 'second' }[vals.generate];
+  const m = /^(first|second) half of (keyguard|keyguard frame)$/.exec(vals.generate || '');
   const at = Number(vals.split_line_location);
-  if (!half || !at) return null;
+  if (!m || !at) return null;
+  const [, half, whole] = m;
   const landscape = vals.orientation === 'landscape';
-  return { half, at, axis: landscape ? 'x' : 'y', keepsLow: (half === 'first') === landscape };
+  if (whole === 'keyguard frame' && !landscape && !(parseDesignerVersion(project.scadText) >= 111)) return null;
+  return { half, whole, at, axis: landscape ? 'x' : 'y', keepsLow: (half === 'first') === landscape };
 }
-// lo and hi are how far the whole keyguard reaches along the split's direction.
+// lo and hi are how far the whole keyguard (or frame) reaches along the split's direction.
 // Null when the line does cross it.
 function splitOutside(split, lo, hi) {
   if (split.at > lo && split.at < hi) return null;
   const empty = split.keepsLow ? split.at <= lo : split.at >= hi;
   // Rounded inward, so both numbers are really on the keyguard.
   const from = Math.ceil(lo * 10) / 10, to = Math.floor(hi * 10) / 10;
-  return { empty, note: 'The split line is outside the keyguard, so '
+  return { empty, note: `The split line is outside the ${split.whole}, so `
     + (empty ? `the ${split.half} half is empty. `
-             : `nothing was split: the ${split.half} half is the whole keyguard. `)
-    + `This keyguard runs from ${from} to ${to} mm, measured from the center. Choose a split line `
+             : `nothing was split: the ${split.half} half is the whole ${split.whole}. `)
+    + `This ${split.whole} runs from ${from} to ${to} mm, measured from the middle of the screen. Choose a split line `
     + 'location between those, or 0 to split it near the middle.' };
 }
 
@@ -5283,10 +5287,10 @@ async function doRender() {
         return g.boundingBox;
       };
       // A half that is empty, or stops short of the line, may never have been cut by
-      // it. Only then is the whole keyguard made as well, to measure and to show.
+      // it. Only then is the whole thing made as well, to measure and to show.
       const box = kgBytes && boxOf(kgBytes);
       if (!box || box.max[split.axis] < split.at - 0.05 || box.min[split.axis] > split.at + 0.05) {
-        const whole = await runOnce(['-D', 'show_oa_highlights="no"', '-D', 'generate="keyguard"'],
+        const whole = await runOnce(['-D', 'show_oa_highlights="no"', '-D', `generate="${split.whole}"`],
                                     '/whole.stl', 'measure');
         const wb = whole.bytes && boxOf(whole.bytes);
         splitOff = wb && splitOutside(split, wb.min[split.axis], wb.max[split.axis]);
