@@ -41,6 +41,12 @@ quietly waits forever.
        people keep detailed page addresses. Still check the app's Help menu links
        (CLAUDE.md, "The Help menu links to six volksswitch.org pages"), the videos' and
        documents' links, and run the link check afterward.
+     - **Two training lessons show the website itself** (Ken, 23 Dec 2026, confirming the
+       reorganization "in the near future"): T1 walks the Ready-to-Print pages, and T3's
+       first picture is the tweaking page. They are pictured from the live pages at every
+       render, so once those pages move, "sync videos" stops on them until their scripts
+       point at the new pages and say the new way there. Re-make them in the same piece of
+       work, then "build the workshop document" so the workshop copy matches.
   2. **Home button and camera now covered by default** (keyguard designer version 109,
      12 Dec 2026): "expose home button" and "expose camera" start at "no". Update every
      page that describes these settings or their defaults. The ambient light sensors have

@@ -88,11 +88,16 @@ title and "what you will learn" line in training.json, NOT in course.json), or a
   WordPower 42, 60 and 42 with the large message window, TD Snap 5x5). Lessons open it as a
   folder named `ready_to_print_designs` (the `name` in a script's `project`; T3 exports the
   settings every later lesson starts from).
-- **The lessons review document** ("build the lessons review document",
-  `lesson_review_doc.py`, Ken 23 Dec 2026) puts every lesson's pictures and narration in one
-  Word file, marking each how-to video a lesson points to. A narration line that speaks of a
-  video WITHOUT its title must be in its `DESCRIBED` table; when you write such a line in a
-  lesson, add it there (the builder stops if a listed phrase is no longer said).
+- **The workshop document** ("build the workshop document", `workshop_doc.py`, Ken 23 Dec
+  2026) is the course as a series of workshops: every route's stops in order, grouped into
+  sessions, each lesson with all its pictures and narration, and each how-to video a lesson
+  points to marked. The sessions (what each is for, what to bring, how to run it) are in
+  `workshop-plan.json` in `Volksswitch LLC\Instruction Sessions\Web App Training Workshops\`,
+  beside the document, kept OUT of this public repository because it is Ken's workshop
+  material. A route added to training.json must be given a session there, or the builder
+  stops. A narration line that speaks of a video WITHOUT its title must be in the builder's
+  `DESCRIBED` table; when you write such a line in a lesson, add it there (the builder stops
+  if a listed phrase is no longer said).
 - **Pictures of the website**: a step with `web: <address>` (and `scroll: <selector>`) shows
   that page instead of the app, in a second browser tab; a ring or a file box works there
   too. A script with `app: false` never opens the app (T1). The site changes under the
