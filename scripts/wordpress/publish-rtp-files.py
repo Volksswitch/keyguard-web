@@ -56,7 +56,8 @@ APPLY = '--apply' in sys.argv
 LASER = '--laser-cut' in sys.argv
 ONLY = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--only']
 OD = os.environ['OneDrive']
-COLLECTION = os.environ.get('RTP_NEW') or os.path.join(OD, 'Desktop', 'ready_to_print_designs')
+COLLECTION = os.environ.get('RTP_NEW') or os.path.join(
+    OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'Keyguard Designer Web App', 'ready_to_print_designs')
 RECORD = os.path.join(COLLECTION, 'Laser-cut pictures' if LASER else 'Keyguard pictures', 'build-record.json')
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, 'rtc-files.json' if LASER else 'rtp-files.json')
@@ -301,10 +302,18 @@ def back_up_page(folder, pid, page):
         json.dump(page, f)
 
 
+def in_collection(path):
+    """Where a file the record names is now. The record holds addresses from the collection's own
+    folder; ones written before 28 Dec 2026 hold whole addresses, wherever it was then."""
+    return os.path.join(COLLECTION, re.sub(
+        r'^.*[\\/](?=(?:STL files|SVG files|Keyguard pictures|Laser-cut pictures)[\\/])', '', path))
+
+
 def main():
     record = json.load(open(RECORD, encoding='utf-8'))
     for r in record:                     # older records name the file "stl"
         r.setdefault('file', r.get('stl') or r.get('svg'))
+        r['file'], r['png'] = in_collection(r['file']), in_collection(r['png'])
     made = {(r['design'], r['method']): r for r in record if r['ok']}
     state = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {'uploaded': {}, 'oldCopies': []}
     save_state = lambda: json.dump(state, open(STATE, 'w', encoding='utf-8'), indent=1)

@@ -32,7 +32,7 @@
 //   --plan           list what would be made and from which screenshot; makes nothing
 //   --only <text>    only designs whose name contains <text>
 //   --pictures-only  re-draw the pictures from STL files already made
-// The collection defaults to %OneDrive%\Desktop\ready_to_print_designs;
+// The collection defaults to Keyguard\Keyguard Designer Web App\ready_to_print_designs in OneDrive;
 // override with RTP_NEW.
 import fs from 'fs';
 import os from 'os';
@@ -223,13 +223,16 @@ if (!isMainThread) {
   const argv = process.argv.slice(2);
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
   const OD = process.env.OneDrive;
-  const NEW = process.env.RTP_NEW || path.join(OD, 'Desktop', 'ready_to_print_designs');
+  const NEW = process.env.RTP_NEW || path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'Keyguard Designer Web App', 'ready_to_print_designs');
   const SCAD = path.join(NEW, 'keyguard.scad'), JSONF = path.join(NEW, 'keyguard.json');
   const OA = path.join(NEW, 'openings_and_additions.txt');
   const IMAGES = path.join(NEW, 'Image files');
   const LASER = argv.includes('--laser-cut');
   const STL_DIR = path.join(NEW, LASER ? 'SVG files' : 'STL files'), PIC_DIR = path.join(NEW, LASER ? 'Laser-cut pictures' : 'Keyguard pictures');
   const EXT = LASER ? '.svg' : '.stl', WHAT = LASER ? 'SVG files' : 'STL files';
+  // The record names each file from the collection's own folder, so moving the collection loses
+  // nothing. Records written before 28 Dec 2026 hold whole addresses, wherever it was then.
+  const inCollection = p => p.replace(/^.*[\\/](?=(?:STL files|SVG files|Keyguard pictures|Laser-cut pictures)[\\/])/, '');
   const WORK = path.join(os.tmpdir(), 'rtp-files');
   const WORKERS = +(opt('--workers') || 3);
   const ONLY = opt('--only');
@@ -306,8 +309,8 @@ if (!isMainThread) {
   }
   if (PICTURES_ONLY) {   // the screen's size comes from a render, so take it from the last run's record
     const prev = JSON.parse(fs.readFileSync(path.join(PIC_DIR, 'build-record.json'), 'utf8'));
-    const dl = Object.fromEntries(prev.map(r => [r.file ?? r.stl, r.dimsLine]));
-    for (const j of jobs) { if (!fs.existsSync(j.file)) { console.error('STOPPING - not made yet: ' + j.file); process.exit(1); } j.dimsLine = dl[j.file]; }
+    const dl = Object.fromEntries(prev.map(r => [inCollection(r.file ?? r.stl), r.dimsLine]));
+    for (const j of jobs) { if (!fs.existsSync(j.file)) { console.error('STOPPING - not made yet: ' + j.file); process.exit(1); } j.dimsLine = dl[inCollection(j.file)]; }
   }
   fs.mkdirSync(WORK, { recursive: true });
   say(`build the ready-to-${LASER ? 'cut' : 'print'} files: ${names.length} designs, ${jobs.length} ${PICTURES_ONLY ? 'pictures' : WHAT + ' and pictures'}, ${WORKERS} at a time`);
@@ -343,7 +346,7 @@ if (!isMainThread) {
   const drawn = JSON.parse(py.stdout);
   for (const j of jobs) fs.rmSync(j.map, { force: true });
 
-  const record = jobs.map(j => ({ design: j.preset, method: j.method, file: j.file, [LASER ? 'svg' : 'stl']: j.file, png: j.png, screenshot: path.relative(NEW, j.shot),
+  const record = jobs.map(j => ({ design: j.preset, method: j.method, file: inCollection(j.file), [LASER ? 'svg' : 'stl']: inCollection(j.file), png: inCollection(j.png), screenshot: path.relative(NEW, j.shot),
     ok: !!results[j.id]?.ok, error: results[j.id]?.error, warnings: results[j.id]?.warnings || [],
     dimsLine: results[j.id]?.meta?.dimsLine, picture: drawn[j.png] || null }));
   // The record of every file made, kept beside the pictures. A full run writes it afresh; a
@@ -351,7 +354,11 @@ if (!isMainThread) {
   // taken out of the collection since: the publisher expects a website row for every design here.
   const recFile = path.join(PIC_DIR, 'build-record.json');
   const kept = ONLY && fs.existsSync(recFile) ? JSON.parse(fs.readFileSync(recFile, 'utf8')).filter(r => r.design in sets) : [];
-  const merged = Object.fromEntries(kept.map(r => [r.file ?? r.stl, r]));
+  const merged = {};
+  for (const r of kept) {
+    const file = inCollection(r.file ?? r.stl);
+    merged[file] = { ...r, file, [LASER ? 'svg' : 'stl']: file, png: inCollection(r.png) };
+  }
   for (const r of record) merged[r.file] = r;
   fs.mkdirSync(PIC_DIR, { recursive: true });
   fs.writeFileSync(recFile, JSON.stringify(Object.values(merged), null, 1));
