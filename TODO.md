@@ -226,16 +226,6 @@ quietly waits forever.
 - **Why not now:** 1 needs Ken's printer; 2 and 3 describe a keyguard version nobody has yet;
   4 matters only if such a design turns up.
 
-### Raised tabs with a flat end come out shorter than their length setting
-- **Raised:** 2026-12-27 - while checking print fins under steep raised tabs.
-- **What's wrong:** when a raised tab has a flat end (its ramp reaches "raised tab height"
-  before the tab ends), `raised_tab()` starts that end `50*ff` too far in. In the web app
-  the tab is 2.5 mm short (1.8 to 2.2 mm in some shapes), in desktop OpenSCAD 0.5 mm. The default tab
-  (8 mm long, 30 degrees) has no flat end and is the right length. An old fault, not from print fins.
-- **What's wanted:** tabs exactly as long as set, in both. `edge_fins()` allows for the shortfall
-  (`50*ff`) and must change with it.
-- **Why not now:** it would lengthen the tabs of designs already printed and fitted; Ken's call.
-
 ### Ruler: spacing between round openings
 - **Raised:** 2026-11-28 - while designing the ruler (measure) button. The ruler measures
   between two parallel faces, between two parallel edges, and the radius of a curve. It
