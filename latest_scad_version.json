@@ -1,13 +1,24 @@
 {
-  "version": 109,
-  "scad_filename": "keyguard_v109.scad",
-  "scad_url": "./keyguard_v109.scad",
+  "version": 110,
+  "scad_filename": "keyguard_v110.scad",
+  "scad_url": "./keyguard_v110.scad",
   "oa_filename": "openings_and_additions.txt",
   "oa_url": "./openings_and_additions.txt",
   "notes": [
-    "**A new design now covers the home button and the camera.** \"expose home button\" and \"expose camera\" now start at \"no\". A keyguard fits one layout in one app, so a swipe up from the home bar, or a press of the home button, only takes the user somewhere the keyguard doesn't fit; covering them prevents that. The ambient light sensors have their own setting and are still exposed. Designs you have already saved keep whatever they were saved with, so nothing you have made changes."
+    "**The designer now adds its own supports for 3D printing, called print fins, wherever the outer edge of the keyguard hangs over the build plate.** That means the underside of a sloped edge, raised tabs, mini tabs, and small shelves that stick out from the edge above the build plate. Without something to hold them up, they print badly. The designer adds thin fins under them, joined together along the build plate, and a thin wall under the outer edge where the underside is flat or nearly flat. They stop just short of the keyguard, so they pull away afterward. Pliers help. You'll see them in the 3D view and they are in the file you print. Print the keyguard with its back on the build plate, and leave your slicer's own supports turned off. An underside that rises at 40 degrees or more, such as a chamfer, prints well without help and gets no fins.",
+    "**This includes designs you have already saved**: they will have print fins, where they need them, the next time you export them. If you print your keyguards face down, set the new \"add print fins\" setting, in Keyguard Basics, to \"no\". Laser-cut keyguards, and keyguards with nothing hanging over the build plate, don't change.",
+    "**Raised tabs are now exactly as long as you set them.** A raised tab with a flat end, meaning its ramp reaches \"raised tab height\" before the end of the tab, used to come out short: by up to 2.5 mm in the web app and half a millimeter in OpenSCAD. The standard raised tab, 8 mm long with a 30 degree ramp, has no flat end and was always the right length. If you have a saved design with longer or steeper raised tabs that fits well, its tabs will be longer the next time you export it. To keep them as they were, measure a printed tab and set the length to that."
   ],
   "history": [
+    {
+      "version": 110,
+      "date": "2026-12-27",
+      "notes": [
+        "**The designer now adds its own supports for 3D printing, called print fins, wherever the outer edge of the keyguard hangs over the build plate.** That means the underside of a sloped edge, raised tabs, mini tabs, and small shelves that stick out from the edge above the build plate. Without something to hold them up, they print badly. The designer adds thin fins under them, joined together along the build plate, and a thin wall under the outer edge where the underside is flat or nearly flat. They stop just short of the keyguard, so they pull away afterward. Pliers help. You'll see them in the 3D view and they are in the file you print. Print the keyguard with its back on the build plate, and leave your slicer's own supports turned off. An underside that rises at 40 degrees or more, such as a chamfer, prints well without help and gets no fins.",
+        "**This includes designs you have already saved**: they will have print fins, where they need them, the next time you export them. If you print your keyguards face down, set the new \"add print fins\" setting, in Keyguard Basics, to \"no\". Laser-cut keyguards, and keyguards with nothing hanging over the build plate, don't change.",
+        "**Raised tabs are now exactly as long as you set them.** A raised tab with a flat end, meaning its ramp reaches \"raised tab height\" before the end of the tab, used to come out short: by up to 2.5 mm in the web app and half a millimeter in OpenSCAD. The standard raised tab, 8 mm long with a 30 degree ramp, has no flat end and was always the right length. If you have a saved design with longer or steeper raised tabs that fits well, its tabs will be longer the next time you export it. To keep them as they were, measure a printed tab and set the length to that."
+      ]
+    },
     {
       "version": 109,
       "date": "2026-12-12",
@@ -175,13 +186,6 @@
       "date": "2026-09-16",
       "notes": [
         "Edge compensation for tight cases now works on designs that use a keyguard frame. It used to be ignored whenever a frame was turned on, so the openings ran the full width of the screen and cut right through the sides of both the keyguard and the frame."
-      ]
-    },
-    {
-      "version": 87,
-      "date": "2026-08-24",
-      "notes": [
-        "Adds the information the Keyguard Designer web app’s new **by eye** opening editor needs in order to work when your screen measurements are in pixels. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
       ]
     }
   ]

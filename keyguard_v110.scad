@@ -128,6 +128,8 @@
 //
 // BASE GEOMETRY
 //   base_keyguard()                     6427  Outer keyguard body
+//   print_fins()                              Built-in supports for the sloped edge
+//   edge_fins()                               Built-in supports for shelves and raised tabs
 //   chamfer_slice()                     6503  Chamfer layer for keyguard edge
 //   case_opening_blank()                6525  Solid fill of case opening area
 //   case_opening_blank_2d()             6542  2D version of case opening fill
@@ -165,6 +167,8 @@ keyguard_thickness = 4.0; // .1
 //cannot exceed the keyguard thickness
 screen_area_thickness = 4.0; // .1
 generate = "keyguard"; //[keyguard,first half of keyguard,second half of keyguard,horizontal clip,vertical clip,horizontal mini clip,vertical mini clip,horizontal micro clip,vertical micro clip,keyguard frame,first half of keyguard frame,second half of keyguard frame,cell insert,first layer for SVG/DXF file,Customizer settings]
+//not for use with Laser-Cut keyguards
+add_print_fins = "yes"; //[yes,no]
 
 
 /*[Tablet]*/
@@ -624,7 +628,7 @@ if (echo_dims=="yes") echo("__KG_DIMS__", swm=swm, shm=shm, awm=awm, ahm=ahm, sa
 //   tablet selection → screen/case geometry → grid geometry → bar geometry →
 //   cell geometry → opening/addition helpers → mounting geometry → text/SVG helpers
 
-keyguard_designer_version = 109; //*****************************
+keyguard_designer_version = 110; //*****************************
 
 
 // Boolean shorthands for the most-used string comparisons.
@@ -1914,6 +1918,9 @@ else if (is_3d_printed && (generate=="keyguard" || generate=="first half of keyg
 	if (only_oa_highlights != "yes") {
 		color("Turquoise")
 		keyguard("no");
+
+		color("Turquoise")
+		keyguard_print_fins();
 	}
 
 	// O&A highlight overlays — sibling to keyguard(), NOT unioned with it,
@@ -2132,6 +2139,9 @@ else if (generate=="keyguard frame" && has_frame && !is_laser_cut){
 	if (only_oa_highlights != "yes") {
 		color("Turquoise")
 		keyguard_frame("no");
+
+		color("Turquoise")
+		frame_print_fins();
 	}
 
 	// O&A highlight overlays for the frame's own openings. Same gate as the
@@ -2178,6 +2188,9 @@ else if (generate=="first half of keyguard frame" && !is_laser_cut){
 			keyguard_frame("no");
 			split_keyguard_frame("first");
 		}
+
+		color("Turquoise")
+		frame_print_fins();
 	}
 	if (($preview || show_oa_highlights == "yes" || only_oa_highlights == "yes") && show_split_line=="yes")
 		show_line_split_location();
@@ -2189,6 +2202,9 @@ else if (generate=="second half of keyguard frame" && !is_laser_cut){
 			keyguard_frame("no");
 			split_keyguard_frame("second");
 		}
+
+		color("Turquoise")
+		frame_print_fins();
 	}
 	if (($preview || show_oa_highlights == "yes" || only_oa_highlights == "yes") && show_split_line=="yes")
 		show_line_split_location();
@@ -3702,7 +3718,7 @@ module raised_tab(depth, tab_width, tab_length){
 
 		tangle = 90-(180-angle)/2;
 		x = sin(tangle)*e;
-		g = a - h1 + x;
+		g = a - h1 + x + 50*ff;    // (starts 50*ff early, to overlap the ramp, and ends at a)
 		r = f + x;
 		
 		difference(){
@@ -8211,6 +8227,385 @@ module keyguard_underside_trim(cheat){
 	}
 }
 
+// Built-in supports, "print fins" (Ken, 27 Dec 2026), for the sloped edge and, with the same
+// sizes, for shelves and raised tabs: see edge_fins(). The underside of
+// a sloped edge hangs over the build plate, most people don't know their slicer has to be
+// told to add supports, and slicer supports there take up to an hour to remove. The sizes
+// were settled by seven test prints of sloped edges and lips. Not to be "simplified":
+// (1) nothing touches the keyguard: everything stops pf_gap (one layer) below it;
+// (2) nothing reaches past the keyguard's outer edge, which would cost build width;
+// (3) a slope of about 22 degrees or more (the default slope is 21.8) needs only fins joined
+//     by a strip on the plate. Anything flatter, and the flat lip out to the edge of the
+//     case, also needs a wall under its outer edge: a slicer lays all its lines one way,
+//     whatever the fins, so on two sides they run out to the edge and must land on something;
+// (4) the wall's top is 1.4 mm: at 0.8 the lines let go of it, at 2 it is hard to remove.
+pf_gap = 0.2;          // space between the supports and the keyguard
+pf_fin = 0.8;          // thickness of a fin, and of the wall below its top
+pf_stand = 0.6;        // space between the supports and plastic that reaches the plate
+pf_wall_top = 1.4;     // thickness of the wall for its last pf_wall_top_h
+pf_wall_top_h = 0.4;
+pf_strip = [2,0.6];    // width and height of the strip on the plate
+pf_steep = 0.39;       // rise over run from which the wall isn't needed
+pf_none = tan(40);     // rise over run from which nothing is needed, as under a chamfer (Ken, 27 Dec 2026)
+
+wants_print_fins = add_print_fins=="yes" && is_3d_printed && has_case;
+has_print_fins = wants_print_fins && add_sloped_keyguard_edge=="yes" && hsew>0 && vsew>0;    // for a sloped edge
+
+// The keyguard's print fins, moved and trimmed as the keyguard is.
+module keyguard_print_fins(){
+	split = (generate=="keyguard") ? undef :
+			(split_line_location==0 && row_count>0 && column_count>0) ?
+				((is_landscape) ? grid_x0+ceil(column_count/2)*grid_width/column_count :
+								  grid_y0+ceil(row_count/2)*grid_height/row_count) :
+			split_line_location;
+	slide = (!has_frame) ? [-unequal_left_side_offset,-unequal_bottom_side_offset,0] : [0,0,0];
+	
+	if (wants_print_fins){
+		difference(){
+			translate(slide){
+				if (has_print_fins)
+				translate(kg_slide)
+				translate([0,-post_overhang/2,0])
+				print_fins(kw,kh+post_overhang,kcr,kt,"no",
+				           (is_undef(split)) ? undef : split - ((is_landscape) ? slide[0]+kg_slide[0] : slide[1]+kg_slide[1]-post_overhang/2));
+
+				// (with a frame, the shelves and tabs are on the frame)
+				if (!has_frame)
+				edge_fins(kw,kh+post_overhang,kcr,kt,kg_slide+[0,-post_overhang/2,0],
+				          (is_undef(split)) ? undef : split - ((is_landscape) ? slide[0] : slide[1]));
+			}
+
+			if (len(t_t_r_ll)==2 && len(t_t_r_ur)==2 && hide_screen_region=="no") trim_to_rectangle();
+			if (first_two_layers_only=="yes"){
+				translate([0,0,50-kt/2+0.4])
+				cube([1000,1000,100],center=true);
+			}
+		}
+	}
+}
+
+// The keyguard frame's print fins, moved as the frame is.
+module frame_print_fins(){
+	split = (generate=="keyguard frame") ? undef :
+			(is_landscape) ? split_line_location+unequal_left_side_offset :
+			                 -split_line_location+unequal_bottom_side_offset;    // as split_keyguard_frame() cuts it
+	
+	if (wants_print_fins){
+		translate([-unequal_left_side_offset,-unequal_bottom_side_offset,0]){
+			if (has_print_fins) print_fins(fw,fh,fcr,keyguard_frame_thickness,"no",split);
+			edge_fins(fw,fh,fcr,keyguard_frame_thickness,[0,0,0],split);
+		}
+	}
+}
+
+// The same supports for anything else around the outer edge that hangs over the plate:
+// raised tabs, mini tabs, and shelves, which are plastic added past the edge whose lower
+// part is cut away (a case opening cut from the bottom, or a negative case addition) or
+// that is raised on the keyguard's top. Pockets in the underside that the keyguard closes
+// off all round get none. Openings files in the original column order aren't read for shelves.
+pf_flat_shapes = ["r","c","hd","oa1","oa2","oa3","oa4"];
+function pf_rows(v) = (is_undef(v) || len(v)==0) ? [] : (is_v2(v)) ? v : [];
+function pf_has(v,x) = len([for (i=v) if (i==x) 1])>0;
+pf_c_o = (wants_print_fins) ? [for (r=concat(pf_rows(case_openings),pf_rows(m_c_o))) if (pf_has(pf_flat_shapes,r[1])) r] : [];
+pf_c_a = (wants_print_fins) ? concat(pf_rows(case_additions),pf_rows(m_c_a)) : [];
+pf_cuts = [for (r=pf_c_o) if (r[7]<=0) r];
+pf_raised = [for (r=pf_c_o) if (r[7]>0) r];
+
+module edge_fins(wid,hei,crad,thickness,base_slide,split){
+	raised = m_m=="Raised Tabs";
+	mini = m_m=="Posts" && add_mini_tabs=="yes" && !has_frame;
+	far = 2*(cow+coh+case_width+case_height);
+	side = ((generate=="first half of keyguard" || generate=="first half of keyguard frame")==is_landscape) ? -1 : 1;
+	split_in = (split_line_type=="flat") ? pf_gap : 1.5;
+	
+	// the height above the plate of the underside of every flat shelf
+	all_heights = concat(
+		[for (r=pf_cuts) if (r[7]<0 && (r[9]=="B" || r[9]=="b")) -r[7]+2*ff],
+		[for (r=pf_c_a) let(p=v2_parse_addition(r)) if (p[12] && p[7]>0) p[7]+(thickness-kt)/2],
+		(len(pf_raised)>0) ? [thickness-ff] : [],
+		(mini) ? [min(mini_tab_height,keyguard_thickness-2)] : []);
+	heights = [for (i=[0:1:len(all_heights)-1])
+	           if (all_heights[i]-pf_gap>=pf_strip[1] && all_heights[i]<=thickness &&
+	               len([for (j=[0:1:i-1]) if (abs(all_heights[j]-all_heights[i])<0.01) 1])==0) all_heights[i]];
+	
+	// the keyguard around its edge, without its cells, chamfers, sloped edge and raised tabs
+	module body() difference(){
+		union(){
+			translate(base_slide+[0,0,-thickness/2]) linear_extrude(thickness) case_opening_blank_2d(wid,hei,crad,"no");
+			if (m_m=="Slide-in Tabs") case_mounts(thickness);
+			if (m_m=="Shelf") translate([0,0,-thickness/2]) linear_extrude(shelf_t) build_addition(cow+2*shelf_depth,coh+2*shelf_depth,"r",scr);
+			if (m_m=="Posts" && !has_frame) add_mounting_posts();
+			if (len(pf_c_a)>0) apply_flex_height_shapes_v2(pf_c_a,false);
+			if (len(pf_raised)>0) adding_plastic_v2(pf_raised,"case");
+		}
+		if (len(pf_cuts)>0) cut_case_openings_v2(pf_cuts,thickness);
+		if (len(pf_c_a)>0) apply_flex_height_shapes_v2(pf_c_a,true);
+	}
+	// where the supports can't go: the other half, and the sloped edge, which has its own
+	module off_limits(){
+		if (!is_undef(split))
+			rotate((is_landscape) ? 0 : 90)
+			translate([split+side*(split_in-far/2),0]) square([far,far],true);
+		if (add_sloped_keyguard_edge=="yes"){
+			offset(r=pf_stand) square([cow+2*hsew,coh+2*vsew],true);
+			if (extend_lip_to_edge_of_case=="yes") offset(r=pf_stand) square([case_width,case_height],true);
+		}
+	}
+	// what lies below a shelf at height h, with the space to stand clear of it
+	module below(h){
+		offset(r=pf_stand) projection() intersection(){
+			body();
+			translate([0,0,-thickness/2+(h-0.05)/2]) cube([far,far,h-0.05],true);
+		}
+		if (raised) offset(r=pf_stand) projection() case_mounts(thickness);
+		// only around the outer edge: nothing well inside it, nor in an opening under a raised shape
+		translate(base_slide)
+		if (h>thickness-0.1) offset(r=pf_stand) case_opening_blank_2d(wid,hei,crad,"no");
+		else square([max(wid-50,0.1),max(hei-50,0.1)],true);
+		off_limits();
+	}
+	module shelf(h) intersection(){
+		// (leaves out slivers)
+		offset(delta=0.4) offset(delta=-0.4) shelf_all(h);
+		shelf_all(h);
+	}
+	module shelf_all(h) difference(){
+		projection(cut=true) translate([0,0,thickness/2-h-0.25]) body();
+		below(h);
+	}
+	// a band w wide along the inside of the outer edge of children(0), not where it meets children(1)
+	module band(w) difference(){
+		children(0);
+		offset(delta=-w){
+			children(0);
+			offset(delta=0.05) children(1);
+		}
+	}
+	// lines pointing out from the keyguard, at most 20 mm apart
+	module lines(){
+		h = far/2;
+		for (a=[0,180]) rotate(a){
+			intersection(){
+				translate([0,coh/2]) polygon([[-cow/2,-min(cow,coh)/2],[-cow/2,0],[-cow/2-h,h],[cow/2+h,h],[cow/2,0],[cow/2,-min(cow,coh)/2]]);
+				for (x=[0:20:cow/2+60], m=[-1,1]) translate([m*x,0]) square([pf_fin,2*far],true);
+			}
+			intersection(){
+				translate([cow/2,0]) polygon([[-min(cow,coh)/2,-coh/2],[0,-coh/2],[h,-coh/2-h],[h,coh/2+h],[0,coh/2],[-min(cow,coh)/2,coh/2]]);
+				for (y=[0:20:coh/2+60], m=[-1,1]) translate([0,m*y]) square([2*far,pf_fin],true);
+			}
+		}
+	}
+	
+	for (h=heights) translate([0,0,-thickness/2]){
+		top = h-pf_gap;
+		linear_extrude(pf_strip[1]) band(pf_strip[0]){ shelf(h); below(h); }
+		linear_extrude(top){
+			band(pf_fin){ shelf(h); below(h); }
+			intersection(){
+				lines();
+				shelf(h);
+				offset(r=20) band(pf_fin){ shelf(h); below(h); }    // none in a closed pocket
+			}
+		}
+		// widens inward a layer at a time, so it needs no support itself
+		for (w=[pf_wall_top:-0.2:pf_fin+0.1]){
+			z = max(0,top-pf_wall_top_h-(pf_wall_top-w));
+			translate([0,0,z]) linear_extrude(top-z) band(w){ shelf(h); below(h); }
+		}
+	}
+	if (raised) tab_fins();
+
+	module tab_fins(){
+		s = (raised_tabs_starting_height<thickness-1) ? raised_tabs_starting_height : thickness-1;    // as add_raised_tabs()
+		slope = tan(ramp_angle);
+		module mounts_2d(edge) intersection(){
+			projection() difference(){
+				case_mounts(thickness);
+				if (len(pf_cuts)>0) cut_case_openings_v2(pf_cuts,thickness);
+			}
+			for (m=[-1,1]) translate((edge=="x") ? [m*(cow/2+50),0] : [0,m*(coh/2+50)]) square((edge=="x") ? [100,far] : [far,100],true);
+		}
+		if (horiz_rt) tab_set(horizontal_raised_tab_length,horizontal_raised_tab_width,distance_between_horizontal_raised_tabs,ulbs,cow/2,"x") mounts_2d("x");
+		if (vert_rt) tab_set(vertical_raised_tab_length,vertical_raised_tab_width,distance_between_vertical_raised_tabs,ulos,coh/2,"y") mounts_2d("y");
+
+		// tabs of one length reaching out from e, along the x or the y axis
+		module tab_set(length,width,apart,off,e,axis){
+			tread = length*slope>raised_tab_height;                        // as raised_tab()
+			start = (tread) ? (raised_tab_height-s)/slope : length;        // where the ramp ends
+			top = ((tread) ? raised_tab_height : s+length*slope)-pf_gap;
+			from = (slope<pf_none) ? 0 : start;                            // a steep ramp needs none
+			flat = tread || slope<pf_steep;
+			n = ceil(width/20);
+			
+			module region() difference(){
+				children();
+				grounded();
+			}
+			module grounded(){
+				offset(r=pf_stand) projection() body();
+				square((axis=="x") ? [2*(e+from),far] : [far,2*(e+from)],true);
+				off_limits();
+			}
+			if (slope>=0 && top>=pf_strip[1] && length-from>1.5)
+			translate([0,0,-thickness/2])
+			intersection(){
+				union(){
+					linear_extrude(pf_strip[1]) band(pf_strip[0]){ region() children(); grounded(); }
+					linear_extrude(top){
+						band(pf_fin){ region() children(); grounded(); }
+						if (n>1) intersection(){
+							region() children();
+							for (m=[-1,1], i=[1:1:n-1])
+								translate((axis=="x") ? [0,off+m*(apart/2+i*width/n)] : [off+m*(apart/2+i*width/n),0])
+								square((axis=="x") ? [far,pf_fin] : [pf_fin,far],true);
+						}
+					}
+					if (flat) for (w=[pf_wall_top:-0.2:pf_fin+0.1]){
+						z = max(0,top-pf_wall_top_h-((tread) ? 0 : pf_wall_top*slope)-(pf_wall_top-w));
+						translate([0,0,z]) linear_extrude(top-z) band(w){ region() children(); grounded(); }
+					}
+				}
+				// the space under the tabs, less the gap
+				for (a=[0,180]) rotate(a+((axis=="x") ? 0 : 90)) translate([e,far/2,0]) rotate([90,0,0]) linear_extrude(far)
+				polygon([[-1,-1],[-1,s-pf_gap],[0,s-pf_gap],[start,s+start*slope-pf_gap],[length+2,(tread) ? top : s+(length+2)*slope-pf_gap],[length+2,-1]]);
+			}
+		}
+	}
+}
+
+// The supports under the space keyguard_underside_carve() cuts from the blank.
+// @param wid,hei,crad,thickness,cheat  as base_keyguard()
+// @param split  where the keyguard is split (x in landscape, y in portrait), or undef.
+//               Each half's supports stop beside the split, clear of any dovetails, with a
+//               fin there, where the shelf's lines would otherwise end in the air.
+module print_fins(wid,hei,crad,thickness,cheat,split){
+	// the slope's underside runs from u0 at the case opening to u1 at its outer edge
+	u0 = min(sloped_edge_starting_height,case_to_screen_depth)+sg;
+	// (fudge as the carve leaves it, so the gap is exactly pf_gap)
+	u1 = case_to_screen_depth+sg+fudge;
+	ul = case_to_screen_depth+((case_to_slope_depth>0) ? case_to_slope_depth-fudge : fudge);    // the lip's underside
+	mx = (u1-u0)/hsew;
+	my = (u1-u0)/vsew;
+	
+	lip = extend_lip_to_edge_of_case=="yes" && ul<thickness-0.1 && (case_width-cow-2*hsew>2 || case_height-coh-2*vsew>2);
+	wall = lip || min(mx,my)<pf_steep;
+	
+	// how far out there is plastic: a slope as deep as the keyguard is thick meets the top,
+	// or the chamfer along it, before its own outer edge
+	c = (lip || extend_lip_to_edge_of_case=="yes") ? 0 : max(chamfer_slices*chamfer_slice_size,0);
+	dx = min(hsew,(mx>0) ? (thickness-u0)/mx : hsew,(thickness+hsew-c-u0)/(mx+1));
+	dy = min(vsew,(my>0) ? (thickness-u0)/my : vsew,(thickness+vsew-c-u0)/(my+1));
+	lip_in = (lip) ? max(chamfer_slices*chamfer_slice_size-(thickness-ul),0) : 0;
+	ue = (lip) ? ul : u0+mx*dx;                              // the underside at the outer edge
+	top = ue-pf_gap;
+	
+	lx = cow-2*cocr;                                         // the straight part of each side
+	ly = coh-2*cocr;
+	ox = (lip) ? case_width/2-cow/2 : dx;                    // the width of the supported border
+	oy = (lip) ? case_height/2-coh/2 : dy;
+	space = (wall) ? 20 : 30;
+	nx = max(1,ceil(lx/space-0.001));
+	ny = max(1,ceil(ly/space-0.001));
+	nc = max((wall) ? 2 : 1,ceil((cocr+max(ox,oy))*PI/2/space));
+	far = 2*(cow+coh+case_width+case_height);
+
+	// which way along the split axis this half lies, and how far from the split it is supported
+	side = ((generate=="first half of keyguard" || generate=="first half of keyguard frame")==is_landscape) ? -1 : 1;
+	split_in = (split_line_type=="flat") ? pf_gap : 1.5;
+
+	// the plastic reaching the plate, which the supports stand clear of, and the other half
+	module grounded(){
+		if (!is_undef(split))
+			rotate((is_landscape) ? 0 : 90)
+			translate([split+side*(split_in-far/2),0]) square([far,far],true);
+		offset(r=pf_stand) case_opening_blank_2d(wid,hei,crad,cheat);
+		offset(r=cocr+pf_stand) square([lx,ly],true);
+		// a side at 40 degrees or more needs no support
+		if (!lip && mx>=pf_none) square([far,ly],true);
+		if (!lip && my>=pf_none) square([lx,far],true);
+		// ...but a flat lip beyond it does, if it is wide enough to matter
+		if (lip && max(mx,my)>=pf_none){
+			slope_outline((mx>=pf_none) ? hsew : 0,(my>=pf_none) ? vsew : 0);
+			if (mx>=pf_none && case_width/2-cow/2-hsew<1) square([far,coh+2*vsew],true);
+			if (my>=pf_none && case_height/2-coh/2-vsew<1) square([cow+2*hsew,far],true);
+		}
+		if (m_m=="Shelf") offset(r=pf_stand) build_addition(cow+2*shelf_depth,coh+2*shelf_depth,"r",scr);
+		if (m_m=="Slide-in Tabs" || m_m=="Raised Tabs") offset(r=pf_stand) projection() case_mounts(thickness);
+		if (m_m=="Posts") offset(r=pf_stand) projection() add_mounting_posts();
+		if (!is_undef(case_additions) && len(case_additions)>0){
+			offset(r=pf_stand) projection()
+			if (is_v2(case_additions)) apply_flex_height_shapes_v2(case_additions,false); else apply_flex_height_shapes(case_additions,false);
+		}
+		if (len(m_c_a)>0){
+			offset(r=pf_stand) projection()
+			if (is_v2(m_c_a)) apply_flex_height_shapes_v2(m_c_a,false); else apply_flex_height_shapes(m_c_a,false);
+		}
+	}
+	module slope_outline(x,y) offset(r=cocr+min(x,y)) square([lx+2*(x-min(x,y)),ly+2*(y-min(x,y))],true);
+	// the outline of the plastic that hangs over the plate
+	module outline(){
+		if (lip) offset(delta=-lip_in) case_opening_blank_2d(case_width,case_height,[c_cr,c_cr,c_cr,c_cr],cheat);
+		else intersection(){
+			if (extend_lip_to_edge_of_case=="yes") case_opening_blank_2d(case_width,case_height,[c_cr,c_cr,c_cr,c_cr],cheat);
+			else case_opening_blank_2d(cow+hsew*2,coh+vsew*2,[cocr+sew,cocr+sew,cocr+sew,cocr+sew],cheat);
+			slope_outline(dx,dy);
+		}
+	}
+	// a band w wide along the inside of the outer edge
+	module band(w) difference(){
+		outline();
+		offset(delta=-w) outline();
+		grounded();
+	}
+	module fins_2d() difference(){
+		intersection(){
+			outline();
+			union(){
+				for (i=[0:nx]) translate([-lx/2+i*lx/nx,0]) square([pf_fin,far],true);
+				for (i=[0:ny]) translate([0,-ly/2+i*ly/ny]) square([far,pf_fin],true);
+				for (sx=[-1,1], sy=[-1,1], i=[1:1:nc-1])
+					translate([sx*lx/2,sy*ly/2]) rotate(atan2(sy*sin(90*i/nc),sx*cos(90*i/nc)))
+					translate([0,-pf_fin/2]) square([far,pf_fin]);
+				if (!is_undef(split))
+					rotate((is_landscape) ? 0 : 90)
+					translate([split+side*(split_in+pf_fin/2),0]) square([pf_fin,far],true);
+			}
+		}
+		grounded();
+	}
+	// the space under the overhang, less the gap
+	module space_below() difference(){
+		union(){
+			translate([0,0,-1]) linear_extrude((lip ? min(ul,u1) : ue)-pf_gap+1) square(far,true);
+			if (lip && ul>u1) translate([0,0,-1]) linear_extrude(ul-pf_gap+1) difference(){ square(far,true); offset(r=pf_gap) slope_outline(hsew,vsew); }
+			if (lip && ul<u1) translate([0,0,-1]) linear_extrude(u1-pf_gap+1) offset(delta=-pf_gap) slope_outline(hsew,vsew);
+		}
+		if (u1-u0>0.01) hull(){
+			translate([0,0,u0-pf_gap]) linear_extrude(ff) offset(r=cocr) square([lx,ly],true);
+			translate([0,0,u1-pf_gap]) linear_extrude(5) slope_outline(hsew,vsew);
+		}
+	}
+
+	if (top>=pf_strip[1] && dx>1 && dy>1 && (lip || min(mx,my)<pf_none)){
+		translate([0,0,-thickness/2])
+		intersection(){
+			union(){
+				linear_extrude(thickness) fins_2d();
+				linear_extrude(pf_strip[1]) band(pf_strip[0]);
+				if (wall){
+					linear_extrude(thickness) band(pf_fin);
+					// widens inward a layer at a time, so it needs no support itself
+					for (w=[pf_wall_top:-0.2:pf_fin+0.1]){
+						z = max(0,top-pf_wall_top_h-((lip) ? 0 : pf_wall_top*max(mx,my))-(pf_wall_top-w));
+						translate([0,0,z]) linear_extrude(thickness-z) band(w);
+					}
+				}
+			}
+			space_below();
+		}
+	}
+}
+
 // Generates a single chamfer step (a thin ring that is slightly wider at its layer
 // position) used to approximate a chamfered edge around the keyguard perimeter.
 // @param layer          Step index (1 = outermost, chamfer_slices = innermost)
@@ -9553,6 +9948,7 @@ module echo_settings(){
 		if (!is_3d_printed) echo(type_of_keyguard = type_of_keyguard);
 		if (keyguard_thickness != 4) echo(keyguard_thickness = keyguard_thickness);
 		if (screen_area_thickness != 4) echo(screen_area_thickness = screen_area_thickness);
+		if (add_print_fins != "yes") echo(add_print_fins = add_print_fins);
 		echo();
 		echo();
 
