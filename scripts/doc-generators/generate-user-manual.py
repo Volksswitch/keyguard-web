@@ -20,7 +20,7 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'December 13, 2026'
+UPDATED = 'December 27, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
@@ -195,9 +195,13 @@ d.p("The new preset holds every setting you've made. Section 6 covers presets in
 d.h2('4.6  Export and print')
 d.n("Click **STL** in the toolbar. A Save As box opens in the project folder, with the preset's "
     "name filled in. Click **Save**.")
-d.n("Open the STL file in your slicer and print it. A keyguard usually prints with its back on "
-    "the build plate. One with a sloped edge prints better face down, with far less support "
-    "material; the page Printing Your Keyguard on Its Face, on volksswitch.org, says when.")
+d.n("Open the STL file in your slicer and print it with the back of the keyguard on the build "
+    "plate. Where the outer edge hangs over the plate, as it does with a sloped edge, raised tabs "
+    "or a small shelf, the designer adds its own thin supports, called print fins, so leave your "
+    "slicer's supports turned off. When the print is done, pull the fins away; pliers help. To "
+    "print face down instead, for a smoother top, first set add print fins, in Keyguard Basics, "
+    "to no. The page Printing Your Keyguard on Its Face, on volksswitch.org, says when that works. "
+    "Print fins need version 110 or later of the keyguard designer file.")
 d.n("Try the keyguard on the tablet. Note what to change, change those settings, save the "
     "preset and export again. Most keyguards take a couple of tries.")
 d.h2("4.7  Designing for a tablet you don't have")
@@ -239,8 +243,8 @@ d.p("The Customizer groups the settings into sections. Click a section's name to
 d.p("The settings come from the keyguard designer file, so a newer version of that file can "
     "add settings not listed here. At the Advanced skill level the Customizer shows these sections:")
 d.table(['Section', 'What it covers'], [
-    ['Keyguard Basics', '3D-printed or laser-cut, thickness, and what to make: the keyguard, '
-     'half of a split keyguard, or a clip'],
+    ['Keyguard Basics', '3D-printed or laser-cut, thickness, built-in print supports, and what to make: '
+     'the keyguard, half of a split keyguard, or a clip'],
     ['Tablet', 'The tablet model, its orientation, and openings for the home button and camera'],
     ['Tablet Case', 'Whether there is a case, and the size and corners of its opening'],
     ['App Layout in px, App Layout in mm', "The heights of the app's bars, in pixels or millimeters"],

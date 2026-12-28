@@ -357,15 +357,15 @@
       }
     },
     "5.1-printing": {
-      "signature": "7c8679d320c598eb8e63c028204db2d2a7bfab7bd37aff070cf9a51eebfa6f81",
-      "seconds": 52,
+      "signature": "bfc7cb816a6257de1caba70db99dc80f37a55f0f737c4ace2fa989f511f8e4e9",
+      "seconds": 63,
       "video": {
-        "id": 25967,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-5-1-Printing-on-Its-Face.mp4"
+        "id": 27921,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-5-1-Printing-on-Its-Face-1.mp4"
       },
       "guide": {
-        "id": 25968,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-5-1-Printing-on-Its-Face-Guide.pdf"
+        "id": 27922,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-5-1-Printing-on-Its-Face-Guide-1.pdf"
       },
       "page": {
         "id": 24645,
@@ -678,14 +678,14 @@
     }
   },
   "courseMap": {
-    "signature": "4b0a18d8b8cd583f448fa6bc4058d1f60daee465d24d924127c4d1c3fa5595b7",
-    "id": 26005,
-    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Learning-the-Keyguard-Designer.pdf"
+    "signature": "f1f463c4446a8877be65a78caefeab2218a6e7c9ef1436e80690747d5c838339",
+    "id": 27923,
+    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Learning-the-Keyguard-Designer-1.pdf"
   },
   "guideBook": {
-    "signature": "c7077ddc07d4cdd64c15c56a2dc8c9ad83ac2edb415b90c0d53f89323b7fd9f0",
-    "id": 27542,
-    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides.pdf"
+    "signature": "39dd472b89404ee722d3de96a2c11629d605c8f20e19d90286a7d1fe194a0bec",
+    "id": 27924,
+    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-How-To-Guides-1.pdf"
   },
   "oldCopies": []
 }
