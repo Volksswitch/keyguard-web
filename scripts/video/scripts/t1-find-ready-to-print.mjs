@@ -40,10 +40,10 @@ export default {
       page: "Find your app in the first column, and its page layout in the second.",
       say: "Find your app in the first column, and its page layout in the second. Here, TouchChat, with " +
            "the WordPower 42 layout." },
-    { web: FINTIE, scroll: 'td:text-is("TouchChat")', highlight: 'a[href$="Fintie-ST-TC-WordPower-42.png"]',
+    { web: FINTIE, scroll: 'td:text-is("TouchChat")', highlight: 'a[href$="iPad-789-Fintie-TC-WordPower-42-slide-in-tabs.png"]',
       say: "Stay in that row. The last columns are the ways to hold the keyguard on this case. Click " +
            "image to see what it will look like." },
-    { web: FINTIE, scroll: 'td:text-is("TouchChat")', highlight: 'a[href$="Fintie-ST-TC-WordPower-42.stl"]',
+    { web: FINTIE, scroll: 'td:text-is("TouchChat")', highlight: 'a[href$="iPad-789-Fintie-TC-WordPower-42-slide-in-tabs.stl"]',
       page: "In the same row, under the mounting method you want, click image to see it, and STL to download it.",
       say: "Click S T L to download the design. That's the file a 3D printer's software opens." },
     { web: FINTIE, scroll: 'text=Mounting Your Keyguard', highlight: 'ul:has(a:text-is("micro-suction tape"))',

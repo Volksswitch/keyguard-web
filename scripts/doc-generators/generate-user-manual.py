@@ -20,7 +20,7 @@ from kg_docstyle import DOCUMENTS, HERE, KgDoc, GREY  # noqa: E402
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer User Manual.docx')
 FIG = os.path.join(HERE, 'figures')
-UPDATED = 'December 12, 2026'
+UPDATED = 'December 13, 2026'
 O_A_PAGE = ('https://volksswitch.org/index.php/volks-devices/customizable-3d-printable-keyguard-for-'
             'grid-based-free-form-and-hybrid-aac-apps-on-tablets/specifying-a-keyguard-for-a-free-form-'
             'or-hybrid-aac-app/putting-instructions-in-the-o_a-file/')
@@ -369,11 +369,13 @@ d.p("Custom Shapes is for openings other than bars and the grid: a button outsid
 d.h2('7.1  The by eye tab')
 d.p("On the **by eye** tab you work on the keyguard itself. Your screen openings appear as "
     "see-through pink shapes, and the 3D view turns to look straight down. To add a shape, "
-    "choose it in the list at the top of the tab, then click Add.")
+    "choose it in the list at the top of the tab, then click Add. The pointer then shows a small "
+    "picture of the shape, and a click on the keyguard places it. Click Add again, or press Esc, to stop.")
 fig('um-byeye.png', 'Figure 4. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
     'white handles to resize it and the yellow dot to round its corners.', 6.0)
 d.h3('Adding Shapes')
-d.b("**Rectangle** and **Circle** put an opening 10 mm across in the middle of the screen.")
+d.b("**Rectangle** and **Circle**: after Add, click the keyguard for an opening 10 mm across with its "
+    "middle where you click, then drag its handles to size it.")
 d.b("**Ridge**: after Add, click the keyguard for a 10 mm ridge starting there, or press and drag "
     "to draw one, in steps of 45°. Ridges are 2 mm thick and 2 mm tall.")
 d.b("**Support**: after Add, click the keyguard for a 10 mm support starting there, or press and drag "
@@ -381,7 +383,8 @@ d.b("**Support**: after Add, click the keyguard for a 10 mm support starting the
     "the keyguard across an opening without standing above it. It starts 2 mm wide, and its "
     "fillets, the rounded corners where it meets the keyguard, take the corner radius of the "
     "opening you drew it across. Supports need version 99 or later of the keyguard designer file.")
-d.b("**Bump** puts a bump 4 mm across in the middle of the screen. A bump is a small raised "
+d.b("**Bump**: after Add, click the keyguard for a bump 4 mm across with its middle where you click. "
+    "A bump is a small raised "
     "half-ball, something to find by touch. Drag one of its corner handles to make it bigger or "
     "smaller; it always stays round.")
 d.b("**Rounded corner** puts a ring around every 90-degree corner. Click one to round it "
@@ -395,14 +398,17 @@ d.table(['Move', 'What it does'], [
     ['Shift + drag', 'Keeps to a straight line.'],
     ['Ctrl + drag', 'Leaves a copy behind and drags the copy.'],
     ['Shift + Ctrl + drag', 'Makes a copy and moves the copy in a straight line'],
-    ['Snap', "Tick Snap and, as you draw, move or size a shape, it lines up with the middle or the "
+    ['Snap', "Tick Snap and, as you place, draw, move or size a shape, it lines up with the middle or the "
      "edges of the screen, the grid or another opening, with the lines between the grid’s columns "
      "and rows, and with the edges of a keyguard frame’s "
      "opening for the keyguard and the outside of a keyguard made for a frame. When you move a "
      "shape, any part of it can line up with any of those lines: its middle, any edge, or a "
      "ridge’s or support’s ends. When you size it by a handle, only the edge or end you are "
      "dragging lines up, so a support can stop exactly at an opening's wall. A dashed line shows "
-     "what it lined up with, and its label says what that line is; the nearest line wins. A shape "
+     "what it lined up with, and its label says what that line is; the nearest line wins. Before you "
+     "click to place a shape, or to start a ridge or support, the point under the pointer lines up "
+     "the same way, and a small ring shows where the click will put it. A ridge drawn at 45° ends on "
+     "a line at right angles to the one it started on. A shape "
      "lined up with the screen or the grid stays on that line if you later change the tablet, the "
      "padding or the bars. One lined up with a line between the grid’s columns or rows keeps its "
      "share of the grid, such as 1/4 of the way across, even if you change the number of columns or "

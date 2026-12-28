@@ -18,7 +18,7 @@ from kg_docstyle import DOCUMENTS, KgDoc, NAVY, GREY  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer Quick Reference Card.docx')
-UPDATED = 'December 8, 2026'
+UPDATED = 'December 13, 2026'
 W = [1.6, 5.7]          # two-column tables across the 7.3-inch measure
 
 d = KgDoc(footer='Keyguard Designer Quick Reference', body_pt=10, margin=0.6)
@@ -85,8 +85,8 @@ d.h1('Custom Shapes, by eye').paragraph_format.page_break_before = True
 d.p("Click **Custom Shapes** in the toolbar. On the **by eye** tab, choose a shape, then click "
     "Add. On a Mac, use Command for Ctrl.")
 d.table(['Move', 'What it does'], [
-    ['Rectangle, Circle, Bump', 'An opening 10 mm across, or a bump 4 mm across, appears in the '
-     'middle of the screen.'],
+    ['Rectangle, Circle, Bump', 'Then click the keyguard: an opening 10 mm across, or a bump 4 mm '
+     'across, centered there.'],
     ['Ridge', 'Then click the keyguard for a 10 mm ridge, or drag to draw one, in steps of 45°.'],
     ['Support', 'Then click the keyguard for a 10 mm support, or drag one across an opening, '
      'across or up and down.'],
@@ -96,7 +96,7 @@ d.table(['Move', 'What it does'], [
     ['Drag', 'Move what you drag. Dragging anywhere else turns the keyguard.'],
     ['Shift + drag', 'Keep to a straight line.'],
     ['Ctrl + drag', 'Leave a copy behind and drag the copy.'],
-    ['Snap, Alt + drag', 'Tick Snap to line shapes up with the screen, grid, lines between cells, other openings and the edges '
+    ['Snap, Alt + drag', 'Tick Snap to line shapes up, even before you click, with the screen, grid, lines between cells, other openings and the edges '
      'where a keyguard meets its frame; '
      'a label names the line. Alt places one freely.'],
     ['Arrow keys', 'Nudge 1 mm. Hold Shift for 10 mm.'],
