@@ -367,7 +367,7 @@ quietly waits forever.
   keyguards again.
 - **The other twelve** (mounting holes missing in portrait, an empty laser-cutting file
   with Velcro or Suction Cups, no slide-in tabs with a frame, a portrait frame split on
-  the wrong side (**fixed 28 Dec 2026** for keyguard designer version 111, not yet released), sloped edge with a frame or without a case, raised text in the tablet
+  the wrong side (**fixed 28 Dec 2026**, released in keyguard designer version 111), sloped edge with a frame or without a case, raised text in the tablet
   region, an upside-down vertical mini clip, loose Braille dots on a recessed insert, add
   symmetric openings without a case, trim to rectangle at 0,0, App Layout in px with the
   lower command bar at 0, and the Console's move-screenshot advice): Ken's call whether
