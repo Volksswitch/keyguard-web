@@ -2137,6 +2137,22 @@ const RELEASE_NOTES = {
     "Snap now works before you click. With Snap ticked and a shape chosen with Add, the point under the pointer lines up as you move it around the keyguard, and a dashed line shows and names the line it is on, so you can place a shape's middle, or start a ridge or support, exactly on the middle or edge of the screen, the grid, an opening or the lines between the grid's columns and rows. Hold Alt to place it freely. A shape placed on the screen's or the grid's lines stays on them, as it does when you drag it there.",
     "A ridge drawn at 45° now snaps too. Its end lines up with the lines at right angles to the one it started on: start it on the top edge of a cell and its end stops on an up-and-down line, such as the cell's side. Until now only ridges drawn across or up and down lined up by their ends.",
     "The pointer shows what you are about to add. After you press Add, the pointer carries a small picture of the shape: a rectangle, circle, ridge, support, bump or rounded corner."
+  ],
+  "148": [
+    "Switching designs with Custom Shapes open no longer carries the shapes along. The next design used to be drawn with the first one's openings, and saving them put them into the wrong design. The app now asks about unsaved changes in Custom Shapes before you switch designs, reset a design, open another JSON file or open another project, and then puts the panel away.",
+    "Saving can't wipe out designs the app couldn't read. If the file of saved designs was busy for a moment, for example while OneDrive was syncing it, saving could remove designs added in another window or on another computer. Now nothing is written, and the app asks you to try again.",
+    "The app tells you on screen when a design wasn't saved. If the browser or another program stopped the app from saving, adding, renaming, deleting or importing a design, only the Console said so. Now a message does, and your changes stay on screen.",
+    "A busy openings file is no longer taken for a deleted one. If openings_and_additions.txt couldn't be read for a moment, the keyguard was redrawn, and could be exported, without its openings. The app now keeps the openings it has and looks again.",
+    "Undo now takes everything back. Undoing a change of the screen's unit or starting corner while Custom Shapes was open could turn pixels into millimeters. Undoing a Reset left out the settings your skill level doesn't show. Both now go back exactly as they were.",
+    "A number box can't be left empty. An empty box stopped the keyguard from being drawn, and a design saved that way later opened with a different number, such as 3 rows instead of 6. The box now goes back to its last number. If a design was already saved with an empty box, the Console names the setting so you can check it.",
+    "A failed export says so and leaves no empty file. Until now it could leave an STL or SVG with nothing in it, and only the Console said that anything had gone wrong.",
+    "Text with a backslash (\\) in it no longer stops the keyguard from being drawn or exported.",
+    "Opening a good JSON file after a damaged one now works. The designs used to be listed with the wrong settings, and saving was refused.",
+    "Changing your mind about switching projects no longer stops the app from noticing changes to your files. After you picked a folder that wasn't a project, later changes to the openings file or the screenshot of the project still on screen were missed.",
+    "One file that can't be read no longer keeps a project from opening. A video or document that is online only, or in use by another program, is left out and named in the Console. The keyguard, saved designs and openings files are still needed.",
+    "\"Got it\" on the \"Your settings have been restored\" message no longer opens the folder picker too.",
+    "The app keeps working offline after an update on a slow connection. An update that took longer than eight seconds to download could leave the app unable to open without the internet. Now it finishes downloading while you work and is used the next time you open the app, and a missing offline copy is put back by itself.",
+    "You're asked about unsaved changes before a keyguard update is installed, not after. Choosing Cancel then leaves everything as it was."
   ]
 };
 const RELEASE_DATES = {
@@ -2187,6 +2203,15 @@ const RELEASE_DATES = {
   "147": "2026-12-13"
 };
 const DESIGNER_NOTES = [
+  {
+    "version": 110,
+    "date": "2026-12-27",
+    "notes": [
+      "**The designer now adds its own supports for 3D printing, called print fins, wherever the outer edge of the keyguard hangs over the build plate.** That means the underside of a sloped edge, raised tabs, mini tabs, and small shelves that stick out from the edge above the build plate. Without something to hold them up, they print badly. The designer adds thin fins under them, joined together along the build plate, and a thin wall under the outer edge where the underside is flat or nearly flat. They stop just short of the keyguard, so they pull away afterward. Pliers help. You'll see them in the 3D view and they are in the file you print. Print the keyguard with its back on the build plate, and leave your slicer's own supports turned off. An underside that rises at 40 degrees or more, such as a chamfer, prints well without help and gets no fins.",
+      "**This includes designs you have already saved**: they will have print fins, where they need them, the next time you export them. If you print your keyguards face down, set the new \"add print fins\" setting, in Keyguard Basics, to \"no\". Laser-cut keyguards, and keyguards with nothing hanging over the build plate, don't change.",
+      "**Raised tabs are now exactly as long as you set them.** A raised tab with a flat end, meaning its ramp reaches \"raised tab height\" before the end of the tab, used to come out short: by up to 2.5 mm in the web app and half a millimeter in OpenSCAD. The standard raised tab, 8 mm long with a 30 degree ramp, has no flat end and was always the right length. If you have a saved design with longer or steeper raised tabs that fits well, its tabs will be longer the next time you export it. To keep them as they were, measure a printed tab and set the length to that."
+    ]
+  },
   {
     "version": 109,
     "date": "2026-12-12",
@@ -2354,13 +2379,6 @@ const DESIGNER_NOTES = [
     "date": "2026-09-16",
     "notes": [
       "Edge compensation for tight cases now works on designs that use a keyguard frame. It used to be ignored whenever a frame was turned on, so the openings ran the full width of the screen and cut right through the sides of both the keyguard and the frame."
-    ]
-  },
-  {
-    "version": 87,
-    "date": "2026-08-24",
-    "notes": [
-      "Adds the information the Keyguard Designer web app’s new **by eye** opening editor needs in order to work when your screen measurements are in pixels. Nothing about the keyguard changes, and there is nothing different to see in OpenSCAD."
     ]
   }
 ];
@@ -3389,7 +3407,16 @@ statusEl.addEventListener('click', (e) => {
 // call, and whatever folder it opened, alone.
 let openSeq = 0;
 
-async function openProject(presetHandle = null, { pick = false } = {}) {
+// Reading another folder pauses the watching of this one. However that ends (no
+// keyguard file, setup declined, a file that won't read), if the project already
+// open is still the one on screen, it goes back to being watched.
+async function openProject(presetHandle = null, opts = {}) {
+  const before = project;
+  try { return await openProjectFolder(presetHandle, opts); }
+  finally { if (before && project === before && !watchTimer) startWatcher(); }
+}
+// `leaveOk`: she has already agreed to lose any unsaved changes.
+async function openProjectFolder(presetHandle, { pick = false, leaveOk = false }) {
   if (!window.showDirectoryPicker) {
     alert('This browser does not support the File System Access API. Please use Chrome or Edge.');
     return;
@@ -3397,12 +3424,7 @@ async function openProject(presetHandle = null, { pick = false } = {}) {
   // Warn before abandoning unsaved preset edits. confirmDiscard() is a DOM
   // modal (not native confirm) so its button click preserves the user
   // gesture the directory picker needs further down.
-  if (project && isDirty()) {
-    const proceed = await confirmDiscard(
-      `You have unsaved changes to "${project.currentPreset}". ` +
-      `Opening a different project will discard them.`);
-    if (!proceed) return;
-  }
+  if (project && !leaveOk && !(await mayLeaveDesign('Opening a different project'))) return;
   let dirHandle = presetHandle;
   const seq = ++openSeq;
   // From the app's memory (Recent projects, or the last folder opened) rather
@@ -3550,14 +3572,30 @@ async function openProject(presetHandle = null, { pick = false } = {}) {
   let oaMtime = null;
   let oaHash = null;
 
+  const skippedFiles = [];  // files that wouldn't read and aren't needed to open
   let readingFile = null;   // set while one file is read: a failure there is that file's, not the folder's
   const readStall = folderStallHint(dirHandle.name || 'your project folder', seq, true);
   try {
     for await (const [name, handle] of dirHandle.entries()) {
       if (handle.kind !== 'file') continue;       // ignore subfolders for now
       readingFile = name;
-      const file = await handle.getFile();
-      const buf = new Uint8Array(await file.arrayBuffer());
+      let file, buf;
+      try {
+        file = await handle.getFile();
+        buf = new Uint8Array(await file.arrayBuffer());
+      } catch (e) {
+        // One file that won't read (online-only while offline, or held by another
+        // program) must not keep the project shut, unless it is one the project
+        // can't do without. Those still stop it: opened without its designs or
+        // openings, the project would look as if it had none.
+        if (projectNeedsFile(name)) {
+          throw new Error(`"${name}" could not be read. It may be in use by another program, `
+            + `or not downloaded to this computer yet. (${e.message})`);
+        }
+        skippedFiles.push(name);
+        readingFile = null;
+        continue;
+      }
       files[name] = buf;
       fileHandles[name] = handle;
       if (name === 'openings_and_additions.txt') oaMtime = file.lastModified;
@@ -3637,6 +3675,9 @@ async function openProject(presetHandle = null, { pick = false } = {}) {
   logVersionBanner(scadName, scadText);
   logLine(`Opening project folder "${dirHandle.name}"...`);
   if (naming) logLine(`  ${naming.report}`);
+  for (const n of skippedFiles) {
+    logLine(`  WARNING: "${n}" could not be read, so it was left out. If this design uses it, open the project again once it can be read.`);
+  }
 
   if (files[OA_FILENAME]) {
     const oaBytes = files[OA_FILENAME];
@@ -3692,6 +3733,7 @@ async function openProject(presetHandle = null, { pick = false } = {}) {
   logLine(`  parsed Customizer: ${customizer.length} sections, ${totalParams} parameters`);
 
   const jsonFileHandle = jsonName ? (fileHandles[jsonName] || null) : null;
+  closeOpenings(false);      // the other project's shapes don't come along
   project = { dirHandle, scadName, scadText, jsonName, jsonText, jsonFault, jsonFileHandle, oaText, oaMtime, oaHash, files,
               rawPresetNames, presetNames, currentPreset: openingPreset(presetNames), customizer, baselineParams: {},
               screenshotName: null, screenshotBytes: null, screenshotTexture: null,
@@ -3857,6 +3899,14 @@ async function applyDesignerUpdate(manifest) {
     return;
   }
 
+  // The restart below rereads the design as it was saved. Asked before the file is
+  // replaced: a "Cancel" afterwards would leave the old version running.
+  if (!(await mayLeaveDesign('Updating the keyguard file'))) {
+    logLine('  Update canceled — no changes made.');
+    setStatus('', 'ok');      // clears it
+    return;
+  }
+
   // 2. Suspend the folder watcher: a poll mid-write would kick off a stray
   //    re-render of a half-replaced file.
   stopWatcher();
@@ -3879,7 +3929,7 @@ async function applyDesignerUpdate(manifest) {
   //    no page reload) so the Customizer, version banner, and preset list all
   //    rebuild from the new file.
   if (settings.updateSnooze) setSetting('updateSnooze', null);
-  await openProject(dir);
+  await openProject(dir, { leaveOk: true });
 }
 
 // --- Starting from an empty folder ---------------------------------------
@@ -3903,6 +3953,13 @@ async function applyDesignerUpdate(manifest) {
 //
 // Returns 'done' (folder set up and re-opened), 'declined', or 'failed'.
 const OA_FILENAME = 'openings_and_additions.txt';
+
+// The files a project can't be opened without knowing the contents of. Any .json may
+// be her saved designs (see pickPresetsFile), except the two the app itself writes.
+function projectNeedsFile(name) {
+  if (sameName(name, OA_FILENAME) || /\.scad$/i.test(name)) return true;
+  return /\.json$/i.test(name) && !sameName(name, SETTINGS_FILE) && !sameName(name, STYLES_FILE);
+}
 
 // --- The names a project folder's keyguard files have ---------------------
 // Always these two, from release 116. Until then each carried its version —
@@ -4162,7 +4219,7 @@ async function offerStarterSetup(dirHandle, files) {
     done.push(`WARNING during setup: ${e.message}`);
   }
 
-  await openProject(dirHandle);
+  await openProject(dirHandle, { leaveOk: true });    // asked before the folder was read
   for (const line of done) logLine(`  This folder was just set up: ${line}.`);
   return 'done';
 }
@@ -4209,6 +4266,7 @@ async function checkForAppUpdate(reg) {
   const prior     = (sessionStorage.getItem('kg_app_update_tried') || '').split('@');
   const sameHop   = prior[0] === guardKey;
   const stillWarm = Number(prior[1]) > Date.now() - GUARD_MS;
+  if (sameHop && stillWarm && (reg.installing || reg.waiting)) return;   // still on its way
   if (sameHop && stillWarm) {
     logLine(`App is still release ${APP_RELEASE} after trying to update to ${latest}. ` +
             `If this persists, use “Reload the app” on the Settings → About tab.`);
@@ -4230,6 +4288,18 @@ async function checkForAppUpdate(reg) {
   // manifest and the guard above suppresses any repeat.
   setTimeout(async () => {
     if (appReloaded) return;
+    // Still downloading, on a slow connection. Clearing the caches now would empty
+    // the one being filled and leave no offline copy at all. Let it finish by
+    // itself, and don't reload when it does: by then there may be work on screen.
+    if (reg.installing || reg.waiting) {
+      appReloadArmed = false;
+      logLine(`Release ${latest} is still downloading. You can carry on: it will be used the next time you open the app.`);
+      if (/Updating to the latest app version/.test(statusEl.textContent)) {
+        if (project) setStatus('', 'ok');      // clears it
+        else setStatus('Click <b>Open Project…</b> to begin.');
+      }
+      return;
+    }
     try {
       if (window.caches) {
         const ks = await caches.keys();
@@ -4455,10 +4525,11 @@ function showArrivalScreen() {
 function wireArrivalScreen() {
   const ov = document.getElementById('moved-overlay');
   if (!ov) return;
-  document.getElementById('moved-open').addEventListener('click', () => {
+  // One action at a time: the later messages on this notice put their own here.
+  document.getElementById('moved-open').onclick = () => {
     ov.classList.remove('open');
     openProject().catch(() => {});
-  });
+  };
 }
 
 // Called after a project opens. The saved copy is in the folder they have just
@@ -4936,11 +5007,8 @@ async function doRender() {
         if (baseline[name] === val) continue;
         if (name === 'fudge' || name === 'ff') continue;   // never let UI clobber the workaround
         if (name === 'include_screenshot') continue;       // app-managed; .scad must stay "no"
-        const t = typeMap[name];
-        const expr = (t === 'string')
-          ? `"${String(val).replace(/"/g, '\\"')}"`
-          : String(val);
-        baseArgs.push('-D', `${name}=${expr}`);
+        if (blankNumber(typeMap[name], val)) continue;
+        baseArgs.push('-D', `${name}=${scadValue(typeMap[name], val)}`);
         overrideCount++;
       }
       // No "applying N parameter override(s)" log line: it fired on every
@@ -5589,11 +5657,8 @@ function buildExportArgs(fmt, backend) {
       if (baseline[name] === val) continue;
       if (name === 'fudge' || name === 'ff') continue;
       if (name === 'include_screenshot') continue;
-      const t = typeMap[name];
-      const expr = (t === 'string')
-        ? `"${String(val).replace(/"/g, '\\"')}"`
-        : String(val);
-      args.push('-D', `${name}=${expr}`);
+      if (blankNumber(typeMap[name], val)) continue;
+      args.push('-D', `${name}=${scadValue(typeMap[name], val)}`);
     }
   }
   // SVG/DXF are 2D laser-cut deliverables. keyguard.scad only emits the
@@ -5793,8 +5858,7 @@ async function exportCurrent(fmt) {
   // "Must be handling a user gesture to show a file picker" and silently
   // discarded the rendered STL. Pick first, render, then write to the handle
   // (writeSaveLocation needs no gesture). The chosen file is created empty at
-  // pick time, so cancelling a precision render mid-way can leave a 0-byte file
-  // behind — an acceptable trade for never losing a multi-minute render.
+  // pick time, so an export that fails or is canceled takes it away again.
   const fname = exportBaseName() + '.' + spec.ext;
   let target;
   try {
@@ -5806,6 +5870,8 @@ async function exportCurrent(fmt) {
     logLine('Export failed: ' + e.message);
     setStatus('Export failed: ' + e.message, 'error');
     console.error(e);
+    await showNotice(`The ${fmt} file was not saved`,
+      `The browser could not save it there. Details: ${e.message}`);
     return;
   }
   if (target === null) { logLine(notSavedMessage(`The ${fmt} file`)); return; }
@@ -5833,16 +5899,35 @@ async function exportCurrent(fmt) {
     setStatus(prevStatusText, prevStatusKind);
   } catch (e) {
     if (e && e.cancelled) {
+      await dropEmptyExport(target);
       logLine('Export canceled.');
       setStatus('Export canceled', '');
     } else {
       logLine('Export failed: ' + e.message);
       setStatus('Export failed: ' + e.message, 'error');
       console.error(e);
+      const left = await dropEmptyExport(target);
+      if (showModal) closeExportProgress();
+      await showNotice(`The ${fmt} file was not made`,
+        `Something went wrong while making it, so there is nothing to print or cut yet. `
+        + (left ? `An empty file named "${left}" may have been left behind: don't use it. ` : '')
+        + `The Console below says what happened. If the keyguard isn't drawn either, undo `
+        + `your last change and try again.`);
     }
   } finally {
     if (showModal) closeExportProgress();
   }
+}
+// The browser creates (or empties) the chosen file as soon as it is chosen, so an
+// export that then fails leaves a file with nothing in it, which looks like a good
+// one until it reaches the slicer. Returns the file's name if it is still there.
+async function dropEmptyExport(target) {
+  if (!target || !target.getFile) return null;      // a browser download: no file yet
+  try {
+    if ((await target.getFile()).size > 0) return null;
+    await target.remove();
+    return null;
+  } catch { return target.name; }
 }
 
 // ---- Export progress modal (indeterminate bar + elapsed timer + Cancel) ----
@@ -6292,6 +6377,12 @@ function applyValuesToForm(values) {
   }
 }
 
+function defaultParamValue(name) {
+  for (const sec of project.customizer)
+    for (const p of sec.params) if (p.name === name) return p.default.replace(/^"|"$/g, '');
+  return '';
+}
+
 function populateFormFromPreset(presetName) {
   if (!project || !project.customizer) return;
   const presets = presetSetsInMemory();
@@ -6305,6 +6396,12 @@ function populateFormFromPreset(presetName) {
       values[p.name] = (presetVals && p.name in presetVals)
         ? presetVals[p.name]
         : p.default.replace(/^"|"$/g, '');
+      // Before release 148 a design could be saved with a number box empty. OpenSCAD
+      // builds it with the keyguard file's own value, so show that, and say so.
+      if (p.valueType === 'number' && String(values[p.name]).trim() === '') {
+        values[p.name] = defaultParamValue(p.name);
+        logLine(`"${presetName}" was saved without a value for ${p.name.replace(/_/g, ' ')}. Showing the keyguard file's own value, ${values[p.name]}: check it, then save.`);
+      }
     }
   }
   applyValuesToForm(values);
@@ -6369,10 +6466,16 @@ async function applyHistory(from, to) {
   if (!project || !to.length) return;
   from.push(histBase);
   histBase = to.pop();
+  const shapesTouched = ogTouched();
   isApplyingHistory = true;
   applyValuesToForm(histBase);   // sets .value without dispatching → no re-commit
+  captureHiddenValues(histBase); // settings this skill level hides go back too
   updateDirty();
   isApplyingHistory = false;
+  // An open Custom Shapes panel follows. Untouched, it is read again from the
+  // settings, exactly as they were; with work in it, that work is kept and only
+  // converted to the unit and corner now in force.
+  if (shapesTouched) ogSyncScreenUnits(); else ogReload();
   updateHistButtons();
   await doRender();
 }
@@ -6433,6 +6536,17 @@ function allParamValues() {
   return out;
 }
 
+// A setting's value as OpenSCAD must be given it on its command line, for the view and
+// the exports alike. Backslashes first: a text ending in one would otherwise cancel the
+// closing quotation mark.
+function scadValue(type, val) {
+  return type === 'string'
+    ? `"${String(val).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+    : String(val);
+}
+// A number box emptied and not yet left: nothing to pass on, so the saved value stands.
+function blankNumber(type, val) { return type === 'number' && String(val).trim() === ''; }
+
 // ===== Param change → dirty update + re-render =====
 let renderDebounceTimer = null;
 function scheduleRender() {
@@ -6481,6 +6595,13 @@ async function checkOAFile() {
     fileHandle = await project.dirHandle.getFileHandle('openings_and_additions.txt');
     file = await fileHandle.getFile();
   } catch (e) {
+    // There, but not readable just now: OneDrive or a text editor has hold of it.
+    // Keep the openings the app already has and look again on the next check.
+    if (e.name !== 'NotFoundError') {
+      project.oaUnread = true;
+      setWatchStatus("👁 watching — openings file can't be read just now", '#a60');
+      return;
+    }
     // File missing — note state and keep polling (it may reappear).
     if (project.oaText !== '') {
       logLine('openings_and_additions.txt was deleted — re-rendering with empty O&A');
@@ -6507,6 +6628,10 @@ async function checkOAFile() {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const hash = await sha1Hex(bytes);
   const mtime = file.lastModified;
+  if (project.oaUnread) {
+    project.oaUnread = false;
+    setWatchStatus('👁 watching project folder (O&A + screenshot image)');
+  }
   if (project.oaHash == null) {
     // File just appeared after being absent.
     project.oaMtime = mtime;
@@ -7062,6 +7187,17 @@ function confirmDiscard(message) {
                       ok: 'Discard changes', cancel: 'Cancel' });
 }
 
+// Asked before anything that replaces the design on screen. Changes made in an open
+// Custom Shapes panel count: they live in the panel until its own Save, and used to
+// be carried silently into the next design. True = go ahead; the caller then puts
+// the panel away with closeOpenings(false), once the other design is really coming.
+async function mayLeaveDesign(doing) {
+  const shapes = ogPanel.classList.contains('open') && ogHasChanges();
+  if (!isDirty() && !shapes) return true;
+  return confirmDiscard(`You have unsaved changes to "${project.currentPreset}"`
+    + (shapes ? ', including changes in Custom Shapes' : '') + `. ${doing} will discard them.`);
+}
+
 function showNotice(title, message) {
   return askConfirm({ title, message, ok: 'OK', cancel: null });
 }
@@ -7345,6 +7481,12 @@ container.addEventListener('change', async e => {
   if (t.type === 'number' && t.dataset.decimals != null &&
       t.value !== '' && !Number.isNaN(parseFloat(t.value))) {
     t.value = parseFloat(t.value).toFixed(+t.dataset.decimals);
+  }
+  // A number box left empty (or holding something that isn't a number, which reads as
+  // empty) goes back to its last value: a setting with no value can't be built.
+  if (t.type === 'number' && t.value === '') {
+    applyValuesToForm({ [t.dataset.paramName]: (histBase && histBase[t.dataset.paramName])
+      || defaultParamValue(t.dataset.paramName) });
   }
   // A new screen unit, or a new starting corner, converts the screen openings with
   // it, before the change is recorded, so they stay put and one Undo takes back both.
@@ -7670,12 +7812,7 @@ async function selectPreset(name) {
     if (project) presetInput.value = project.currentPreset;
     return;
   }
-  if (isDirty()) {
-    const proceed = await confirmDiscard(
-      `You have unsaved changes to "${project.currentPreset}". ` +
-      `Switching presets will discard them.`);
-    if (!proceed) { presetInput.value = project.currentPreset; return; }
-  }
+  if (!(await mayLeaveDesign('Switching presets'))) { presetInput.value = project.currentPreset; return; }
   // Show the design as it is saved now, even if another window saved it since.
   await presetRefreshFromDisk({ switching: true });
   if (!project.rawPresetNames.includes(name)) {
@@ -7684,6 +7821,7 @@ async function selectPreset(name) {
       `"${name}" was deleted or renamed in another window, so it is no longer in the saved designs.`);
     return;
   }
+  closeOpenings(false);
   project.currentPreset = name;
   rebuildPresetDropdown();
   populateFormFromPreset(name);
@@ -7722,10 +7860,7 @@ async function renamePreset(newName) {
   if (project.rawPresetNames.includes(newName)) {
     alert(`A preset named "${newName}" already exists.`); presetInput.value = oldName; return;
   }
-  if (!(await ensureWritePermission())) {
-    logLine('Rename preset: write permission was not granted.');
-    presetInput.value = oldName; return;
-  }
+  if (!(await mayWriteDesigns('Renaming a design'))) { presetInput.value = oldName; return; }
   try {
     const now = await presetFileNow('Renaming a design');
     if (!now) { presetInput.value = oldName; return; }
@@ -7756,9 +7891,8 @@ async function renamePreset(newName) {
     updateDelPresetButton();
     logLine(`Renamed preset "${oldName}" to "${newName}" in ${now.jsonName}`);
   } catch (e) {
-    logLine('Rename preset failed: ' + e.message);
-    console.error(e);
     presetInput.value = oldName;
+    await tellWriteFailed('Rename preset', `"${oldName}" was not renamed.`, e);
   }
 }
 
@@ -7794,10 +7928,15 @@ document.addEventListener('mousedown', (e) => {
   if (combo && !combo.contains(e.target)) closePresetList();
 });
 
-resetBtn.addEventListener('click', () => {
+resetBtn.addEventListener('click', async () => {
   if (!project) return;
+  // Undo brings back what Reset takes from the settings, but not what is still only
+  // in the Custom Shapes panel, so that alone is asked about.
+  if (ogPanel.classList.contains('open') && ogHasChanges()
+      && !(await mayLeaveDesign('Reset'))) return;
   populateFormFromPreset(project.currentPreset);
   commitHistory();   // Reset is an undoable step, not a preset switch
+  ogReload();
   doRender();
 });
 
@@ -7964,7 +8103,15 @@ async function presetFileNow(action, { quiet = false } = {}) {
     || await project.dirHandle.getFileHandle(jsonName, { create: true });
   const mine = presetSetsInMemory();
   let text = '';
-  try { text = await (await handle.getFile()).text(); } catch {}
+  try { text = await (await handle.getFile()).text(); }
+  catch (e) {
+    // Not there any more: written afresh from what this window knows. Anything else
+    // means the file is there and can't be read, so there may be designs in it this
+    // window has never seen, and nothing may be written over them.
+    if (e.name !== 'NotFoundError') {
+      throw new Error(`"${jsonName}" could not be read, so nothing was written. (${e.message})`);
+    }
+  }
   // Empty: a file just created, or one caught mid-sync. Never read "empty" as
   // "every design was deleted" — fall back to what this window knows.
   if (!text.trim()) return { handle, jsonName, mine, sets: structuredClone(mine), changedElsewhere: false };
@@ -8152,18 +8299,16 @@ function parseJsonPresets(text) {
 // ===== Open JSON: switch the active preset file =====
 document.getElementById('open-json-btn').addEventListener('click', async () => {
   if (!project) return;
-  if (isDirty()) {
-    const proceed = await confirmDiscard(
-      `You have unsaved changes to "${project.currentPreset}". Opening a different JSON file will discard them.`);
-    if (!proceed) return;
-  }
+  if (!(await mayLeaveDesign('Opening a different JSON file'))) return;
   try {
     const { text, name, handle } = await pickJsonFile();
     const sets = parseJsonPresets(text);
     const rawPresetNames = ['design default values', ...Object.keys(sets)];
     const presetNames = orderedPresetNames(rawPresetNames);
+    closeOpenings(false);
     project.jsonText = text;
     project.jsonName = name;
+    project.jsonFault = null;      // parseJsonPresets has just read this file: it is sound
     project.jsonFileHandle = handle || null;
     project.rawPresetNames = rawPresetNames;
     project.presetNames = presetNames;
@@ -8188,10 +8333,7 @@ document.getElementById('import-preset-btn').addEventListener('click', async () 
   if (await presetWritesBlocked('Importing designs')) return;
   // Request write permission BEFORE the file picker — the picker consumes the
   // user gesture, so requestPermission() would fail if called afterwards.
-  if (project.dirHandle && !(await ensureWritePermission())) {
-    logLine('Import: write permission was not granted.');
-    return;
-  }
+  if (project.dirHandle && !(await mayWriteDesigns('Importing designs'))) return;
   try {
     const { text, name, handle } = await pickJsonFile();
     if (handle && project.jsonFileHandle) {
@@ -8238,8 +8380,9 @@ document.getElementById('import-preset-btn').addEventListener('click', async () 
   } catch (e) {
     if (e && e.name === 'AbortError') return;
     logLine('Import preset failed: ' + e.message);
-    if (/damaged/.test(e.message)) await showNotice('Saved designs file is damaged', e.message);
     console.error(e);
+    if (/damaged/.test(e.message)) await showNotice('Saved designs file is damaged', e.message);
+    else await showNotice('No designs were imported', e.message);
   }
 });
 
@@ -8252,6 +8395,27 @@ async function ensureWritePermission() {
   const h = project.dirHandle;
   if ((await h.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
   return (await h.requestPermission({ mode: 'readwrite' })) === 'granted';
+}
+
+// Asks for permission to write, and says so on screen when there is none: a click on
+// Save that seems to do nothing gets the window closed and the work lost.
+async function mayWriteDesigns(action) {
+  let ok = false;
+  try { ok = await ensureWritePermission(); }
+  catch (e) { console.error(e); }
+  if (ok) return true;
+  logLine(`${action}: write permission was not granted.`);
+  await showNotice('Not saved',
+    `${action} was canceled because the browser did not let the app change your files. `
+    + `Nothing was written. Try again, and allow it when the browser asks.`);
+  return false;
+}
+async function tellWriteFailed(what, outcome, e) {
+  logLine(`${what} failed: ${e.message}`);
+  console.error(e);
+  await showNotice('Not saved',
+    `${outcome} The file may be in use by another program, or still being synced. `
+    + `Wait a moment and try again. Details: ${e.message}`);
 }
 
 function buildPresetJson(parameterSets) {
@@ -8273,10 +8437,7 @@ function buildPresetJson(parameterSets) {
 // flushes the .json to disk. Used by both Save Preset and Add Preset.
 async function writePresetToDisk(presetName, { isNew = false } = {}) {
   if (await presetWritesBlocked('Saving a design')) return false;
-  if (!(await ensureWritePermission())) {
-    logLine('Write permission was not granted.');
-    return false;
-  }
+  if (!(await mayWriteDesigns('Saving a design'))) return false;
   const now = await presetFileNow('Saving a design');
   if (!now) return false;
   if (isNew && presetName in now.sets) {
@@ -8312,8 +8473,8 @@ savePresetBtn.addEventListener('click', async () => {
     updateDirty();
     logLine(`Saved preset "${project.currentPreset}" to ${project.jsonName}`);
   } catch (e) {
-    logLine('Save preset failed: ' + e.message);
-    console.error(e);
+    await tellWriteFailed('Save preset',
+      `"${project.currentPreset}" was not saved. Your changes are still on screen.`, e);
   }
 });
 
@@ -8330,10 +8491,7 @@ document.getElementById('del-preset-btn').addEventListener('click', async () => 
   if (await presetWritesBlocked('Deleting a design')) return;
   // Request write permission BEFORE confirm(); confirm() consumes user activation
   // and would cause requestPermission() to throw.
-  if (!(await ensureWritePermission())) {
-    logLine('Delete preset: write permission was not granted.');
-    return;
-  }
+  if (!(await mayWriteDesigns('Deleting a design'))) return;
   if (!confirm(`Delete preset "${name}"? This cannot be undone.`)) return;
   try {
     const now = await presetFileNow('Deleting a design');
@@ -8344,6 +8502,7 @@ document.getElementById('del-preset-btn').addEventListener('click', async () => 
     const jsonName = now.jsonName;
 
     await presetFileWrite(now, parameterSets, 'design default values');
+    closeOpenings(false);
     project.currentPreset = 'design default values';
     rebuildPresetDropdown();
     populateFormFromPreset(project.currentPreset);
@@ -8352,8 +8511,7 @@ document.getElementById('del-preset-btn').addEventListener('click', async () => 
     logLine(`Deleted preset "${name}" from ${jsonName}`);
     doRender();
   } catch (e) {
-    logLine('Delete preset failed: ' + e.message);
-    console.error(e);
+    await tellWriteFailed('Delete preset', `"${name}" was not deleted.`, e);
   }
 });
 
@@ -8366,10 +8524,7 @@ document.getElementById('add-preset-btn').addEventListener('click', async () => 
   if (!project) return;
   // Request write permission BEFORE prompt(); prompt() consumes user activation
   // and would cause requestPermission() to throw.
-  if (!(await ensureWritePermission())) {
-    logLine('Add preset: write permission was not granted.');
-    return;
-  }
+  if (!(await mayWriteDesigns('Adding a design'))) return;
   // Prefill with the current preset name so the clinician can tweak it
   // rather than retype from scratch (blank for the reserved default).
   const seed = project.currentPreset === 'design default values'
@@ -8393,8 +8548,8 @@ document.getElementById('add-preset-btn').addEventListener('click', async () => 
     updateDelPresetButton();
     logLine(`Added preset "${name}" to ${project.jsonName}`);
   } catch (e) {
-    logLine('Add preset failed: ' + e.message);
-    console.error(e);
+    await tellWriteFailed('Add preset',
+      `"${name}" was not added. Your changes are still on screen.`, e);
   }
 });
 
@@ -10428,6 +10583,7 @@ function ogSyncScreenUnits() {
       ? `— pixels, from the ${origin} corner of the screen`
       : `— millimeters, from the ${origin} corner of the ${inset ? 'app' : 'screen'}`;
 
+  const untouched = ogState.baseline !== undefined && !ogTouched();
   if (unit !== ogState.screenUnit) {
     const was = ogState.screenUnit;
     ogState.screenUnit = unit;
@@ -10439,6 +10595,8 @@ function ogSyncScreenUnits() {
     ogFlipScreenCorner(unit);
     ogRenderGrid('screen');
   }
+  // New numbers for the same openings aren't a change of hers to be asked about.
+  if (untouched) ogState.baseline = ogContentKey();
   ogeRefresh();
 }
 
@@ -13711,7 +13869,7 @@ document.addEventListener('keyup', e => {
 }, true);
 
 // ---- Open / close --------------------------------------------------------
-function openOpenings() {
+function openOpenings(tab = 'eye') {
   if (!project) return;
   // Both use a click on the model, so only one can be on at a time.
   if (rulerBooted) rulerSetOn(false);
@@ -13768,7 +13926,21 @@ function openOpenings() {
   // errand, and the numbers are one click away. Note this squares the view up
   // to face-on, since dragging a handle on a keyguard seen edge-on is
   // meaningless; orbiting is never taken away.
-  ogSwitchTab('eye');
+  ogSwitchTab(tab);
+}
+
+// Reads the openings again from the settings, for when those changed underneath an
+// open panel (Undo, Reset). Whatever was in the panel goes.
+function ogReload() {
+  if (!ogPanel.classList.contains('open')) return;
+  const tab = ogPanel.classList.contains('eye') ? 'eye' : 'table';
+  closeOpenings(false);
+  openOpenings(tab);
+}
+// True when the panel is open with work of hers in it. Its own Undo list says whether
+// anything was done at all: a change of unit rewrites every number without her.
+function ogTouched() {
+  return ogPanel.classList.contains('open') && ogeUndo.length > 0 && ogHasChanges();
 }
 
 // Closing without saving drops the preview, so the viewport goes back to what
@@ -13950,6 +14122,8 @@ document.addEventListener('keydown', e => {
 }, true);
 
 document.addEventListener('keydown', e => {
+  // A question on screen has the Escape key first.
+  if (document.getElementById('confirm-overlay').classList.contains('open')) return;
   if (e.key === 'Escape' && ogPanel.classList.contains('open')) ogRequestClose();
 });
 // Every edit previews on its own — a number box on Enter or blur, the shape

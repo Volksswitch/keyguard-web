@@ -13,6 +13,21 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **Switching designs with Custom Shapes open no longer carries the shapes along.** The next design used to be drawn with the first one's openings, and saving them put them into the wrong design. The app now asks about unsaved changes in Custom Shapes before you switch designs, reset a design, open another JSON file or open another project, and then puts the panel away.
+- **Saving can't wipe out designs the app couldn't read.** If the file of saved designs was busy for a moment, for example while OneDrive was syncing it, saving could remove designs added in another window or on another computer. Now nothing is written, and the app asks you to try again.
+- **The app tells you on screen when a design wasn't saved.** If the browser or another program stopped the app from saving, adding, renaming, deleting or importing a design, only the Console said so. Now a message does, and your changes stay on screen.
+- **A busy openings file is no longer taken for a deleted one.** If openings_and_additions.txt couldn't be read for a moment, the keyguard was redrawn, and could be exported, without its openings. The app now keeps the openings it has and looks again.
+- **Undo now takes everything back.** Undoing a change of the screen's unit or starting corner while Custom Shapes was open could turn pixels into millimeters. Undoing a Reset left out the settings your skill level doesn't show. Both now go back exactly as they were.
+- **A number box can't be left empty.** An empty box stopped the keyguard from being drawn, and a design saved that way later opened with a different number, such as 3 rows instead of 6. The box now goes back to its last number. If a design was already saved with an empty box, the Console names the setting so you can check it.
+- **A failed export says so and leaves no empty file.** Until now it could leave an STL or SVG with nothing in it, and only the Console said that anything had gone wrong.
+- **Text with a backslash (\) in it no longer stops the keyguard from being drawn or exported.**
+- **Opening a good JSON file after a damaged one now works.** The designs used to be listed with the wrong settings, and saving was refused.
+- **Changing your mind about switching projects no longer stops the app from noticing changes to your files.** After you picked a folder that wasn't a project, later changes to the openings file or the screenshot of the project still on screen were missed.
+- **One file that can't be read no longer keeps a project from opening.** A video or document that is online only, or in use by another program, is left out and named in the Console. The keyguard, saved designs and openings files are still needed.
+- **"Got it" on the "Your settings have been restored" message no longer opens the folder picker too.**
+- **The app keeps working offline after an update on a slow connection.** An update that took longer than eight seconds to download could leave the app unable to open without the internet. Now it finishes downloading while you work and is used the next time you open the app, and a missing offline copy is put back by itself.
+- **You're asked about unsaved changes before a keyguard update is installed, not after.** Choosing Cancel then leaves everything as it was.
+
 ## Release 147
 
 - **Every shape is now placed with a click on the keyguard.** On the “by eye” tab of Custom Shapes, a rectangle, circle or bump no longer appears in the middle of the screen for you to drag into place. Choose it in the list, press **Add**, then click on the keyguard: it appears at its usual size (a rectangle or circle 10 mm across, a bump 4 mm across) with its middle where you clicked, ready to be sized by its handles. Ridges, supports and rounded corners are added just as before: a ridge or support starts where you press, and a drag draws it out.
