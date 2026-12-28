@@ -22,6 +22,25 @@ quietly waits forever.
 
 ## Open
 
+### Designing on the picture: set the layout, and change cells, with the mouse
+- **Raised:** 2026-12-28 - from the review of the app's features. Ken tried both tools on a
+  page of their own and liked both (`outputs/try-it/designing-on-the-picture.html`, on Ken's
+  computers only; it saves nothing and is not the app).
+- **What's wanted, in the app's own 3D view:**
+  1. *Set the layout*, in three steps. Bars: drag lines onto the app's bars (they catch on
+     edges in the screenshot; a bar the app lacks stays put, so no 0 is ever left behind).
+     Buttons: rows and columns, a box around the grid's outer buttons, and one button's size.
+     Openings: drag any opening's edge to size them all.
+  2. *Change cells*: click or drag across cells, then Cover, Merge or Add ridge.
+- **Padding is worked out, never asked for** (Ken asked how VocoChat and Proloquo2Go would be
+  handled; 140 of the 292 ready-to-print designs have padding). The grid's edge belongs half a
+  gap outside the outer buttons, so the box and the button size give all four paddings. Marked
+  that way, both apps came within 0.6 mm of Ken's own numbers.
+- **Not settled:** which skill levels see them, screenshots with an inset border, portrait,
+  circular openings, a grid out of balance the other way (it would need negative padding), and
+  what each does to a design whose layout is in millimeters.
+- **Why not now:** waiting for Ken's go-ahead after trying the padding step.
+
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard
   design pages of the website." Claude does the work (text and screenshots) once Ken hands
