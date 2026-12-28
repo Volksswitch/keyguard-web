@@ -628,7 +628,7 @@ if (echo_dims=="yes") echo("__KG_DIMS__", swm=swm, shm=shm, awm=awm, ahm=ahm, sa
 //   tablet selection → screen/case geometry → grid geometry → bar geometry →
 //   cell geometry → opening/addition helpers → mounting geometry → text/SVG helpers
 
-keyguard_designer_version = 110; //*****************************
+keyguard_designer_version = 111; //*****************************
 
 
 // Boolean shorthands for the most-used string comparisons.
@@ -3407,7 +3407,8 @@ module split_keyguard_frame(half){
 	maskheight = fh;
 		
 	rot = (is_landscape) ? [0,0,0] : [0,0,-90];
-	split_x0 = (half=="first")? maskwidth + split_line_location : -maskwidth + split_line_location;
+	split_at = (is_landscape) ? split_line_location : -split_line_location;    // the -90 turns x into -y; the keyguard and the split line use +y
+	split_x0 = (half=="first")? maskwidth + split_at : -maskwidth + split_at;
 	
 	rotate(rot)
 	if (split_line_type=="flat"){
@@ -8288,7 +8289,7 @@ module keyguard_print_fins(){
 module frame_print_fins(){
 	split = (generate=="keyguard frame") ? undef :
 			(is_landscape) ? split_line_location+unequal_left_side_offset :
-			                 -split_line_location+unequal_bottom_side_offset;    // as split_keyguard_frame() cuts it
+			                 split_line_location+unequal_bottom_side_offset;    // as split_keyguard_frame() cuts it
 	
 	if (wants_print_fins){
 		translate([-unequal_left_side_offset,-unequal_bottom_side_offset,0]){
