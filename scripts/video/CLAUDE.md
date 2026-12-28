@@ -89,9 +89,11 @@ title and "what you will learn" line in training.json, NOT in course.json), or a
   folder named `ready_to_print_designs` (the `name` in a script's `project`; T3 exports the
   settings every later lesson starts from).
 - **The workshop document** ("build the workshop document", `workshop_doc.py`, Ken 23 Dec
-  2026) is the course as a series of workshops: every route's stops in order, grouped into
-  sessions, each lesson with all its pictures and narration, and each how-to video a lesson
-  points to marked. The sessions (what each is for, what to bring, how to run it) are in the
+  2026) is the course as workshops: every route's stops in order, grouped into sessions, and
+  the WHOLE curriculum in full (Ken, 24 Dec 2026): every lesson and every how-to video with
+  all its pictures and narration, once each, then linked; each how-to video a lesson points
+  to marked. A how-to video the course never reaches (not a stop, not "deeper", not "stuck")
+  stops the builder, so a new video must be given a place in training.json. The sessions (what each is for, what to bring, how to run it) are in the
   `*plan.json` files in `Volksswitch LLC\Instruction Sessions\Web App Training Workshops\`
   and its folders (one folder per workshop, with all its own files), one document per plan,
   beside it, kept OUT of this public repository because they are

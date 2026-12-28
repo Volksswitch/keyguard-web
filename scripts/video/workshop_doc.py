@@ -8,11 +8,10 @@ how he would teach the course in a workshop, or a series of them).
 
 Today there are two plans: workshop-plan.json (a series of five sessions) and
 Closing the Gap 2027\\one-day-workshop-plan.json (one seven-hour day, for that pre-conference
-workshop). A plan groups
-the course's nine routes (training.json) into sessions, or parts, and says what each is for,
-what to bring, and how to run it. It lives with Ken's other workshop material, outside this
-repository, because this repository is public. Every route must be in exactly one session,
-in the training page's order.
+workshop). A plan groups the course's nine routes (training.json) into sessions, or parts,
+and says what each is for, what to bring, and how to run it. It lives with Ken's other
+workshop material, outside this repository, because this repository is public. Every route
+must be in exactly one session, in the training page's order.
 
 A plan may also give: "output" (the document's file name), "unit" ("Session" or "Part"), and
 per session "minutes" (time in the room), "label" (a heading in place of "Part N", such as
@@ -20,10 +19,20 @@ per session "minutes" (time in the room), "label" (a heading in place of "Part N
 or lunch, with "name" and "minutes" and no routes: a row in the overview, never a page). A
 session with no routes is a block of room time with nothing from the course in it.
 
-Each session lists its routes' stops in order. A how-to video is one line, with its length
-(and, when it was already met, the session it was met in). A training lesson is shown in
-full: every picture as the learner sees it, with the narration spoken over it. A blue box
-marks every place a lesson sends the learner to a how-to video:
+The WHOLE curriculum is in the document (Ken, 24 Dec 2026: "add them in full, I don't care
+about the length. I'll be reviewing an electronic version"). Each session lists its routes'
+stops in order. Every training lesson and every how-to video is shown in full the first time
+the course reaches it: every picture as the learner sees it, with the narration spoken over
+it. A how-to video the course reaches again is one line, linking back to its full copy. The
+"to go deeper" videos listed under a lesson follow that lesson; the course's videos for
+anyone stuck come last. So all 42 how-to videos and all 14 lessons appear in full once.
+
+It is made to be read on screen: sessions, routes, lessons and videos are Word headings, so
+the Navigation Pane lists them, and every mention of a how-to video is a link to its full
+copy. Pictures go in as JPEG (cached in %TEMP%\\workshop-doc-pictures), which keeps a document
+of some 400 pictures to a size Word opens comfortably.
+
+A blue box marks every place a lesson sends the learner to a how-to video:
 
   - named in the narration: a how-to video's title (course.json) appears in what is said,
     including the "Next: ..." the renderer puts in for "{next}";
@@ -33,7 +42,7 @@ marks every place a lesson sends the learner to a how-to video:
 
 Nothing is rendered here. The pictures are the last render's (Videos/.frames/<id>), and the
 narration is that render's subtitles (Videos/<id>.srt), so the document shows exactly what
-the published lessons show and say. Run "sync videos" first if the lessons have changed.
+the published lessons and videos show and say. Run "sync videos" first if they have changed.
 The document is an output; never hand-edit it.
 """
 import datetime
@@ -42,12 +51,13 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 from docx import Document
-from docx.enum.text import WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
+from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 VIDEOS = os.path.join(ROOT, 'Videos')
@@ -55,10 +65,12 @@ HERE = os.path.join(ROOT, 'scripts', 'video')
 WORKSHOPS = os.path.join(os.environ['OneDrive'], '4 T-Z', 'Volksswitch LLC', 'Instruction Sessions',
                          'Web App Training Workshops')
 DEFAULT_OUT = 'Keyguard Designer Training Workshops - Pictures and Narration.docx'
+JPEGS = os.path.join(tempfile.gettempdir(), 'workshop-doc-pictures')
 
 NAVY = RGBColor(0x1F, 0x38, 0x64)
 BLUE = RGBColor(0x2E, 0x74, 0xB5)
 GREY = RGBColor(0x52, 0x60, 0x6D)
+LINK = '0563C1'
 BOX_FILL = 'DEEBF7'
 BOX_EDGE = '2E74B5'
 NOTE_FILL = 'F2F2F2'
@@ -81,20 +93,31 @@ def load(path):
         return json.load(f)
 
 
-def narration(lesson_id):
+def narration(item_id):
     """The render's subtitles, one entry per picture, in order."""
-    with open(os.path.join(VIDEOS, f'{lesson_id}.srt'), encoding='utf-8') as f:
+    with open(os.path.join(VIDEOS, f'{item_id}.srt'), encoding='utf-8') as f:
         blocks = re.split(r'\n\s*\n', f.read().strip())
     return [' '.join(r.strip() for r in b.strip().splitlines()[2:]) for b in blocks]
-
-
-def seconds_of(item_id):
-    return load(os.path.join(VIDEOS, f'{item_id}.json'))['seconds']
 
 
 def minutes(seconds):
     m, s = divmod(int(round(seconds)), 60)
     return f'{m} min {s:02d} s' if m else f'{s} s'
+
+
+def jpeg(item_id, frame):
+    """The picture as a JPEG, made once and reused while the render's PNG is unchanged."""
+    src = os.path.join(VIDEOS, '.frames', item_id, frame)
+    dst = os.path.join(JPEGS, item_id, frame[:-4] + '.jpg')
+    if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        Image.open(src).convert('RGB').save(dst, 'JPEG', quality=88)
+    return dst
+
+
+def anchor(item_id):
+    """A bookmark name for an item's full copy (letters, digits and underscores only)."""
+    return 'kg_' + re.sub(r'[^A-Za-z0-9]', '_', item_id)[:36]
 
 
 def shade(paragraph, fill=BOX_FILL, edge=BOX_EDGE):
@@ -155,15 +178,82 @@ class Writer:
         sec.top_margin = sec.bottom_margin = Inches(0.8)
         self.doc.styles['Normal'].font.name = 'Calibri'
         self.doc.styles['Normal'].font.size = Pt(11)
+        for n in (1, 2, 3):
+            st = self.doc.styles[f'Heading {n}']
+            st.font.name = 'Calibri'
+            rpr = st.element.get_or_add_rPr()
+            fonts = rpr.find(qn('w:rFonts'))
+            if fonts is None:
+                fonts = OxmlElement('w:rFonts')
+                rpr.append(fonts)
+            for a in ('w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'):
+                fonts.set(qn(a), 'Calibri')
+            for a in ('w:asciiTheme', 'w:hAnsiTheme', 'w:cstheme', 'w:eastAsiaTheme'):
+                if fonts.get(qn(a)) is not None:
+                    del fonts.attrib[qn(a)]
         page_number_footer(sec, footer)
+        self.bookmarks = set()
+        self.linked = set()
+        self._bm = 0
 
-    def para(self, text='', size=11, color=None, bold=False, italic=False, after=6, before=0):
+    def para(self, text='', size=11, color=None, bold=False, italic=False, after=6, before=0, new_page=False):
         p = self.doc.add_paragraph()
         if text:
             self.run(p, text, size, color, bold, italic)
         p.paragraph_format.space_after = Pt(after)
         p.paragraph_format.space_before = Pt(before)
+        if new_page:
+            p.paragraph_format.page_break_before = True
         return p
+
+    def heading(self, text, level, size, color, after=4, before=0, mark=None, new_page=False):
+        p = self.doc.add_paragraph(style=f'Heading {level}')
+        if new_page:
+            p.paragraph_format.page_break_before = True
+        r = self.run(p, text, size, color, bold=True)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.keep_with_next = True
+        if mark:
+            self.bookmark(p, mark)
+        return p
+
+    def bookmark(self, p, name):
+        self._bm += 1
+        start = OxmlElement('w:bookmarkStart')
+        start.set(qn('w:id'), str(self._bm))
+        start.set(qn('w:name'), name)
+        end = OxmlElement('w:bookmarkEnd')
+        end.set(qn('w:id'), str(self._bm))
+        p._p.insert(1 if p._p.pPr is not None else 0, start)
+        p._p.append(end)
+        self.bookmarks.add(name)
+
+    def link(self, p, text, to, size=10.5, bold=False):
+        """A link inside the document, to a bookmark."""
+        h = OxmlElement('w:hyperlink')
+        h.set(qn('w:anchor'), to)
+        r = OxmlElement('w:r')
+        rpr = OxmlElement('w:rPr')
+        color = OxmlElement('w:color')
+        color.set(qn('w:val'), LINK)
+        rpr.append(color)
+        u = OxmlElement('w:u')
+        u.set(qn('w:val'), 'single')
+        rpr.append(u)
+        if bold:
+            rpr.append(OxmlElement('w:b'))
+        sz = OxmlElement('w:sz')
+        sz.set(qn('w:val'), str(int(size * 2)))
+        rpr.append(sz)
+        r.append(rpr)
+        t = OxmlElement('w:t')
+        t.text = text
+        t.set(qn('xml:space'), 'preserve')
+        r.append(t)
+        h.append(r)
+        p._p.append(h)
+        self.linked.add(to)
 
     @staticmethod
     def run(p, text, size=11, color=None, bold=False, italic=False):
@@ -180,9 +270,6 @@ class Writer:
             p = self.doc.add_paragraph(style='List Bullet')
             self.run(p, t, size)
             p.paragraph_format.space_after = Pt(2)
-
-    def page_break(self):
-        self.doc.paragraphs[-1].add_run().add_break(WD_BREAK.PAGE)
 
 
 def main():
@@ -216,24 +303,36 @@ def build(plan_path):
         if s.get('break'):
             continue
         if s.get('label'):
-            s['_head'], s['_also'] = s['label'], s['label'].lower()
+            s['_head'], s['_where'] = s['label'], s['label'].lower()
+            s['_short'] = s['label'] + ': '
         else:
             k += 1
-            s['_head'], s['_also'] = f'{unit} {k} of {count}', f'in {unit} {k}'
-            s['_short'] = f'{k}. '
+            s['_head'], s['_where'] = f'{unit} {k} of {count}', f'in {unit} {k}'
+            s['_short'] = f'{unit} {k}: '
+
+    # Every lesson and every how-to video: its pictures, narration and length.
+    items = {}
+    lesson_ids = [st['lesson'] for r in training['routes'] for st in r['stops'] if 'lesson' in st]
+    for iid in lesson_ids + list(videos):
+        fdir = os.path.join(VIDEOS, '.frames', iid)
+        if not os.path.isdir(fdir) or not os.path.exists(os.path.join(VIDEOS, f'{iid}.srt')):
+            problems.append(f'{iid}: not made yet (no pictures or narration): run "sync videos"')
+            continue
+        frames = sorted(f for f in os.listdir(fdir) if f.endswith('.png'))
+        said = narration(iid)
+        if len(frames) != len(said):
+            problems.append(f'{iid}: {len(frames)} pictures but {len(said)} lines of narration')
+        items[iid] = dict(frames=frames, said=said, meta=load(os.path.join(VIDEOS, f'{iid}.json')), refs=[])
 
     lessons = {}
     for route in training['routes']:
         for stop in route['stops']:
             if 'video' in stop and stop['video'] not in videos:
                 problems.append(f'{route["key"]}: {stop["video"]} is not a how-to video')
-            if 'lesson' not in stop:
+            if 'lesson' not in stop or stop['lesson'] not in items:
                 continue
             lid = stop['lesson']
-            frames = sorted(f for f in os.listdir(os.path.join(VIDEOS, '.frames', lid)) if f.endswith('.png'))
-            said = narration(lid)
-            if len(frames) != len(said):
-                problems.append(f'{lid}: {len(frames)} pictures but {len(said)} lines of narration')
+            said = items[lid]['said']
             refs = []  # (picture number or None, video id, how)
             for i, line in enumerate(said):
                 low = line.lower()
@@ -251,14 +350,18 @@ def build(plan_path):
             for _, vid, _h in refs:
                 if vid not in videos:
                     problems.append(f'{lid}: points to {vid}, which is not a how-to video')
-            lessons[lid] = dict(frames=frames, said=said, refs=refs, meta=load(os.path.join(VIDEOS, f'{lid}.json')))
+            items[lid]['refs'] = refs
+            lessons[lid] = items[lid]
+    for vid in training.get('stuck', []):
+        if vid not in videos:
+            problems.append(f'stuck: {vid} is not a how-to video')
     if problems:
         print('STOPPING - nothing written:')
         for p in problems:
             print('  ' + p)
         sys.exit(1)
 
-    # The "if something goes wrong" lines are only in the lesson scripts.
+    # The "if something goes wrong" lines are only in the scripts.
     dump = subprocess.run(
         ['node', '--input-type=module', '-e',
          'import {pathToFileURL} from "node:url";'
@@ -266,7 +369,7 @@ def build(plan_path):
          'for (const f of process.argv.slice(1)) {'
          ' const m=(await import(pathToFileURL(f).href)).default; out[m.id]=m.trouble||[]; }'
          'console.log(JSON.stringify(out));',
-         *[os.path.join(HERE, 'scripts', lid + '.mjs') for lid in lessons]],
+         *[os.path.join(HERE, 'scripts', iid + '.mjs') for iid in items]],
         capture_output=True, text=True, encoding='utf-8', check=True)
     trouble = json.loads(dump.stdout)
 
@@ -275,7 +378,7 @@ def build(plan_path):
                if 'lesson' in st or 'video' in st]
         unique = list(dict.fromkeys(ids))
         n_lessons = sum(1 for i in unique if i in lessons)
-        return sum(seconds_of(i) for i in unique), len(unique) - n_lessons, n_lessons
+        return sum(items[i]['meta']['seconds'] for i in unique), len(unique) - n_lessons, n_lessons
 
     def hm(minutes_):
         h, m = divmod(minutes_, 60)
@@ -288,8 +391,9 @@ def build(plan_path):
     w = Writer(plan['title'])
     today = datetime.date.today().strftime('%B %d, %Y').replace(' 0', ' ')
     w.para(plan['title'], 24, NAVY, bold=True, after=2)
-    w.para(f'Every {unit.lower()}, every stop, and every lesson picture with its narration', 14, BLUE, after=4)
-    w.para(f'Made {today}, from the lessons as last made by "sync videos".', 10, GREY, after=12)
+    w.para(f'The whole curriculum, {unit.lower()} by {unit.lower()}: every lesson and how-to video picture '
+           'with its narration', 14, BLUE, after=4)
+    w.para(f'Made {today}, from the lessons and videos as last made by "sync videos".', 10, GREY, after=12)
     w.para(plan['intro'], 11, after=8)
     w.para(training['intro'], 10.5, GREY, italic=True, after=10)
 
@@ -315,7 +419,10 @@ def build(plan_path):
             continue
         secs, nv, nl = session_stats(s)
         col = iter(cells)
-        w.run(next(col).paragraphs[0], (s.get('_short') or (s['label'] + ': ')) + s['name'], 10, bold=True)
+        first = next(col).paragraphs[0]
+        s['_mark'] = 'kg_part_' + re.sub(r'[^A-Za-z0-9]', '_', s['_head'])[:30]
+        w.link(first, (s['_short'] if s.get('label') else s['_short'].split(':')[0].split()[-1] + '. ') + s['name'],
+               s['_mark'], 10, bold=True)
         if timed:
             w.run(next(col).paragraphs[0], hm(s['minutes']) if s.get('minutes') else 'at home', 10)
         names = ', '.join(routes[k]['name'] for k in s['routes'])
@@ -336,25 +443,77 @@ def build(plan_path):
            'is counted again where it appears.', 9, GREY, italic=True, before=4, after=10)
 
     key = w.para('', after=6)
-    w.run(key, 'How to read the stops. ', 10.5, NAVY, bold=True)
-    w.run(key, 'A how-to video is one line: its number, title and length. A training lesson starts '
-               'on a new page, with all its pictures. A blue box marks every place a lesson sends the '
-               'learner to a how-to video: ', 10.5)
+    w.run(key, 'How to read it. ', 10.5, NAVY, bold=True)
+    w.run(key, 'Every training lesson and every how-to video is shown in full, on its own pages, the first '
+               'time the course reaches it. When the course reaches a video again, it is one line, with a '
+               'link back to the full copy. The videos a lesson lists "to go deeper" follow that lesson, and '
+               'the videos for anyone stuck come last, so every lesson and video appears in full exactly once. '
+               'A blue box marks every place a lesson sends the learner to a how-to video: ', 10.5)
     for word, rest in (('named', ' when the narration says its title, '),
                        ('described', ' when it speaks of the video without its title, and '),
                        ('to go deeper', ' when the training page lists it under the lesson.')):
         w.run(key, word, 10.5, bold=True)
         w.run(key, rest, 10.5)
     shade(key)
+    tip = w.para('', after=6)
+    w.run(tip, 'Reading on screen. ', 10.5, NAVY, bold=True)
+    w.run(tip, 'Open the Navigation Pane (View, then Navigation Pane) to jump between sessions, routes, lessons '
+               'and videos. Every underlined name is a link: Ctrl and click it to jump to that video, and '
+               'Alt and the left arrow to come back.', 10.5)
+    shade(tip, NOTE_FILL, NOTE_EDGE)
 
-    seen = {}  # video id -> the session where it was first listed
+    shown = {}  # item id -> where its full copy is, as a phrase ("in Session 1")
+
+    def video_line(vid, say=None):
+        """A video already shown in full: one line, linking to it."""
+        v = videos[vid]
+        p = w.para('', after=3)
+        p.paragraph_format.left_indent = Inches(0.2)
+        w.run(p, '▷  ', 10.5, BLUE)
+        w.link(p, f'How-to video {v["num"]}  {v["title"]}', anchor(vid), 10.5, bold=False)
+        w.run(p, f'   {minutes(items[vid]["meta"]["seconds"])}', 9.5, GREY)
+        w.run(p, f'  (shown in full {shown[vid]})', 9.5, GREY, italic=True)
+        if say:
+            p.add_run().add_break()
+            w.run(p, say, 9.5, GREY)
+
+    def lead(note, new_page=True):
+        """A signpost ("If the case is unusual:") opens the new page of the stop it introduces,
+        rather than being left at the foot of the page before. Says whether the stop itself
+        still has to start a page."""
+        if note:
+            w.para(note, 10.5, GREY, italic=True, after=6, new_page=new_page)
+            return False
+        return new_page
+
+    def video_full(vid, context, where, say=None, note=None, new_page=True):
+        v, it = videos[vid], items[vid]
+        w.para(f"How-to video {v['num']}  ·  {context}  ·  "
+               f"{it['meta']['pictures']} pictures, {minutes(it['meta']['seconds'])}", 9.5, GREY, after=2,
+               new_page=lead(note, new_page))
+        w.heading(f"Video {v['num']}  {v['title']}", 3, 18, NAVY, mark=anchor(vid))
+        p = w.para('', after=8)
+        w.run(p, "What you'll learn: ", bold=True)
+        w.run(p, v['learn'])
+        if say:
+            p = w.para('', after=10)
+            w.run(p, 'On this route: ', 10.5, bold=True)
+            w.run(p, say, 10.5)
+            shade(p, NOTE_FILL, NOTE_EDGE)
+        pictures(w, vid, it, [], videos)
+        if trouble.get(vid):
+            h = w.para("If something goes wrong (from the video's one-page guide)", 11, NAVY, bold=True,
+                       after=3, before=6)
+            h.paragraph_format.keep_with_next = True
+            w.bullets(trouble[vid], 11)
+        shown[vid] = where
+
     for s in plan['sessions']:
         if s.get('break'):
             continue
         secs, nv, nl = session_stats(s)
-        w.page_break()
-        w.para(s['_head'], 11, BLUE, bold=True, after=0)
-        w.para(s['name'], 22, NAVY, bold=True, after=2)
+        w.para(s['_head'], 11, BLUE, bold=True, after=0, new_page=True)
+        w.heading(s['_short'] + s['name'], 1, 22, NAVY, after=2, mark=s['_mark'])
         meta = []
         if s.get('minutes'):
             meta.append(f'{hm(s["minutes"])} in the room')
@@ -375,33 +534,42 @@ def build(plan_path):
 
         for k in s['routes']:
             route = routes[k]
-            h = w.para(f'Route: {route["name"]}', 15, BLUE, bold=True, after=2, before=14)
-            h.paragraph_format.keep_with_next = True
+            # When the route opens with a stop shown in full, the route's heading starts that
+            # page, so it isn't stranded at the foot of the page before.
+            first = next((st for st in route['stops'] if 'note' not in st), None)
+            inline = first is not None and ('lesson' in first or first['video'] not in shown)
+            w.heading(f'Route: {route["name"]}', 2, 15, BLUE, after=2, before=0 if inline else 14, new_page=inline)
             a = w.para(route['about'], 10.5, after=6)
             a.paragraph_format.keep_with_next = True
+            note = None
             for stop in route['stops']:
                 if 'note' in stop:
-                    p = w.para(stop['note'], 10.5, GREY, italic=True, after=2, before=4)
+                    note = stop['note']
+                    continue
+                full = (stop.get('video') not in shown) if 'video' in stop else True
+                if note and not full:
+                    p = w.para(note, 10.5, GREY, italic=True, after=2, before=4)
                     p.paragraph_format.keep_with_next = True
-                elif 'video' in stop:
-                    v = videos[stop['video']]
-                    p = w.para('', after=3)
-                    p.paragraph_format.left_indent = Inches(0.2)
-                    w.run(p, '▷  ', 10.5, BLUE)
-                    w.run(p, f'How-to video {v["num"]}  ', 10.5, NAVY, bold=True)
-                    w.run(p, v['title'], 10.5)
-                    w.run(p, f'   {minutes(seconds_of(stop["video"]))}', 9.5, GREY)
-                    if stop['video'] in seen:
-                        first = seen[stop['video']]
-                        where = (f'earlier in this {unit.lower()}' if first is s else f'also {first["_also"]}')
-                        w.run(p, f'  ({where})', 9.5, GREY, italic=True)
+                    note = None
+                if 'video' in stop:
+                    if stop['video'] in shown:
+                        video_line(stop['video'], stop.get('say'))
                     else:
-                        seen[stop['video']] = s
-                    if stop.get('say'):
-                        p.add_run().add_break()
-                        w.run(p, stop['say'], 9.5, GREY)
+                        video_full(stop['video'], f'Route: {route["name"]}', s['_where'], stop.get('say'), note,
+                                   not inline)
                 else:
-                    lesson_pages(w, stop, route, lessons[stop['lesson']], trouble.get(stop['lesson'], []), videos)
+                    lid = stop['lesson']
+                    lesson_pages(w, stop, route, lessons[lid], trouble.get(lid, []), videos, lead(note, not inline))
+                    shown[lid] = s['_where']
+                    for vid in stop.get('deeper', []):
+                        if vid in shown:
+                            p = w.para('', after=2, before=6)
+                            w.run(p, f"To go deeper from {stop['num']}:", 10.5, NAVY, bold=True)
+                            video_line(vid)
+                        else:
+                            video_full(vid, f"To go deeper from {stop['num']}", s['_where'])
+                note = None
+                inline = False
             if route.get('then'):
                 p = w.para('', after=8, before=10)
                 w.run(p, 'Where this route leads: ', 10.5, bold=True)
@@ -410,32 +578,63 @@ def build(plan_path):
 
     # The course's help for anyone stuck, on every route.
     if training.get('stuck'):
-        w.page_break()
-        w.para('When someone is stuck', 18, NAVY, bold=True, after=4)
+        w.heading('When Someone Is Stuck', 1, 22, NAVY, after=4).paragraph_format.page_break_before = True
         w.para('The training page offers these on every route. In a workshop they are a handout for '
                f'whoever hits a problem, at any {unit.lower()}.', 10.5, after=6)
         for vid in training['stuck']:
-            v = videos[vid]
-            p = w.para('', after=3)
-            p.paragraph_format.left_indent = Inches(0.2)
-            w.run(p, '▷  ', 10.5, BLUE)
-            w.run(p, f'How-to video {v["num"]}  ', 10.5, NAVY, bold=True)
-            w.run(p, v['title'], 10.5)
-            w.run(p, f'   {minutes(seconds_of(vid))}', 9.5, GREY)
+            if vid in shown:
+                video_line(vid)
+            else:
+                video_full(vid, 'When someone is stuck', 'at the end')
+
+    missing_full = [v for v in list(videos) + list(lessons) if v not in shown]
+    broken = sorted(w.linked - w.bookmarks)
+    if missing_full or broken:
+        print('STOPPING - nothing written:')
+        if missing_full:
+            print(f'  never shown in full (the course never reaches them): {missing_full}')
+        if broken:
+            print(f'  links with nothing to jump to: {broken}')
+        sys.exit(1)
 
     w.doc.save(out)
-    pictures = sum(len(l['frames']) for l in lessons.values())
+    pictures_n = sum(len(i['frames']) for i in items.values())
     parts = sum(1 for s in plan['sessions'] if not s.get('break'))
     print(f'{os.path.basename(plan_path)}: {parts} {unit.lower()}s, {len(training["routes"])} routes, '
-          f'{len(lessons)} lessons, {pictures} pictures -> {out}')
+          f'{len(lessons)} lessons and {len(videos)} videos in full, {pictures_n} pictures, '
+          f'{len(w.linked)} link targets -> {out}')
 
 
-def lesson_pages(w, stop, route, lesson, trouble, videos):
+def pictures(w, iid, it, refs, videos):
+    total = len(it['frames'])
+    for i, (frame, line) in enumerate(zip(it['frames'], it['said'])):
+        lab = w.para(f'Picture {i + 1} of {total}', 9, GREY, bold=True, after=2, before=6)
+        lab.paragraph_format.keep_with_next = True
+        pic = w.doc.add_paragraph()
+        pic.paragraph_format.keep_with_next = True
+        pic.paragraph_format.space_after = Pt(4)
+        pic.add_run().add_picture(jpeg(iid, frame), width=Inches(6.5))
+        here = [r for r in refs if r[0] == i + 1]
+        said = w.para(line, 11, after=4 if here else 12)
+        said.paragraph_format.keep_together = True
+        if here:
+            said.paragraph_format.keep_with_next = True
+            mark = w.para('', after=12)
+            for j, (_p, vid, how) in enumerate(here):
+                if j:
+                    mark.add_run().add_break()
+                w.run(mark, '▶  ', 10, NAVY)
+                w.link(mark, f"How-to video {videos[vid]['num']}, {videos[vid]['title']}", anchor(vid), 10, bold=True)
+                w.run(mark, f'  ({how})', 9.5, GREY)
+            shade(mark)
+
+
+def lesson_pages(w, stop, route, lesson, trouble, videos, new_page=True):
     refs = lesson['refs']
-    w.page_break()
     w.para(f"Training lesson {stop['num']}  ·  Route: {route['name']}  ·  "
-           f"{lesson['meta']['pictures']} pictures, {minutes(lesson['meta']['seconds'])}", 9.5, GREY, after=2)
-    w.para(f"{stop['num']}  {stop['title']}", 18, NAVY, bold=True, after=4)
+           f"{lesson['meta']['pictures']} pictures, {minutes(lesson['meta']['seconds'])}", 9.5, GREY, after=2,
+           new_page=new_page)
+    w.heading(f"{stop['num']}  {stop['title']}", 3, 18, NAVY, mark=anchor(stop['lesson']))
     p = w.para('', after=8)
     w.run(p, "What you'll learn: ", bold=True)
     w.run(p, stop['learn'])
@@ -453,32 +652,14 @@ def lesson_pages(w, stop, route, lesson, trouble, videos):
             if any(r[1] == vid and r[2] == 'to go deeper' for r in refs):
                 ways.append('to go deeper, on the training page')
             box.add_run().add_break()
-            w.run(box, f"▶  {videos[vid]['num']}  {videos[vid]['title']}", 10.5)
+            w.run(box, '▶  ', 10.5)
+            w.link(box, f"{videos[vid]['num']}  {videos[vid]['title']}", anchor(vid), 10.5)
             w.run(box, f"  ({'; '.join(ways)})", 9.5, GREY)
     else:
         w.run(box, 'This lesson does not point to any how-to video.', 10.5, italic=True)
     shade(box)
 
-    total = len(lesson['frames'])
-    for i, (frame, line) in enumerate(zip(lesson['frames'], lesson['said'])):
-        lab = w.para(f'Picture {i + 1} of {total}', 9, GREY, bold=True, after=2, before=6)
-        lab.paragraph_format.keep_with_next = True
-        pic = w.doc.add_paragraph()
-        pic.paragraph_format.keep_with_next = True
-        pic.paragraph_format.space_after = Pt(4)
-        pic.add_run().add_picture(os.path.join(VIDEOS, '.frames', stop['lesson'], frame), width=Inches(6.5))
-        here = [r for r in refs if r[0] == i + 1]
-        said = w.para(line, 11, after=4 if here else 12)
-        said.paragraph_format.keep_together = True
-        if here:
-            said.paragraph_format.keep_with_next = True
-            mark = w.para('', after=12)
-            for j, (_p, vid, how) in enumerate(here):
-                if j:
-                    mark.add_run().add_break()
-                w.run(mark, f"▶  How-to video {videos[vid]['num']}, {videos[vid]['title']}", 10, NAVY, bold=True)
-                w.run(mark, f'  ({how})', 9.5, GREY)
-            shade(mark)
+    pictures(w, stop['lesson'], lesson, refs, videos)
 
     if trouble:
         h = w.para("If something goes wrong (from the lesson's one-page guide)", 11, NAVY, bold=True,

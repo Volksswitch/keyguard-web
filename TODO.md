@@ -455,6 +455,15 @@ quietly waits forever.
 - **The mounting recordings.** The curriculum has a stop for Ken's own mounting recordings,
   which are not in the video set (see "How-to videos: what's left"). Left out of the course
   until he says which and where.
+- **The how-to videos announce the wrong next stop inside the course** (found 24 Dec 2026,
+  building the workshop document). Each how-to video ends "Next: ..." naming the next video
+  on the public videos page. On the training pages, 25 of the 49 places a video plays, the
+  page then plays something else: Testing the Fit says "Next: When the App Looks Wrong", and
+  Print and Fit goes on to lesson T12. A learner hears one thing and gets another. Lessons
+  don't have the problem (their "{next}" is the next stop on the route). Ways out, Ken's call:
+  drop the last sentence from the videos when they play in the course (a second, shorter
+  copy of each), or have the training pages say "the video names what's next on the videos
+  page; here, go on to ..." under each video, or end every video without a "Next".
 - **Going public is Ken's:** link the course page where he wants it, and switch off the
   noindex each training page carries (All in One SEO); then tell this project, so the
   publisher stops setting it and the link check stops failing links to it.
