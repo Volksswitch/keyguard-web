@@ -91,11 +91,15 @@ title and "what you will learn" line in training.json, NOT in course.json), or a
 - **The workshop document** ("build the workshop document", `workshop_doc.py`, Ken 23 Dec
   2026) is the course as a series of workshops: every route's stops in order, grouped into
   sessions, each lesson with all its pictures and narration, and each how-to video a lesson
-  points to marked. The sessions (what each is for, what to bring, how to run it) are in
-  `workshop-plan.json` in `Volksswitch LLC\Instruction Sessions\Web App Training Workshops\`,
-  beside the document, kept OUT of this public repository because it is Ken's workshop
-  material. A route added to training.json must be given a session there, or the builder
-  stops. A narration line that speaks of a video WITHOUT its title must be in the builder's
+  points to marked. The sessions (what each is for, what to bring, how to run it) are in the
+  `*plan.json` files in `Volksswitch LLC\Instruction Sessions\Web App Training Workshops\`
+  and its folders (one folder per workshop, with all its own files), one document per plan,
+  beside it, kept OUT of this public repository because they are
+  Ken's workshop material: `workshop-plan.json` (five sessions) and
+  `Closing the Gap 2027\one-day-workshop-plan.json` (one seven-hour day, with timed parts and
+  breaks). A route
+  added to training.json must be given a session in EVERY plan, or the builder stops.
+  A narration line that speaks of a video WITHOUT its title must be in the builder's
   `DESCRIBED` table; when you write such a line in a lesson, add it there (the builder stops
   if a listed phrase is no longer said).
 - **Pictures of the website**: a step with `web: <address>` (and `scroll: <selector>`) shows

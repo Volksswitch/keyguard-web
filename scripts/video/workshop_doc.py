@@ -1,14 +1,24 @@
-"""The training course as a series of workshops, in one Word document (Ken, 23 Dec 2026: how
-he would teach the course in a workshop, or a series of them).
+"""The training course as workshops, one Word document per workshop plan (Ken, 23 Dec 2026:
+how he would teach the course in a workshop, or a series of them).
 
     python scripts/video/workshop_doc.py
-        reads  Volksswitch LLC\\Instruction Sessions\\Web App Training Workshops\\workshop-plan.json
-        writes Keyguard Designer Training Workshops - Pictures and Narration.docx, beside it
+        reads  every *plan.json in Volksswitch LLC\\Instruction Sessions\\Web App Training Workshops\\
+               and the folders inside it (one folder per workshop, holding all its own files)
+        writes each plan's "output" document beside it
 
-The plan groups the course's nine routes (training.json) into sessions and says what each
-session is for, what to bring, and how to run it. It lives with Ken's other workshop material,
-outside this repository, because this repository is public. Every route must be in exactly
-one session, in the training page's order.
+Today there are two plans: workshop-plan.json (a series of five sessions) and
+Closing the Gap 2027\\one-day-workshop-plan.json (one seven-hour day, for that pre-conference
+workshop). A plan groups
+the course's nine routes (training.json) into sessions, or parts, and says what each is for,
+what to bring, and how to run it. It lives with Ken's other workshop material, outside this
+repository, because this repository is public. Every route must be in exactly one session,
+in the training page's order.
+
+A plan may also give: "output" (the document's file name), "unit" ("Session" or "Part"), and
+per session "minutes" (time in the room), "label" (a heading in place of "Part N", such as
+"Before the day"; such a session isn't numbered), "beforeHeading", or "break": true (a break
+or lunch, with "name" and "minutes" and no routes: a row in the overview, never a page). A
+session with no routes is a block of room time with nothing from the course in it.
 
 Each session lists its routes' stops in order. A how-to video is one line, with its length
 (and, when it was already met, the session it was met in). A training lesson is shown in
@@ -44,8 +54,7 @@ VIDEOS = os.path.join(ROOT, 'Videos')
 HERE = os.path.join(ROOT, 'scripts', 'video')
 WORKSHOPS = os.path.join(os.environ['OneDrive'], '4 T-Z', 'Volksswitch LLC', 'Instruction Sessions',
                          'Web App Training Workshops')
-PLAN = os.path.join(WORKSHOPS, 'workshop-plan.json')
-OUT = os.path.join(WORKSHOPS, 'Keyguard Designer Training Workshops - Pictures and Narration.docx')
+DEFAULT_OUT = 'Keyguard Designer Training Workshops - Pictures and Narration.docx'
 
 NAVY = RGBColor(0x1F, 0x38, 0x64)
 BLUE = RGBColor(0x2E, 0x74, 0xB5)
@@ -138,7 +147,7 @@ def page_number_footer(section, text):
 
 
 class Writer:
-    def __init__(self):
+    def __init__(self, footer):
         self.doc = Document()
         sec = self.doc.sections[0]
         sec.page_width, sec.page_height = Inches(8.5), Inches(11)
@@ -146,7 +155,7 @@ class Writer:
         sec.top_margin = sec.bottom_margin = Inches(0.8)
         self.doc.styles['Normal'].font.name = 'Calibri'
         self.doc.styles['Normal'].font.size = Pt(11)
-        page_number_footer(sec, 'Keyguard Designer training as a workshop series')
+        page_number_footer(sec, footer)
 
     def para(self, text='', size=11, color=None, bold=False, italic=False, after=6, before=0):
         p = self.doc.add_paragraph()
@@ -177,20 +186,41 @@ class Writer:
 
 
 def main():
+    plans = sorted(os.path.join(d, f) for d, _dirs, files in os.walk(WORKSHOPS)
+                   for f in files if f.endswith('plan.json'))
+    if not plans:
+        print(f'STOPPING - no workshop plan (*plan.json) in {WORKSHOPS}')
+        sys.exit(1)
+    for path in plans:
+        build(path)
+
+
+def build(plan_path):
     training = load(os.path.join(HERE, 'training.json'))
     course = load(os.path.join(HERE, 'course.json'))
-    if not os.path.exists(PLAN):
-        print(f'STOPPING - no workshop plan at {PLAN}')
-        sys.exit(1)
-    plan = load(PLAN)
+    plan = load(plan_path)
+    out = os.path.join(os.path.dirname(plan_path), plan.get('output', DEFAULT_OUT))
+    unit = plan.get('unit', 'Session')
     videos = {v['id']: v for g in course['groups'] for v in g['items']}
     routes = {r['key']: r for r in training['routes']}
 
     problems = []
-    planned = [k for s in plan['sessions'] for k in s['routes']]
+    planned = [k for s in plan['sessions'] if not s.get('break') for k in s['routes']]
     if planned != [r['key'] for r in training['routes']]:
-        problems.append('the plan\'s sessions must hold every route once, in the training page\'s order: '
-                        f'plan has {planned}, the course has {[r["key"] for r in training["routes"]]}')
+        problems.append(f'{os.path.basename(plan_path)}: its sessions must hold every route once, in the training '
+                        f'page\'s order: the plan has {planned}, the course has {[r["key"] for r in training["routes"]]}')
+    # Numbered parts, and what a later mention of a part calls it.
+    count = sum(1 for s in plan['sessions'] if not s.get('break') and not s.get('label'))
+    k = 0
+    for s in plan['sessions']:
+        if s.get('break'):
+            continue
+        if s.get('label'):
+            s['_head'], s['_also'] = s['label'], s['label'].lower()
+        else:
+            k += 1
+            s['_head'], s['_also'] = f'{unit} {k} of {count}', f'in {unit} {k}'
+            s['_short'] = f'{k}. '
 
     lessons = {}
     for route in training['routes']:
@@ -241,42 +271,69 @@ def main():
     trouble = json.loads(dump.stdout)
 
     def session_stats(s):
-        ids = [st.get('lesson') or st.get('video') for k in s['routes'] for st in routes[k]['stops']
+        ids = [st.get('lesson') or st.get('video') for k in s.get('routes', []) for st in routes[k]['stops']
                if 'lesson' in st or 'video' in st]
         unique = list(dict.fromkeys(ids))
         n_lessons = sum(1 for i in unique if i in lessons)
         return sum(seconds_of(i) for i in unique), len(unique) - n_lessons, n_lessons
 
-    w = Writer()
+    def hm(minutes_):
+        h, m = divmod(minutes_, 60)
+        return (f'{h} h {m:02d} min' if m else f'{h} h') if h else f'{m} min'
+
+    def mix(nv, nl):
+        return f'{nv} video{"s" if nv != 1 else ""}, {nl} lesson{"s" if nl != 1 else ""}'
+
+    timed = any('minutes' in s for s in plan['sessions'])
+    w = Writer(plan['title'])
     today = datetime.date.today().strftime('%B %d, %Y').replace(' 0', ' ')
     w.para(plan['title'], 24, NAVY, bold=True, after=2)
-    w.para('Every session, every stop, and every lesson picture with its narration', 14, BLUE, after=4)
+    w.para(f'Every {unit.lower()}, every stop, and every lesson picture with its narration', 14, BLUE, after=4)
     w.para(f'Made {today}, from the lessons as last made by "sync videos".', 10, GREY, after=12)
     w.para(plan['intro'], 11, after=8)
     w.para(training['intro'], 10.5, GREY, italic=True, after=10)
 
-    table = w.doc.add_table(rows=1, cols=4)
+    heads = [unit] + (['Time'] if timed else []) + ['Routes', 'Video time', 'Videos and lessons']
+    widths = ([Inches(2.1), Inches(0.75), Inches(1.85), Inches(0.75), Inches(1.05)] if timed
+              else [Inches(2.3), Inches(2.3), Inches(0.8), Inches(1.1)])
+    table = w.doc.add_table(rows=1, cols=len(heads))
     table.style = 'Table Grid'
-    for c, h in zip(table.rows[0].cells, ('Session', 'Routes', 'Video time', 'Videos and lessons')):
+    for c, h in zip(table.rows[0].cells, heads):
         c.text = ''
         w.run(c.paragraphs[0], h, 10, NAVY, bold=True)
         cell_fill(c, BOX_FILL)
-    for n, s in enumerate(plan['sessions'], 1):
-        secs, nv, nl = session_stats(s)
+    for s in plan['sessions']:
         cells = table.add_row().cells
-        cells[0].text = ''
-        w.run(cells[0].paragraphs[0], f'{n}. {s["name"]}', 10, bold=True)
-        cells[1].text = ''
-        w.run(cells[1].paragraphs[0], ', '.join(routes[k]['name'] for k in s['routes']), 10)
-        cells[2].text = ''
-        w.run(cells[2].paragraphs[0], f'{round(secs / 60)} min', 10)
-        cells[3].text = ''
-        w.run(cells[3].paragraphs[0], f'{nv} videos, {nl} lesson{"s" if nl != 1 else ""}', 10)
+        for c in cells:
+            c.text = ''
+        if s.get('break'):
+            w.run(cells[0].paragraphs[0], s['name'], 10, GREY, italic=True)
+            if timed and s.get('minutes'):
+                w.run(cells[1].paragraphs[0], hm(s['minutes']), 10, GREY, italic=True)
+            for c in cells:
+                cell_fill(c, NOTE_FILL)
+            continue
+        secs, nv, nl = session_stats(s)
+        col = iter(cells)
+        w.run(next(col).paragraphs[0], (s.get('_short') or (s['label'] + ': ')) + s['name'], 10, bold=True)
+        if timed:
+            w.run(next(col).paragraphs[0], hm(s['minutes']) if s.get('minutes') else 'at home', 10)
+        names = ', '.join(routes[k]['name'] for k in s['routes'])
+        w.run(next(col).paragraphs[0], names or '(time in the room)', 10, italic=not names)
+        w.run(next(col).paragraphs[0], f'{round(secs / 60)} min' if s['routes'] else '', 10)
+        w.run(next(col).paragraphs[0], mix(nv, nl) if s['routes'] else '', 10)
+    if timed:
+        total = sum(s.get('minutes', 0) for s in plan['sessions'])
+        cells = table.add_row().cells
+        for c in cells:
+            c.text = ''
+        w.run(cells[0].paragraphs[0], 'In the room', 10, NAVY, bold=True)
+        w.run(cells[1].paragraphs[0], hm(total), 10, NAVY, bold=True)
     for row in table.rows:
-        for c, width in zip(row.cells, (Inches(2.3), Inches(2.3), Inches(0.8), Inches(1.1))):
+        for c, width in zip(row.cells, widths):
             c.width = width
-    w.para('Video time counts each video once per session; a video met in an earlier session is '
-           'counted again where it appears.', 9, GREY, italic=True, before=4, after=10)
+    w.para(f'Video time counts each video once per {unit.lower()}; a video met in an earlier {unit.lower()} '
+           'is counted again where it appears.', 9, GREY, italic=True, before=4, after=10)
 
     key = w.para('', after=6)
     w.run(key, 'How to read the stops. ', 10.5, NAVY, bold=True)
@@ -290,21 +347,29 @@ def main():
         w.run(key, rest, 10.5)
     shade(key)
 
-    seen = {}  # video id -> session number where first listed
-    for n, s in enumerate(plan['sessions'], 1):
+    seen = {}  # video id -> the session where it was first listed
+    for s in plan['sessions']:
+        if s.get('break'):
+            continue
         secs, nv, nl = session_stats(s)
         w.page_break()
-        w.para(f'Session {n} of {len(plan["sessions"])}', 11, BLUE, bold=True, after=0)
+        w.para(s['_head'], 11, BLUE, bold=True, after=0)
         w.para(s['name'], 22, NAVY, bold=True, after=2)
-        w.para(f'{", ".join(routes[k]["name"] for k in s["routes"])}  ·  about {round(secs / 60)} min of video: '
-               f'{nv} how-to videos and {nl} lesson{"s" if nl != 1 else ""}', 10, GREY, after=8)
+        meta = []
+        if s.get('minutes'):
+            meta.append(f'{hm(s["minutes"])} in the room')
+        if s['routes']:
+            meta.append(', '.join(routes[k]['name'] for k in s['routes']))
+            meta.append(f'about {round(secs / 60)} min of video: {mix(nv, nl)}')
+        if meta:
+            w.para('  ·  '.join(meta), 10, GREY, after=8)
         p = w.para('', after=8)
         w.run(p, 'Goal: ', bold=True)
         w.run(p, s['goal'])
-        if s['before']:
-            w.para('Before the session', 12, NAVY, bold=True, after=2)
+        if s.get('before'):
+            w.para(s.get('beforeHeading', f'Before the {unit.lower()}'), 12, NAVY, bold=True, after=2)
             w.bullets(s['before'])
-        if s['notes']:
+        if s.get('notes'):
             w.para('Running it', 12, NAVY, bold=True, after=2, before=6)
             w.bullets(s['notes'])
 
@@ -327,11 +392,11 @@ def main():
                     w.run(p, v['title'], 10.5)
                     w.run(p, f'   {minutes(seconds_of(stop["video"]))}', 9.5, GREY)
                     if stop['video'] in seen:
-                        where = ('earlier in this session' if seen[stop['video']] == n
-                                 else f'also in Session {seen[stop["video"]]}')
+                        first = seen[stop['video']]
+                        where = (f'earlier in this {unit.lower()}' if first is s else f'also {first["_also"]}')
                         w.run(p, f'  ({where})', 9.5, GREY, italic=True)
                     else:
-                        seen[stop['video']] = n
+                        seen[stop['video']] = s
                     if stop.get('say'):
                         p.add_run().add_break()
                         w.run(p, stop['say'], 9.5, GREY)
@@ -348,7 +413,7 @@ def main():
         w.page_break()
         w.para('When someone is stuck', 18, NAVY, bold=True, after=4)
         w.para('The training page offers these on every route. In a workshop they are a handout for '
-               'whoever hits a problem, at any session.', 10.5, after=6)
+               f'whoever hits a problem, at any {unit.lower()}.', 10.5, after=6)
         for vid in training['stuck']:
             v = videos[vid]
             p = w.para('', after=3)
@@ -358,11 +423,11 @@ def main():
             w.run(p, v['title'], 10.5)
             w.run(p, f'   {minutes(seconds_of(vid))}', 9.5, GREY)
 
-    os.makedirs(WORKSHOPS, exist_ok=True)
-    w.doc.save(OUT)
+    w.doc.save(out)
     pictures = sum(len(l['frames']) for l in lessons.values())
-    print(f'{len(plan["sessions"])} sessions, {len(training["routes"])} routes, {len(lessons)} lessons, '
-          f'{pictures} pictures -> {OUT}')
+    parts = sum(1 for s in plan['sessions'] if not s.get('break'))
+    print(f'{os.path.basename(plan_path)}: {parts} {unit.lower()}s, {len(training["routes"])} routes, '
+          f'{len(lessons)} lessons, {pictures} pictures -> {out}')
 
 
 def lesson_pages(w, stop, route, lesson, trouble, videos):
