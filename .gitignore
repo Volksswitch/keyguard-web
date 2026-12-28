@@ -31,3 +31,7 @@ Documents/Doc Backups/
 # How-to videos and their speech cache: rendered by scripts/video/render-video.mjs.
 # Outputs, published to volksswitch.org, never served from here.
 Videos/
+
+# The working copy of the ready-to-print collection, and the STL files, SVG files and
+# pictures made from it for the website (Ken, 28 Dec 2026). Large, and outputs or copies.
+/ready-to-print/

@@ -23,7 +23,8 @@
 // Usage: node scripts/compare-rtp-collections.mjs [--only <text>] [--workers N] [--saved-only]
 //   --only <text>  compare only designs whose name contains <text>
 //   --out <dir>    where results go (default: %TEMP%\rtp-compare)
-// Paths come from $env:OneDrive; override with RTP_OLD, RTP_NEW, RTP_SCAD.
+// Both are this project's own copies, ready-to-print/original and ready-to-print/designs (kept
+// out of git); override with RTP_OLD, RTP_NEW, RTP_SCAD.
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -135,10 +136,8 @@ if (!isMainThread) {
   // ---------------- main: build the job list, farm it out, compare, report ----------------
   const argv = process.argv.slice(2);
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
-  const OD = process.env.OneDrive;
-  if (!OD && !(process.env.RTP_OLD && process.env.RTP_NEW)) { console.error('OneDrive is not set; set RTP_OLD and RTP_NEW.'); process.exit(1); }
-  const OLD = process.env.RTP_OLD || path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'OTS Designs', 'ready_to_print_designs');
-  const NEW = process.env.RTP_NEW || path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'Keyguard Designer Web App', 'ready_to_print_designs');
+  const OLD = process.env.RTP_OLD || path.join(APP, 'ready-to-print', 'original');
+  const NEW = process.env.RTP_NEW || path.join(APP, 'ready-to-print', 'designs');
   const SCAD = process.env.RTP_SCAD || path.join(NEW, 'keyguard.scad');
   const OUT = opt('--out') || path.join(os.tmpdir(), 'rtp-compare');
   const WORKERS = +(opt('--workers') || 3);

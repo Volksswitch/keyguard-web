@@ -56,8 +56,7 @@ APPLY = '--apply' in sys.argv
 LASER = '--laser-cut' in sys.argv
 ONLY = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--only']
 OD = os.environ['OneDrive']
-COLLECTION = os.environ.get('RTP_NEW') or os.path.join(
-    OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'Keyguard Designer Web App', 'ready_to_print_designs')
+COLLECTION = os.environ.get('RTP_NEW') or os.path.join(wp.ROOT, 'ready-to-print', 'designs')
 RECORD = os.path.join(COLLECTION, 'Laser-cut pictures' if LASER else 'Keyguard pictures', 'build-record.json')
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, 'rtc-files.json' if LASER else 'rtp-files.json')

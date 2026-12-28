@@ -139,7 +139,7 @@ quietly waits forever.
   "my … openings" settings.
 - **The converted collection (found 10 Dec 2026):** a session on 9 Dec (not in this
   computer's session list) built `Desktop\ready_to_print_designs (no openings files)` (now
-  `Keyguard Designer Web App\ready_to_print_designs`), with
+  `ready-to-print\designs` in this project), with
   the openings moved into the "my" settings (142 presets with screen openings, 188 with case
   openings). Its progress.log entries record "584/584 runs match (both rotations)" without
   saying what was compared, STL renders compared for three sample patterns only, and 26

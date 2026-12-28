@@ -32,7 +32,8 @@
 //   --plan           list what would be made and from which screenshot; makes nothing
 //   --only <text>    only designs whose name contains <text>
 //   --pictures-only  re-draw the pictures from STL files already made
-// The collection defaults to Keyguard\Keyguard Designer Web App\ready_to_print_designs in OneDrive;
+// The collection is this project's own copy, ready-to-print/designs (kept out of git). Ken's copy,
+// which the website's zip file is made from, is in Keyguard\OTS Designs and is never touched;
 // override with RTP_NEW.
 import fs from 'fs';
 import os from 'os';
@@ -222,8 +223,7 @@ if (!isMainThread) {
   // ---------------- main: plan the jobs, farm them out, draw the pictures ----------------
   const argv = process.argv.slice(2);
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
-  const OD = process.env.OneDrive;
-  const NEW = process.env.RTP_NEW || path.join(OD, '4 T-Z', 'Volksswitch', 'Keyguard', 'Keyguard Designer Web App', 'ready_to_print_designs');
+  const NEW = process.env.RTP_NEW || path.join(APP, 'ready-to-print', 'designs');
   const SCAD = path.join(NEW, 'keyguard.scad'), JSONF = path.join(NEW, 'keyguard.json');
   const OA = path.join(NEW, 'openings_and_additions.txt');
   const IMAGES = path.join(NEW, 'Image files');
