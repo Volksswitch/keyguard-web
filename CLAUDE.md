@@ -211,8 +211,8 @@ chunk/merge/membrane phrases.
 
 ## Two copies of the ready-to-print collection (Ken, 28 Dec 2026)
 
-- **Ken's copy**, in `Keyguard\OTS Designs`, is what the zip file on the website is made
-  from. Ken makes it and the zip; the scripts never read or change it.
+- **Ken's copy**, `Keyguard\OTS Designs\ready_to_print_designs`, is what the zip file on the website is made
+  from. Ken makes it and the zip; the scripts never read or change it (its folder has no `keyguard.scad`).
 - **The working copy**, `ready-to-print\` in this project, is what the website's STL files,
   SVG files and pictures are made from: `designs\` is the current collection and what is
   built from it; `original\` is the collection as it was before the openings moved into the
@@ -220,8 +220,10 @@ chunk/merge/membrane phrases.
   repository is public; it reaches the other machine through OneDrive.
 
 **They don't follow each other.** When Ken says the designs changed, copy `keyguard.json`,
-`keyguard.scad`, `openings_and_additions.txt` and `Image files` from Ken's copy into
-`ready-to-print\designs` before building, or the website's files won't match its zip file.
+`keyguard-styles.json` and `Image files` from Ken's copy into `ready-to-print\designs`
+before building, or the website's files won't match its zip file. A change made in one is
+made in both, styles included: a setting that belongs to the case is also in that case's
+style (SEYMAC's 15.5 mm raised tabs, 28 Dec 2026).
 
 ---
 
