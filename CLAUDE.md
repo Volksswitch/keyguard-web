@@ -330,6 +330,10 @@ folder and no settings — expect to open the project again.
   238 x 169 by Ken's tool, 237 x 169 and 238 x 168 from two photos. Cut-outs become rows named
   `photo N` in `my_case_openings` (open) or `my_case_additions` (covered), replaced on each fill. The
   photo must stay out of the project folder, or the app takes it for a screenshot.
+  **iPhone photos (HEIC)** are opened by `heic-worker.js` with `vendor/libheif/` (libheif-js 1.23.7,
+  LGPL-3.0, downloaded with Ken's OK): keep it in its own unchanged file with its notice, which
+  Settings, About links to. Both files are in `sw.js`'s `SHELL`, so it works offline. No service
+  worker runs on localhost, so test that part with `sw.js` registered from another page.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Names and sums in Custom Shapes (Ken, 9 Dec 2026, keyguard file v108).** The echo
@@ -436,7 +440,7 @@ NOT covered; teaching material stays private.
   bounds` from wasm32 address-space fragmentation. Workaround for clinicians:
   `Ctrl-Shift-R`. Real fix needs an openscad-wasm rebuild with `-sIMPORTED_MEMORY`
   so instances can be reused. Deferred pending that release.
-- **HEIC screenshots — considered and declined (16 Oct 2026).** HEIC is the iPhone/iPad
+- **HEIC screenshots — considered and declined (16 Oct 2026; photos of a case are different, see "Case opening from a photo").** HEIC is the iPhone/iPad
   *camera's* photo format; device screenshots (button-press) are always saved as PNG,
   which the app already reads. A HEIC file would only be a photo of a screen — angled,
   glare, not to scale — so it is not a valid screenshot source. Not worth the ~1.5 MB

@@ -24,9 +24,8 @@ quietly waits forever.
 
 ### Case opening from a photo: what it doesn't do yet
 - **Raised:** 2026-12-29. Built as a trial and not released; how it works is in `CLAUDE.md`.
-- **iPhone photos (HEIC):** Ken expects them to be needed. Chrome and Edge on Windows can't open
-  them, so the app says how to make the iPhone take JPGs. Opening them needs a decoder kept in
-  this project. The decision against HEIC in `CLAUDE.md` was about screenshots, not photos.
+- **iPhone photos (HEIC):** they open (29 Dec 2026), but were tested with files made to be laid out
+  like an iPhone's, not with one from a real iPhone.
 - **Black cases and screen protectors:** when the edge can't be told from the tablet, the app says
   which lines to drag. Tried only on a darkened copy of a photo, not a real one.
 - **Only one case tried.** It needs more cases, and a test edge printed and tried in a case.
@@ -45,6 +44,15 @@ quietly waits forever.
   are in the openings file (it says so when there are some); and the edge compensation for tight
   cases, which trims the ends of an open bar. They are in the 3D view as always.
 - **Why not now:** it waits for Ken to use it.
+
+### License notice for OpenSCAD in the app
+- **Raised:** 2026-12-29, while adding libheif's notice. The app includes OpenSCAD
+  (`openscad-wasm/`), which is under the GNU General Public License, version 2, but the app and
+  this repository have no notice of it, no copy of the license and no pointer to its source.
+- **Wanted:** the same as `vendor/libheif/` has: a notice, the license and the source, linked from
+  Settings, About.
+- **Why not now:** it isn't part of the photo trial, and which OpenSCAD build this copy came from
+  has to be found first.
 
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard

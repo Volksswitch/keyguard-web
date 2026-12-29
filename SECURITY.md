@@ -55,10 +55,14 @@ they carry nothing but the request itself.
 - A single static web page (`app.html`) plus bundled assets, served as plain files
   over HTTPS. The public deployment is **<https://keyguard.volksswitch.org/>**; you
   may equally serve it from an internal static host or a USB/offline copy.
-- It loads two bundled, **local** libraries — no third-party CDNs:
+- It loads three bundled, **local** libraries — no third-party CDNs:
   - **OpenSCAD compiled to WebAssembly** — the parametric CAD engine that turns a
     keyguard design into a 3D model.
   - **Three.js** — renders the 3D preview in the browser.
+  - **libheif compiled to WebAssembly** — opens iPhone and iPad photos (HEIC), which
+    Chrome and Edge can't on Windows. It is loaded only when the clinician chooses such
+    a photo. It is an unchanged copy from the npm package `libheif-js`, version 1.23.7,
+    under the LGPL-3.0; its notice and license are in `vendor/libheif/`.
 - It is a **Progressive Web App (PWA)**: after the first load, a service worker
   caches the app's own files so it can run **offline**. The service worker only
   ever caches the app's own same-origin files.
@@ -240,6 +244,7 @@ a client-side app are browser-level (cross-site scripting) and the handling of
 | Customizer / labels | Section names, file names, or folder names containing HTML | All such values are rendered with **`textContent`/DOM construction**, never `innerHTML`. |
 | Deep-link loader | A crafted link making the app fetch & render a project from a **foreign server** | The internal test "fixture" loader is **restricted to same-origin** paths; cross-origin loads are refused. |
 | CAD engine | A malicious design file abusing the OpenSCAD/`import()` parsers | OpenSCAD runs in the **WebAssembly sandbox** — no host filesystem, no network. Worst case is a crashed/hung render tab (which is cancellable), **not** machine access. |
+| Photo decoder | A malicious HEIC photo abusing the decoder | The decoder runs in the **WebAssembly sandbox**, in a worker of its own that is stopped after each photo — no host filesystem, no network. Only a photo the clinician picks reaches it. |
 | Plugin / base-tag injection | Defense-in-depth | A **Content-Security-Policy** is set (`object-src 'none'; base-uri 'self'`). A stricter HTTP-header CSP is recommended in §8. |
 | Supply chain | Compromised third-party CDN/library | Dependencies are **bundled and served from the app's own origin** — no runtime CDN. Source is public for audit. |
 

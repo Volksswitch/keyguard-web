@@ -2291,7 +2291,7 @@ const RELEASE_NOTES = {
     "Only the chosen mounting method's settings are shown. The Customizer used to list the details of every method your skill level offers, such as Shelf Info and Slide-in Tabs Info, even with no mounting method chosen. Now you see only the section that goes with your choice. The others keep their settings, so switching back is one change. Clip-on Straps Info is also there while you make the clips, and Posts Info when posts hold a keyguard in its frame."
   ],
   "150": [
-    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It suggests where the edges are, and you drag any line that isn't right. If the photo was taken at a slight angle, that is allowed for.",
+    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It suggests where the edges are, and you drag any line that isn't right. If the photo was taken at a slight angle, that is allowed for. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert.",
     "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. Click a cut-out to leave it open or to cover it with part of the keyguard. One click then fills in the Customizer, and Undo takes it back.",
     "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard."
   ]
@@ -9303,6 +9303,13 @@ const SETTINGS_PANELS = {
         CC0 1.0 Universal — dedicated to the public domain. You are free to
         use, modify, and share this tool for any purpose, with no restrictions
         and no attribution required.
+      </div>
+      <div style="margin-bottom:10px;">
+        The libraries it includes keep their own licenses. One of them,
+        <b>libheif</b>, opens iPhone photos (HEIC) and is used under the GNU
+        Lesser General Public License, version 3.
+        <a href="./vendor/libheif/README.txt" target="_blank" rel="noopener">Its notice and source</a>
+        · <a href="./vendor/libheif/LICENSE.txt" target="_blank" rel="noopener">Its license</a>
       </div>
       <div id="about-settings" hidden>
         <label>Your settings</label>
@@ -17706,39 +17713,74 @@ function phoFit(pts) {
 }
 
 // ----- The photo -----
-// The lens, from a JPEG's own details: its focal length as if for 35 mm film, and the size
+// The lens, from the photo's own details: its focal length as if for 35 mm film, and the size
 // the photo had when taken. Neither survives being sent as a text message or pasted.
+function phoLensAt(d, t) {
+  const le = d.getUint16(t) === 0x4949, u16 = o => d.getUint16(t + o, le), u32 = o => d.getUint32(t + o, le);
+  const tags = o => { const out = {}; for (let i = 0, n = u16(o); i < n; i++) { const e = o + 2 + i * 12; out[u16(e)] = u16(e + 2) === 3 ? u16(e + 8) : u32(e + 8); } return out; };
+  const more = tags(u32(4))[0x8769];
+  if (!more) return null;
+  const x = tags(more);
+  return x[0xA405] > 0 ? { mm: x[0xA405], w: x[0xA002] || 0, h: x[0xA003] || 0 } : null;
+}
 function phoLens(buf) {
   try {
     const d = new DataView(buf);
-    if (d.getUint16(0) !== 0xFFD8) return null;
+    if (d.getUint16(0) !== 0xFFD8) {
+      // A HEIC keeps the same details, starting "Exif", anywhere in the file.
+      if (!phoIsHeic(buf)) return null;
+      const b = new Uint8Array(buf);
+      for (let i = b.indexOf(0x45); i >= 0 && i + 20 < b.length; i = b.indexOf(0x45, i + 1)) {
+        if (d.getUint32(i) !== 0x45786966 || d.getUint16(i + 4) !== 0) continue;
+        const order = d.getUint32(i + 6);
+        if (order === 0x49492A00 || order === 0x4D4D002A) return phoLensAt(d, i + 6);
+      }
+      return null;
+    }
     for (let p = 2; p + 10 < d.byteLength && d.getUint8(p) === 0xFF;) {
       const kind = d.getUint8(p + 1), len = d.getUint16(p + 2);
-      if (kind === 0xE1 && d.getUint32(p + 4) === 0x45786966) {
-        const t = p + 10, le = d.getUint16(t) === 0x4949, u16 = o => d.getUint16(t + o, le), u32 = o => d.getUint32(t + o, le);
-        const tags = o => { const out = {}; for (let i = 0, n = u16(o); i < n; i++) { const e = o + 2 + i * 12; out[u16(e)] = u16(e + 2) === 3 ? u16(e + 8) : u32(e + 8); } return out; };
-        const more = tags(u32(4))[0x8769];
-        if (!more) return null;
-        const x = tags(more);
-        return x[0xA405] > 0 ? { mm: x[0xA405], w: x[0xA002] || 0, h: x[0xA003] || 0 } : null;
-      }
+      if (kind === 0xE1 && d.getUint32(p + 4) === 0x45786966) return phoLensAt(d, p + 10);
       if (kind === 0xDA) return null;
       p += 2 + len;
     }
   } catch { /* no details, or none that can be read */ }
   return null;
 }
+function phoIsHeic(buf) {
+  return buf.byteLength > 12 && /^ftyp(hei|hev|mif|msf)/.test(String.fromCharCode(...new Uint8Array(buf, 4, 8)));
+}
+// An iPhone's photo, opened in heic-worker.js. Null if it can't be.
+function phoHeic(buf) {
+  return new Promise(done => {
+    let w = null, late = 0;
+    const end = bmp => { clearTimeout(late); if (w) w.terminate(); done(bmp); };
+    late = setTimeout(() => { logLine('The iPhone photo took too long to open.'); end(null); }, 60000);
+    try {
+      w = new Worker(new URL('./heic-worker.js', import.meta.url));
+      w.onmessage = e => { if (e.data.error) logLine('The iPhone photo could not be opened: ' + e.data.error); end(e.data.bitmap || null); };
+      w.onerror = () => { logLine('The iPhone photo could not be opened: the decoder did not start.'); end(null); };
+      w.postMessage(buf);
+    } catch { end(null); }
+  });
+}
+var phoTaking = 0;           // counts the photos chosen: only the last one is used
 async function phoTake(file) {
   if (!file || !project) return;
+  const turn = ++phoTaking;
   const p = project, buf = await file.arrayBuffer();
-  const brand = buf.byteLength > 12 ? String.fromCharCode(...new Uint8Array(buf, 4, 8)) : '';
   let bmp = null;
   try { bmp = await createImageBitmap(new Blob([buf], { type: file.type }), { imageOrientation: 'from-image' }); } catch { /* said below */ }
-  if (project !== p || !phoOpen) { if (bmp) bmp.close(); return; }
+  const heic = !bmp && phoIsHeic(buf);
+  if (heic && project === p && phoOpen && turn === phoTaking) {
+    phoSay('Opening the iPhone photo…');
+    bmp = await phoHeic(buf);
+    if (pho) pho.said = null;
+  }
+  if (project !== p || !phoOpen || turn !== phoTaking) { if (bmp) bmp.close(); return; }
   if (!bmp) {
-    phoSay(/^ftyp(hei|hev|mif|msf)/.test(brand) || /\.hei[cf]$/i.test(file.name)
-      ? '<b>This photo is in Apple’s HEIC format, which can’t be opened here yet.</b> On the iPhone or iPad, choose Settings, Camera, Formats, Most Compatible, and take the photo again. It will then be a JPG.'
-      : '<b>This file can’t be opened as a photo.</b> Choose a JPG or PNG.', true);
+    phoSay(heic
+      ? '<b>This iPhone photo can’t be opened.</b> On the iPhone or iPad, choose Settings, Camera, Formats, Most Compatible, and take the photo again. It will then be a JPG.'
+      : '<b>This file can’t be opened as a photo.</b> Choose a JPG, a PNG or an iPhone photo (HEIC).', true);
     return;
   }
   const lens = phoLens(buf), like = (a, b) => Math.abs(a / b - 1) < .01;

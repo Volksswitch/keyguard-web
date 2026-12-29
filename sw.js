@@ -12,6 +12,8 @@ const SHELL = [
   './manifest.json',
   './icons/keyguard.svg',
   './export-worker.js',
+  './heic-worker.js',
+  './vendor/libheif/libheif-bundle.js',
   './openscad-wasm/openscad.js',
   './openscad-wasm/openscad.fonts.js',
   './vendor/three/build/three.module.min.js',
