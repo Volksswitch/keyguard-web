@@ -18,7 +18,7 @@ from kg_docstyle import DOCUMENTS, KgDoc, NAVY, GREY  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer Quick Reference Card.docx')
-UPDATED = 'December 13, 2026'
+UPDATED = 'December 28, 2026'
 W = [1.6, 5.7]          # two-column tables across the 7.3-inch measure
 
 d = KgDoc(footer='Keyguard Designer Quick Reference', body_pt=10, margin=0.6)
@@ -32,9 +32,10 @@ d.n("**Measure.** Note the tablet model and the case opening's height, width and
     "in millimeters. Take a screenshot of the AAC app on the tablet and save it as PNG or JPEG.")
 d.n("**Open a project folder.** Click **Open Project…**, choose a folder and allow access. An "
     "empty folder is set up for you when you click **Set it up**. Copy the screenshot into it.")
-d.n("**Set up the design.** Set **Skill level** to Intermediate. Then work down the sections: "
-    "Tablet, Tablet Case, App Layout (the bar heights), Bar Info and Grid Info (rows and "
-    "columns).")
+d.n("**Set up the design.** Set **Skill level** to Intermediate, and fill in Tablet and Tablet Case. "
+    "Click **Design on the picture**, then **Suggest a layout**. Correct the bars, grid and openings "
+    "on your screenshot, and use **Change cells** to cover, merge or ridge cells. Click **Done**. Or "
+    "type the numbers in App Layout, Bar Info and Grid Info.")
 d.n("**Check it.** In Special Actions and Settings, set **include screenshot** to *yes*, then "
     "click the **Top** view button. Each opening should sit over its button.")
 d.n("**Save it.** Click **+** beside the preset box, type a name and press Enter. After that, "
@@ -44,12 +45,12 @@ d.n("**Export and print.** Click **STL**, open the file in your slicer and print
 
 d.h1('Presets')
 d.table(['Control', 'What it does'], [
-    ['Preset box', 'Shows the current design. ▾ opens the list; Up and Down step through it. '
-     'Edit the name and press Enter to rename it.'],
+    ['Preset box', '▾ lists your designs; Up and Down step through them. Edit the name and press '
+     'Enter to rename.'],
     ['+  and  −', 'Save the current settings as a new preset; delete the current preset.'],
     ['Save preset, Reset', 'Save your changes; throw them away and go back to the saved preset.'],
-    ['📂  📂+  📥', 'Open a different preset file; add the presets from another file; save this '
-     'preset as a file of its own, to share or back up.'],
+    ['📂  📂+  📥', 'Open another preset file; add the presets from one; save this preset as '
+     'its own file, to share.'],
 ], W, size=9)
 
 d.h1('Looking at the keyguard')
@@ -58,7 +59,7 @@ d.table(['Do this', 'To'], [
     ['View All, cube buttons', 'Fit it in the view; look from the top, bottom, front, back, left '
      'or right.'],
     ['Show Axes, Show grid', "Show the x, y and z directions; show your printer's build plate "
-     '(set its size in Settings > Grid).'],
+     '(size: Settings > Grid).'],
     ['Ruler', "Measure between parallel faces or edges, or a curve's radius, in mm and pixels. "
      'Esc stops.'],
     ['Undo, Redo', 'Take back or redo a change to the settings.'],

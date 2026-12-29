@@ -165,6 +165,9 @@ d.h2("4.3  Describe the app's layout")
 d.p("An AAC app usually has bars across the top of the screen: a status bar, a message bar that "
     "shows what has been said, and a command bar of controls. The keyguard designer needs to know how "
     "tall each one is, so the grid starts below or above them.")
+d.p("The quickest way to describe the layout is on your screenshot: **Design on the picture** "
+    "(Section 5.5) fills in the bars, the rows and columns, the size of the openings and the padding "
+    "for you. To type the numbers yourself:")
 d.n("In **App Layout in px** or **App Layout in mm**, enter the height of each bar. Fill in one "
     "and leave the other at 0: if any number in App Layout in px is above 0, the millimeter "
     "numbers are ignored.")
@@ -173,6 +176,9 @@ d.n("In **Bar Info**, choose which bars get an opening. A message bar usually do
 d.n("In **Grid Info**, enter the number of rows and columns. If you give the openings' size in "
     "pixels, set their size in millimeters to 0, or the millimeter size is used instead.")
 d.p("The 3D view redraws after each change.")
+d.p("If the bar heights can't be right, a message in the 3D view says which numbers to look at. In "
+    "App Layout in px, a number still at 0, such as a lower bar you haven't come to yet, can make "
+    "every opening disappear, and the message offers to fill it in.")
 d.p("None of this depends on the unit of measure for the screen. That setting is only for "
     "openings placed by number in the Custom Shapes window or the openings_and_additions.txt "
     "file (Section 7.2).")
@@ -253,7 +259,8 @@ d.table(['Section', 'What it covers'], [
     ['Grid Info', 'Rows and columns, cell size and shape, covered and merged cells, ridges and '
      'slopes'],
     ['Grid Special Settings', 'Padding around the grid, and other adjustments to it'],
-    ['Mounting Method', 'How the keyguard attaches, with a section of details for each method'],
+    ['Mounting Method', 'How the keyguard attaches, with a section of details for the method you '
+     'choose'],
     ['Keyguard Frame Info', 'A frame that stays on the case while keyguards snap in and out'],
     ['Split Keyguard Info', 'Splitting a keyguard that is too big for the printer'],
     ['Sloped Keyguard Edge Info', 'A sloped outer edge'],
@@ -270,7 +277,7 @@ d.p("The skill level decides how many settings the Customizer shows. Change it w
     "**Skill level** list below the preset box, or in Settings > General.")
 d.b("**Beginner:** the settings for a basic grid keyguard.")
 d.b("**Intermediate:** adds pixel measurements, more grid settings, mounting and split "
-    "keyguards, and the Custom Shapes button.")
+    "keyguards, and the Design on the picture and Custom Shapes buttons.")
 d.b("**Advanced:** every setting, including frames, cell inserts and engraved text, and the "
     "ruler and Styles buttons.")
 d.p("A lower level hides settings without changing them, so a design made at Advanced keeps all "
@@ -327,12 +334,57 @@ d.b("**Special Actions and Settings:** the four unequal side settings, other tab
     "sizes, other tablet pixel sizes, my case openings, my case additions and my tablet openings.")
 d.p("Neither kind holds the grid's rows, columns and cell sizes, covered or merged cells, or "
     "anything written in openings_and_additions.txt, because those belong to one layout of the app.")
+d.h2('5.5  Design on the picture')
+d.p("Design on the picture is a quick way to fill in the app's layout. Your screenshot fills the "
+    "window with the keyguard drawn over it, and what you do there with the mouse fills in the "
+    "Customizer for you, with no pixels to measure. It needs a screenshot in the project folder, "
+    "and your type of tablet chosen in the Customizer.")
+d.p("At the Intermediate and Advanced skill levels, click the **Design on the picture** button in "
+    "the toolbar, just left of Custom Shapes. The picture covers the 3D view and the Console, and "
+    "the Customizer stays beside it. Click **Done** to close the picture and see the keyguard in "
+    "3D.")
+d.h3('Suggesting a layout')
+d.p("Click **Suggest a layout**. The app reads your screenshot and fills in a starting layout: "
+    "the bars, the rows and columns, merged buttons, padding, and openings for buttons outside "
+    "the grid. Check it against the picture and change anything that isn't right. If it finds no "
+    "clear grid of buttons, it says so and changes nothing.")
+d.p("Two things are left to you. It opens the whole of a command bar, even if you want only the "
+    "buttons at its ends, and it never suggests covering a cell.")
+d.h3('Setting the layout by hand')
+d.p("**Set the layout** has three steps. Use them to correct a suggested layout or to start your "
+    "own.")
+fig('um-picture.png', 'Figure 3. Design on the picture, at its second step. The red lines sit on '
+    'the outside edges of the outer buttons.', 5.5)
+d.n("**Bars.** Drag the lines onto the edges of your app's bars, starting at the top. Leave a "
+    "line where it is if your app doesn't have that bar. Then tick the bars to leave open.")
+d.n("**Rows and Columns.** Choose how many of each. Then drag the red lines onto the outside "
+    "edges of the outer buttons, leaving out any buttons that aren't part of the grid. The blue "
+    "lines should run down the middle of the spaces between the buttons; if they don't, check the "
+    "number of rows and columns, or drag one. The app works out the padding for you. Padding can "
+    "be a negative number, when the spaces between the buttons are wide.")
+d.n("**Cell Openings.** Drag the edge of any opening to size them all. For a button outside the "
+    "grid, drag across it to give it an opening of its own. Click one of those to change or "
+    "remove it.")
+d.h3('Changing cells')
+d.p("Click **Change cells**. Then click a cell, or drag across several; Shift-click adds a cell "
+    "to the ones you've chosen. There are no cell numbers to work out. Choose what to do with "
+    "them:")
+d.b("**Cover** leaves the cell with no opening. **Uncover** brings it back.")
+d.b("**Merge** turns cells that make a rectangle into one opening. **Unmerge** separates them "
+    "again.")
+d.b("**Add ridge** puts a raised ridge around the cell, to find by touch. **Remove ridge** takes "
+    "it away.")
+d.p("**Undo** takes back one step at a time, and **Start over** clears what you've set so you can "
+    "begin again. The design isn't saved until you click Save preset.")
+d.p("The picture doesn't show everything. Ridges, supports, bumps and rounded corners made in "
+    "Custom Shapes, engraved text, and anything in the openings_and_additions.txt file appear "
+    "only in the 3D view.")
 
 # =====================================================================
 d.h1('6.  Saving Designs as Presets')
 d.p("A **preset** is a design saved by name, with all its settings. The presets live in one file "
     "in the project folder, named keyguard.json.")
-fig('um-presets.png', 'Figure 3. The top of the Customizer: the project, the preset box and its '
+fig('um-presets.png', 'Figure 4. The top of the Customizer: the project, the preset box and its '
     'buttons, and the skill level.', 4.5)
 d.table(['Control', 'What it does'], [
     ['Preset box and ▾', 'Shows the current preset. Click ▾ for the list, or use the Up and Down '
@@ -375,7 +427,7 @@ d.p("On the **by eye** tab you work on the keyguard itself. Your screen openings
     "see-through pink shapes, and the 3D view turns to look straight down. To add a shape, "
     "choose it in the list at the top of the tab, then click Add. The pointer then shows a small "
     "picture of the shape, and a click on the keyguard places it. Click Add again, or press Esc, to stop.")
-fig('um-byeye.png', 'Figure 4. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
+fig('um-byeye.png', 'Figure 5. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
     'white handles to resize it and the yellow dot to round its corners.', 6.0)
 d.h3('Adding Shapes')
 d.b("**Rectangle** and **Circle**: after Add, click the keyguard for an opening 10 mm across with its "
@@ -440,7 +492,7 @@ d.p("An opening can be dragged past the edge of the screen, which is how you rea
 d.h2('7.2  The pixels or millimeters tab')
 d.p("This tab lists the same openings as numbers. Use it to type an exact position, or to check "
     "one you placed by eye.")
-fig('um-table.png', 'Figure 5. Custom Shapes, pixels or millimeters tab.', 6.0)
+fig('um-table.png', 'Figure 6. Custom Shapes, pixels or millimeters tab.', 6.0)
 d.b("**Screen openings** are measured in the unit of measure for the screen, pixels or "
     "millimeters, from its starting corner. Both are set in Free-form and Hybrid Keyguard "
     "Openings, and the heading says which. Set them before you type: changing either one later "
@@ -503,7 +555,7 @@ d.p("Settings > Viewport sets how dragging turns it. **Free tumble** rolls it in
     "the view on it. **Turntable** spins it around an upright line. The same tab sets how fast it "
     "turns and zooms.")
 d.h2('9.2  The toolbar')
-fig('um-toolbar-compact.png', 'Figure 6. The toolbar. The empty middle of the strip is left out.', 6.5)
+fig('um-toolbar-compact.png', 'Figure 7. The toolbar. The empty middle of the strip is left out.', 6.5)
 d.table(['Button', 'What it does'], [
     ['Render (circular arrow)', 'Redraws the keyguard now. The app redraws on its own after each '
      'change, so you rarely need it.'],
@@ -512,6 +564,8 @@ d.table(['Button', 'What it does'], [
     ['Show Axes', 'Shows a small marker of the x, y and z directions in the lower-left corner.'],
     ['Show grid', "Shows a grid the size of your printer's build plate beneath the keyguard. Set "
      'its size in Settings > Grid.'],
+    ['Design on the picture', 'Sets the bars, the grid and the cells on your screenshot (Section '
+     '5.5). Shown at Intermediate and Advanced.'],
     ['Custom Shapes', 'Opens Custom Shapes (Section 7). Shown at Intermediate and Advanced.'],
     ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3). Shown at Advanced.'],
     ['Styles', 'Applies a saved style to the design (Section 5.4). Shown at Advanced.'],
@@ -591,7 +645,7 @@ d.table(['Tab', "What's on it"], [
 d.h1('13.  Getting Help')
 d.h2('13.1  The Help menu')
 d.p("The **?** button beside the gear opens the Help menu.")
-fig('um-help.png', 'Figure 7. The Help menu.', 3.0)
+fig('um-help.png', 'Figure 8. The Help menu.', 3.0)
 d.b("**Web app guide, How-to pages, How-to videos, Documents** and **Known issues** open "
     "pages on volksswitch.org in a new tab.")
 d.b("**Custom Shapes moves:** a list of every move, built into the app.")
@@ -605,7 +659,7 @@ d.p("In Settings > Troubleshooting, **Check my setup** checks what the app needs
     "whether the 3D view works. "
     "Each result says what to do about anything that's wrong, including when it's one for your "
     "IT department.")
-fig('um-check.png', 'Figure 8. The Troubleshooting tab after Check my setup.', 5.5)
+fig('um-check.png', 'Figure 9. The Troubleshooting tab after Check my setup.', 5.5)
 d.h2('13.3  Report a problem')
 d.p("Write a line about what happened. The app adds what Volksswitch needs to see the problem: "
     "the app's release, your keyguard designer file's version, your browser and your design's "
@@ -662,6 +716,9 @@ d.table(['What you see', 'What to do'], [
      'install any waiting updates.'],
     ['The keyguard looks wrong', 'Read the Console. It usually names a setting that is out of '
      'range, or a line in the openings-and-additions file the designer couldn\'t read.'],
+    ['The keyguard is a solid plate, with no openings', 'A bar height is probably wrong: in App Layout '
+     'in px, a number left at 0 can make every opening disappear. A message in the 3D view names the '
+     'numbers and offers to fill them in.'],
     ['The keyguard or its frame is gray, and the app says the split line is outside it', 'One half would be '
      'empty, and the other would be the whole thing. In Split Keyguard Info, set split line location to a '
      'number in the range the message gives, or to 0 to split it near the middle.'],

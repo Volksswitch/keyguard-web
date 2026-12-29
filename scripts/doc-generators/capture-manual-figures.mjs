@@ -73,10 +73,10 @@ regions['um-screen.png'] = [
   ['4', await box('#console-wrap'), 'br'],
 ];
 
-// ---- Figure 3: the top of the Customizer ----
+// ---- Figure 4: the top of the Customizer ----
 await shot('um-presets.png', pad(await box('#cust-header'), 4));
 
-// ---- Figure 6: the toolbar ----
+// ---- Figure 7: the toolbar ----
 // The strip is too long and thin to read at page width, so the label script joins its two
 // ends and leaves out the empty middle. Record where the ends are.
 // Taken at Advanced: from release 138 the ruler and Styles buttons show only there, and the
@@ -95,7 +95,16 @@ await page.click('#view-top');
 await settled(1200);
 await shot('um-underlay.png', await box('#viewport'));
 
-// ---- Figures 4 and 5: Custom Shapes ----
+// ---- Figure 3: Design on the picture, at its second step ----
+await page.click('#picture-btn');
+await sleep(1500);
+await page.click('#pic [data-step="2"]');
+await sleep(800);
+await shot('um-picture.png', await box('#pic'));
+await page.click('#pic-done');
+await settled(1500);
+
+// ---- Figures 5 and 6: Custom Shapes ----
 await page.click('#openings-btn');
 await sleep(1500);
 await page.selectOption('#oge-shape', 'r');
@@ -116,14 +125,14 @@ const discard = page.locator('button', { hasText: 'Discard' });
 if (await discard.count()) await discard.first().click();
 await settled(1500);
 
-// ---- Figure 7: the Help menu ----
+// ---- Figure 8: the Help menu ----
 await page.click('#help-btn');
 await sleep(400);
 await shot('um-help.png', pad(await box('#help-menu'), 6));
 await page.keyboard.press('Escape');
 await sleep(300);
 
-// ---- Figure 8: Troubleshooting after Check my setup ----
+// ---- Figure 9: Troubleshooting after Check my setup ----
 await page.click('#settings-btn');
 await sleep(400);
 await page.click('.cat[data-cat="trouble"]');
