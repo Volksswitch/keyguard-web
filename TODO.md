@@ -23,7 +23,7 @@ quietly waits forever.
 ## Open
 
 ### Case opening from a photo: what it doesn't do yet
-- **Raised:** 2026-12-29. Built as a trial and not released; how it works is in `CLAUDE.md`.
+- **Raised:** 2026-12-29. Released the same day in release 150; how it works is in `CLAUDE.md`.
 - **iPhone photos (HEIC):** they open (29 Dec 2026), but were tested with files made to be laid out
   like an iPhone's, not with one from a real iPhone.
 - **Black cases and screen protectors:** when the edge can't be told from the tablet, the app says
@@ -32,10 +32,11 @@ quietly waits forever.
   real case. One squeezed to be taller than wide is taken for a photo on its side: Fix the screen,
   Turn the photo, Straighten puts it right.
 - **Only one case tried.** It needs more cases, and a case opening test printed and tried in a case.
-- **On release:** a User Manual section, a Quick Reference Card entry and a how-to video.
+- **Still to write, now that it is released:** a User Manual section, a Quick Reference Card entry and a how-to video.
 - **In the same documents:** "case opening test" in the Generate list (keyguard file v112), and
   Creation order now newest first (the manual says "in the order you made them").
-- **Why not now:** it waits for Ken to try it.
+- **Why not now:** the documents and videos wait for "sync docs" and "sync videos"; the rest needs
+  real cases, photos and prints.
 
 ### Design on the picture: what it doesn't do yet
 - **Raised:** 2026-12-28. The tool itself went out in release 149 (Set the

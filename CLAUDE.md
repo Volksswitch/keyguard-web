@@ -6,7 +6,7 @@ Two project folders exist and they look nearly identical:
 
 | Folder | Repo | What it is |
 |---|---|---|
-| **`keyguard-web`** (this one) | `Volksswitch/keyguard-web` | **THE LIVE APP.** Serves `keyguard.volksswitch.org`. Release 149 public, 150 local. |
+| **`keyguard-web`** (this one) | `Volksswitch/keyguard-web` | **THE LIVE APP.** Serves `keyguard.volksswitch.org`. Release 150 public, 151 local. |
 | `keyguard-designer-web` (sibling) | `Volksswitch/keyguard-designer-web` | **RETIRED.** The old address `volksswitch.github.io/keyguard-designer-web/`, frozen at release 21. Gets no app updates and no keyguard updates, ever. |
 
 **Release numbers tell them apart instantly: ≥100 is here, ≤21 is the old one.**
@@ -126,12 +126,12 @@ push. The full ritual is [`RELEASING.md`](RELEASING.md) — follow it exactly.
 
 **Version numbering — the dev copy leads public by one.**
 - `APP_RELEASE` (in `app.html`) is pre-incremented at the END of each release, so a
-  dev build always reads one ahead of what is deployed. Currently **150** local,
-  **149** public.
+  dev build always reads one ahead of what is deployed. Currently **151** local,
+  **150** public.
 - `CACHE_NAME` (in `sw.js`) is NOT pre-bumped. It moves only during the release
-  ritual, to match. Currently `keyguard-v149`.
+  ritual, to match. Currently `keyguard-v150`.
 - `latest_app_version.json` is NOT pre-bumped either — RELEASE-TIME ONLY, same
-  reason. Currently 149.
+  reason. Currently 150.
 
 **Numbering starts at 100 here.** Releases 3–21 belong to the old address.
 
@@ -325,7 +325,7 @@ folder and no settings — expect to open the project again.
   Suggest is a button, never automatic (Ken: numbers must not appear unasked). `picNames` repeats
   the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
   together. Checked against the finished mesh of the ready-to-print designs.
-- **Case opening from a photo (Ken, 29 Dec 2026, a trial, unreleased)** is the `pho…` code: the
+- **Case opening from a photo (Ken, 29 Dec 2026, release 150)** is the `pho…` code: the
   tablet's screen is the ruler, and the photo is stretched until its screen is a true rectangle.
   **Ken's rules:** the user works with **one plain rectangle**, starting on the screen's edges, and
   slides its sides out to the case (no tilting lines, no dots on them: "too complex"); Suggest is a
