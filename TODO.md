@@ -45,14 +45,17 @@ quietly waits forever.
   cases, which trims the ends of an open bar. They are in the 3D view as always.
 - **Why not now:** it waits for Ken to use it.
 
-### License notice for OpenSCAD in the app
-- **Raised:** 2026-12-29, while adding libheif's notice. The app includes OpenSCAD
-  (`openscad-wasm/`), which is under the GNU General Public License, version 2, but the app and
-  this repository have no notice of it, no copy of the license and no pointer to its source.
-- **Wanted:** the same as `vendor/libheif/` has: a notice, the license and the source, linked from
-  Settings, About.
-- **Why not now:** it isn't part of the photo trial, and which OpenSCAD build this copy came from
-  has to be found first.
+### License text for Three.js, and a copy of OpenSCAD's source
+- **Raised:** 2026-12-29, while adding OpenSCAD's license notice (done: Settings, About, and
+  `openscad-wasm/README.txt` and `LICENSE.txt`).
+- **Three.js** (`vendor/three/`, with fflate inside it) is under the MIT license, which asks for
+  its short text to go with every copy. Only its name is there now, in the first lines of
+  `three.module.min.js`. Wanted: its license file beside it and a line in Settings, About.
+- **OpenSCAD's source:** the notice points to OpenSCAD's own pages. The license keeps Volksswitch
+  responsible for the source being available as long as the app includes OpenSCAD, so keeping a
+  copy of the matching source is safer than relying on those pages.
+- **Why not now:** Ken asked for the OpenSCAD notice; these need Ken's go-ahead, and the second
+  needs a download.
 
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard

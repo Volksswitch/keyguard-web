@@ -57,7 +57,8 @@ they carry nothing but the request itself.
   may equally serve it from an internal static host or a USB/offline copy.
 - It loads three bundled, **local** libraries — no third-party CDNs:
   - **OpenSCAD compiled to WebAssembly** — the parametric CAD engine that turns a
-    keyguard design into a 3D model.
+    keyguard design into a 3D model. It is under the GNU General Public License; its
+    notice, license and source addresses are in `openscad-wasm/`.
   - **Three.js** — renders the 3D preview in the browser.
   - **libheif compiled to WebAssembly** — opens iPhone and iPad photos (HEIC), which
     Chrome and Edge can't on Windows. It is loaded only when the clinician chooses such

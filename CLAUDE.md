@@ -267,6 +267,10 @@ folder and no settings — expect to open the project again.
   (`show_oa_highlights="no"`), one for highlight overlays
   (`only_oa_highlights="yes"`). 3MF with `color()` would allow one, but no
   off-the-shelf openscad-wasm build has lib3mf compiled in.
+- **License notices (29 Dec 2026):** `openscad-wasm/` (npm `openscad-wasm` 0.0.4, OpenSCAD
+  2025.07.18, GPL) and `vendor/libheif/` (LGPL) each hold a `README.txt` and `LICENSE.txt`,
+  linked from Settings, About. Replacing either library means updating its README's version and
+  source in the same change; never remove the four files or the links.
 - **Fresh WASM instance per render:** `createOpenSCAD`'s `callMain` triggers
   `exitJS()`, tearing down the runtime. Each render must create a new instance.
 - **Cell-floor workaround:** `doRender()` injects `-D fudge=0.05 -D ff=0.05` *after*
