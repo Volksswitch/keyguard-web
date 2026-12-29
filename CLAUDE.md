@@ -336,7 +336,10 @@ folder and no settings — expect to open the project again.
   height to allow for, 5 mm for a molded case or 1 mm for a screen protector with a stiff border.
   The phone's distance comes from the photo's lens details, or 12 inches. Checked on one case only:
   238 x 169 by Ken's tool, 237 x 169 and 238 x 168 from two photos. Cut-outs become rows named
-  `photo N` in `my_case_openings` (open) or `my_case_additions` (covered), replaced on each fill. The
+  `photo N` in `my_case_additions`, replaced on each fill: blocks and triangles that follow the
+  cut-out's slanted, rounded sides (`phoLevels`), added for "Cover it", taken away (`-9`) for
+  "Notch the keyguard". A cut-out drawn by hand takes its shape from the photo too (`phoTrace`).
+  A store's picture gives no phone distance, which can put the size out by about 3 mm. The
   photo must stay out of the project folder, or the app takes it for a screenshot.
   **iPhone photos (HEIC)** are opened by `heic-worker.js` with `vendor/libheif/` (libheif-js 1.23.7,
   LGPL-3.0, downloaded with Ken's OK): keep it in its own unchanged file with its notice, which

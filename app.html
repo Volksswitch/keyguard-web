@@ -2292,7 +2292,7 @@ const RELEASE_NOTES = {
   ],
   "150": [
     "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert.",
-    "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. Click a cut-out to leave it open or to cover it with part of the keyguard. One click then fills in the Customizer, and Undo takes it back.",
+    "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. It follows their slanted, rounded shape. Click a cut-out and choose Cover it, to fill it with part of the keyguard, or Notch the keyguard, to cut the keyguard back beside it so a camera or light sensor can see out. The app draws both on the photo, and you can drag the dots to change them. One click then fills in the Customizer, and Undo takes it back.",
     "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard."
   ]
 };
@@ -18094,32 +18094,63 @@ function phoFindRadius() {
 }
 // A cut-out: `a0`-`a1` along the side where it leaves the opening, `b0`-`b1` at its far end, `d` deep.
 function phoFindNotches() {
-  const out = [], b = pho.box, corner = (pho.radius || 8) + 2;
-  if (pho.edge) for (const s of 'LRTB') {
-    const { base, cut, past } = pho.edge[s], down = s === 'L' || s === 'R', lo = (down ? b.T : b.L) + corner, hi = (down ? b.B : b.R) - corner;
-    if (!cut) continue;
-    const off = s === 'L' ? -b.L : s === 'R' ? b.R - pho.sw : s === 'T' ? -b.T : b.B - pho.sh, deep = [];
-    for (let k = lo; k <= hi; k += .25) {
-      // How far out the case begins, and goes on for a millimeter.
-      let d = 0, run = 0;
-      for (; d < 17 && run < 5; d += .2) run = phoIsCase(phoColor(...phoSpot(s, k, off + d), down ? 'y' : 'x'), base, past, .4) ? run + 1 : 0;
-      deep.push([k, Math.max(0, d - run * .2)]);
-    }
+  const out = [];
+  for (const s of 'LRTB') {
+    const deep = phoProfile(s);
     for (let i = 0; i < deep.length; i++) {
       if (deep[i][1] < 1) continue;
       let j = i; while (j + 1 < deep.length && deep[j + 1][1] >= 1) j++;
-      const run = deep.slice(i, j + 1), d = run.map(r => r[1]).sort((x, y) => x - y)[Math.floor(run.length * .85)];
+      const n = phoTrace(s, deep.slice(i, j + 1));
       i = j;
-      if (run.length < 16 || d < 1.8 || d > 15.5) continue;
-      // Its slanted sides, from how wide it is 40% and 80% of the way out: nearer the ends its
-      // corners are rounded.
-      const span = f => { const r = run.filter(x => x[1] >= d * f); return [r[0][0], r[r.length - 1][0]]; }, p = span(.4), q = span(.8), u = q[0] - p[0], w = p[1] - q[1];
-      const n = { side: s, a0: p[0] - u, a1: p[1] + w, b0: q[0] + u / 2, b1: q[1] - w / 2, d, cover: false };
-      if (n.b1 - n.b0 < 1) n.b0 = n.b1 = (n.b0 + n.b1) / 2, n.b0 -= .5, n.b1 += .5;
-      out.push(n);
+      if (n) out.push(n);
     }
   }
   return out;
+}
+// How far the tablet shows past one side of the opening, every quarter millimeter along it.
+function phoProfile(s) {
+  if (!pho.edge || !pho.edge[s].cut) return [];
+  const b = pho.box, corner = (pho.radius || 8) + 2, { base, past } = pho.edge[s], down = s === 'L' || s === 'R', lo = (down ? b.T : b.L) + corner, hi = (down ? b.B : b.R) - corner;
+  const off = s === 'L' ? -b.L : s === 'R' ? b.R - pho.sw : s === 'T' ? -b.T : b.B - pho.sh, deep = [];
+  for (let k = lo; k <= hi; k += .25) {
+    // How far out the case begins, and goes on for a millimeter.
+    let d = 0, run = 0;
+    for (; d < 17 && run < 5; d += .2) run = phoIsCase(phoColor(...phoSpot(s, k, off + d), down ? 'y' : 'x'), base, past, .4) ? run + 1 : 0;
+    deep.push([k, Math.max(0, d - run * .2)]);
+  }
+  // Most of a side has no cut-out, so what is usual along it is only the blur of its edge.
+  const usual = Math.min(2.5, phoMedian(deep.map(r => r[1])));
+  return deep.map(([k, d]) => [k, Math.max(0, d - usual)]);
+}
+// The cut-out that a stretch of a side's profile is: its slanted sides, from how wide it is 30%
+// and 70% of the way out, and how rounded it is where they begin and end. Null if it is none.
+function phoTrace(side, run) {
+  const d = run.map(r => r[1]).sort((x, y) => x - y)[Math.floor(run.length * .85)];
+  if (run.length < 16 || d < 1.8 || d > 15.5) return null;
+  const span = f => { const r = run.filter(x => x[1] >= d * f); return [r[0][0], r[r.length - 1][0]]; }, p = span(.3), q = span(.7), u = Math.max(0, q[0] - p[0]) * .75, w = Math.max(0, p[1] - q[1]) * .75;
+  const n = { side, a0: p[0] - u, a1: p[1] + w, b0: q[0] + u, b1: q[1] - w, d, cover: false, e: null };
+  if (n.b1 - n.b0 < 1) { const m = (n.b0 + n.b1) / 2; n.b0 = m - .5; n.b1 = m + .5; }
+  let best = Infinity;
+  for (const round of [0, .1, .2, .3, .4]) {
+    const lv = phoLevels(n.a0, n.b0, n.b1, n.a1, d, round);
+    const at = x => { for (const i of [1, 2]) for (let k = 1; k < lv.length; k++) { const a = lv[k - 1][i], b = lv[k][i]; if ((x - a) * (x - b) <= 0 && a !== b) return lv[k - 1][0] + (lv[k][0] - lv[k - 1][0]) * (x - a) / (b - a); } return x > lv[lv.length - 1][1] && x < lv[lv.length - 1][2] ? d : 0; };
+    const miss = run.reduce((s, [x, y]) => s + Math.abs(at(x) - Math.min(y, d)), 0);
+    if (miss < best) { best = miss; n.round = round; }
+  }
+  return n;
+}
+// The outline of a cut-out or a notch as six levels, [how far out, its left end, its right end].
+// Its slanted sides run from a0 to b0 and from a1 to b1, and `round`, a share of their length,
+// is how much of each end is taken up by a curve. The same levels are drawn, printed and built.
+function phoLevels(a0, b0, b1, a1, d, round) {
+  const flank = (a, b, sign) => {                            // sign: which way is into the shape
+    const len = Math.hypot(b - a, d), r = Math.min(round * len, len * .48, (b1 - b0) * .48), ux = (b - a) / len, uy = d / len, pts = [];
+    const bend = (p, c, q) => { for (let i = 0; i <= 12; i++) { const t = i / 12, k = 1 - t; pts.push([0, 1].map(m => k * k * p[m] + 2 * k * t * c[m] + t * t * q[m])); } };
+    bend([a - sign * r, 0], [a, 0], [a + ux * r, uy * r]); bend([b - ux * r, d - uy * r], [b, d], [b + sign * r, d]);
+    return y => { if (y <= 0) return pts[0][0]; if (y >= d) return pts[pts.length - 1][0]; const i = pts.findIndex(p => p[1] >= y), p = pts[i - 1], q = pts[i]; return p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); };
+  };
+  const l = flank(a0, b0, 1), r = flank(a1, b1, -1);
+  return [0, .1, .3, .7, .9, 1].map(f => [f * d, l(f * d), r(f * d)]);
 }
 // The camera or home button a cut-out is for, as the keyguard file has them, or ''.
 function phoIsFor(n) {
@@ -18144,41 +18175,43 @@ function phoResult() {
     let [a0, a1, b0, b1] = [n.a0, n.a1, n.b0, n.b1].map(to);
     if (down) [a0, a1, b0, b1] = [a1, a0, b1, b0];
     const what = phoIsFor(n), v = project.dims.vars || {}, near = /^camera/.test(what) ? v.cmd - v.cmh / 2 : /^home/.test(what) ? v.hbd - (down ? v.hbw : v.hbh) / 2 : 9;
-    const o = { side: n.side, cover: n.cover, what, a0, a1, b0, b1, d: n.d * k };
+    const o = { side: n.side, cover: n.cover, what, a0, a1, b0, b1, d: n.d * k, at: n };
     if (n.cover) { o.a0 += PHO_GAP; o.a1 -= PHO_GAP; o.b0 = Math.max(o.a0, b0 + PHO_GAP); o.b1 = Math.min(o.a1, b1 - PHO_GAP); o.d -= PHO_GAP; }
-    // Left open, the keyguard is cut back beside it, as the camera is partly under the
-    // keyguard's own edge, but not so far that no plastic is left beside the screen.
-    else o.in_ = Math.max(0, Math.min(PHO_TEST.wide - 3, rim[n.side] - Math.max(1, Math.min(2.5, near - .3))));
-    if (o.b1 - o.b0 > .5 && o.d > .5) res.notches.push(o);
+    // A notch in the keyguard beside it: unless she has said how deep, past the camera or the
+    // sensors, which are partly under the keyguard's own edge, but not into the screen, and
+    // never so little that there is nothing to see.
+    else o.in_ = Math.max(1, Math.min(PHO_TEST.wide - 3, rim[n.side], n.e ?? rim[n.side] - Math.max(1, Math.min(2.5, near - .3))));
+    if (o.b1 - o.b0 <= .5 || o.d <= .5) continue;
+    o.levels = n.cover ? phoLevels(o.a0, o.b0, o.b1, o.a1, o.d, n.round) : o.in_ >= .5 ? phoLevels(a0, b0, b1, a1, o.in_, n.round) : null;
+    res.notches.push(o);
   }
   return res;
 }
 // The two "my case" settings, with what an earlier photo put there replaced and all else kept.
 function phoRows(res) {
-  const v = allParamValues(), n2 = x => String(+x.toFixed(2)), cut = [], add = [];
+  const v = allParamValues(), n2 = x => String(+x.toFixed(2)), add = [];
+  // Blocks, one for each level and joined well into the keyguard, with a triangle at both ends
+  // of each: added past the edge for a cover, or taken away (-9) inside it for a notch.
+  const kinds = { B: ['r3', 't3', 't2'], T: ['r1', 't4', 't1'], L: ['r4', 't3', 't4'], R: ['r2', 't2', 't1'] }, other = { B: 'T', T: 'B', L: 'R', R: 'L' };
   res.notches.forEach((n, i) => {
-    const id = `"photo ${i + 1}"`, down = n.side === 'L' || n.side === 'R', mid = (n.a0 + n.a1) / 2, far = n.side === 'R' ? res.W : n.side === 'T' ? res.H : 0, s = n.side === 'L' || n.side === 'B' ? 1 : -1;
-    if (!n.cover) {
-      if (n.in_ < .5) return;
-      const deep = n.in_ + 3, at = far + s * (n.in_ - 3) / 2, wide = n.a1 - n.a0, r = Math.min(2, n.in_ / 2, wide / 2);
-      cut.push(`[${id},"r",${n2(down ? wide : deep)},${n2(down ? deep : wide)},${n2(r)},${n2(down ? at : mid)},${n2(down ? mid : at)},0,"c","",0,0,[],[]]`);
-      return;
-    }
-    // A block, joined well into the keyguard, and a triangle for each slanted side.
-    const kind = { B: ['r3', 't3', 't2'], T: ['r1', 't4', 't1'], L: ['r4', 't3', 't4'], R: ['r2', 't2', 't1'] }[n.side], wide = n.b1 - n.b0, m = (n.b0 + n.b1) / 2, from = far + s;
-    const put = (shape, h, w, x, y) => add.push(`[${id},"${shape}",${n2(h)},${n2(w)},0,${n2(x)},${n2(y)},0,[]]`);
-    if (down) put(kind[0], wide, n.d + 1, from, m); else put(kind[0], n.d + 1, wide, m, from);
-    for (const [shape, a, b] of [[kind[1], n.a0, n.b0], [kind[2], n.a1, n.b1]]) {
-      const run = Math.abs(a - b);
-      if (run > .1) { if (down) put(shape, run, n.d, far, b); else put(shape, n.d, run, b, far); }
-    }
+    if (!n.levels) return;
+    const id = `"photo ${i + 1}"`, down = n.side === 'L' || n.side === 'R', far = n.side === 'R' ? res.W : n.side === 'T' ? res.H : 0;
+    const kind = kinds[n.cover ? n.side : other[n.side]], s = (n.side === 'R' || n.side === 'T' ? 1 : -1) * (n.cover ? 1 : -1);        // which way it goes from the edge
+    const put = (shape, along, out, len, deep) => add.push(`[${id},"${shape}",${n2(down ? len : deep)},${n2(down ? deep : len)},0,${n2(down ? out : along)},${n2(down ? along : out)},${n.cover ? 0 : -9},[]]`);
+    n.levels.forEach(([y, l, r], k) => {
+      if (!k) return;
+      const [y0, l0, r0] = n.levels[k - 1];
+      put(kind[0], (l + r) / 2, far - s, r - l, y + 1);
+      if (l - l0 > .05) put(kind[1], l, far + s * y0, l - l0, y - y0);
+      if (r0 - r > .05) put(kind[2], r, far + s * y0, r0 - r, y - y0);
+    });
   });
   const mix = (name, rows) => {
     const read = parseOAText(v[name] || '');
     if (!read.ok) return null;                                   // typed by hand, with a slip in it: left alone
     return [...read.rows.filter(r => !/^photo \d+$/.test(ogStr(r[0]) || '')).map(r => r.raw), ...rows].map(r => r + ',').join('');
   };
-  return { my_case_openings: mix('my_case_openings', cut), my_case_additions: mix('my_case_additions', add) };
+  return { my_case_openings: mix('my_case_openings', []), my_case_additions: mix('my_case_additions', add) };
 }
 function phoFill() {
   const res = phoResult(), v = allParamValues(), rows = phoRows(res), set = {}, put = (n, x) => {
@@ -18213,9 +18246,10 @@ function phoOutline(res) {
   const walk = (side, len, forward, at) => {
     let last = r;
     for (const n of res.notches.filter(n => n.side === side).sort((a, b) => a.a0 - b.a0)) {
-      if (n.a0 < last + .2 || n.a1 > len - r - .2 || (!n.cover && n.in_ < .5)) continue;
-      last = n.a1;
-      n.path = n.cover ? [[n.a0, 0], [n.b0, n.d], [n.b1, n.d], [n.a1, 0]] : [[n.a0, 0], [n.a0, -n.in_], [n.a1, -n.in_], [n.a1, 0]];
+      if (!n.levels || n.levels[0][1] < last + .2 || n.levels[0][2] > len - r - .2) continue;
+      last = n.levels[0][2];
+const s = n.cover ? 1 : -1;
+      n.path = [...n.levels.map(([y, l]) => [l, s * y]), ...n.levels.slice().reverse().map(([y, , q]) => [q, s * y])];
     }
     const ps = res.notches.filter(n => n.side === side && n.path).sort((a, b) => a.a0 - b.a0).flatMap(n => n.path);
     for (const [a, o] of forward ? ps : ps.reverse()) pts.push(at(a, o));
@@ -18341,14 +18375,18 @@ function phoTools() {
   hint.innerHTML = pho.said ? pho.said.text : odd ? `<b>The screen in the photo doesn’t have the shape of this tablet’s screen.</b> Check the type of tablet in the Customizer${s === 1 ? ', and that each red dot is on a corner of the screen' : '. If that is right, choose Fix the screen'}.`
     : ['Drag each <b>red dot</b> to a corner of the screen, so that the red lines lie along its sides. The screen’s own corners are rounded, so a dot goes just outside the curve. Then choose Straighten.',
       'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.',
-      'Check the <b>corners</b>. Click a cut-out to cover it or leave it open, and drag its corners to change it. To add one, drag across it from the yellow line outward. Covering one that is over a light sensor can upset automatic brightness.'][s - 1];
+      'Click a <b>cut-out</b> in the case, then choose <b>Cover it</b>, to fill it with part of the keyguard, or <b>Notch the keyguard</b>, so a camera or light sensor can see out. Drag its white dots to change it. If a cut-out isn’t marked, drag across it, from the yellow line outward.'][s - 1];
 }
 function phoPt(x, y) { const g = pho.geo; return [g.x + x * g.s, g.y + y * g.s]; }
 // Flat millimeters to places in the view.
 function phoFlatPt(u, v) { return phoPt((u + PHO_RIM) * PHO_SCALE, (v + PHO_RIM) * PHO_SCALE); }
+function phoNotchAt(n) { const b = pho.box; return (z, o) => n.side === 'L' ? [b.L - o, z] : n.side === 'R' ? [b.R + o, z] : n.side === 'T' ? [z, b.T - o] : [z, b.B + o]; }
+// How far the notch goes into the keyguard, as it looks in the photo.
+function phoNotchIn(n) { const o = n.cover ? null : phoResult().notches.find(o => o.at === n); return o ? o.in_ / (1 - phoLift()) : 0; }
+// Its dots: four on the cut-out, and one in the middle of the notch's inner side, for its depth.
 function phoNotchPts(n) {
-  const b = pho.box, at = (z, o) => n.side === 'L' ? [b.L - o, z] : n.side === 'R' ? [b.R + o, z] : n.side === 'T' ? [z, b.T - o] : [z, b.B + o];
-  return [at(n.a0, 0), at(n.b0, n.d), at(n.b1, n.d), at(n.a1, 0)];
+  const at = phoNotchAt(n), e = phoNotchIn(n);
+  return [at(n.a0, 0), at(n.b0, n.d), at(n.b1, n.d), at(n.a1, 0), ...(e >= .5 ? [at((n.b0 + n.b1) / 2, -e)] : [])];
 }
 function phoDraw() {
   if (!phoOpen || !pho || !pho.photo || phoFault()) { phoEl('pop').hidden = true; return; }
@@ -18373,8 +18411,11 @@ function phoDraw() {
       const res = phoResult(), r = Math.min(res.R / (1 - phoLift()) * PHO_SCALE * s, (br[1] - tl[1]) / 2);
       for (const [c, w] of [['#000', 4], [Y, 2]]) out.push(`<rect x="${tl[0]}" y="${tl[1]}" width="${br[0] - tl[0]}" height="${br[1] - tl[1]}" rx="${r}" fill="none" stroke="${c}" stroke-width="${w}" ${c === '#000' ? 'opacity=".55"' : ''}/>`);
       pho.notches.forEach((n, i) => {
-        const p = phoNotchPts(n).map(q => phoFlatPt(...q)), on = pho.pick === i;
-        out.push(`<polygon points="${p.map(q => q.join()).join(' ')}" fill="${n.cover ? '#14b8a6' : '#fff'}" fill-opacity="${n.cover ? .55 : .12}" stroke="#000" stroke-width="${on ? 5 : 4}" stroke-opacity=".55"/><polygon points="${p.map(q => q.join()).join(' ')}" fill="none" stroke="${n.cover ? '#2dd4bf' : Y}" stroke-width="${on ? 3 : 2}"/>`);
+        const p = phoNotchPts(n).map(q => phoFlatPt(...q)), on = pho.pick === i, at = phoNotchAt(n), e = phoNotchIn(n);
+        const shape = (lv, s) => 'M' + [...lv.map(([y, l]) => at(l, s * y)), ...lv.slice().reverse().map(([y, , r]) => at(r, s * y))].map(q => phoFlatPt(...q).join()).join('L') + 'Z';
+        const draw = (path, fill, much, color) => out.push(`<path d="${path}" fill="${fill}" fill-opacity="${much}" stroke="#000" stroke-width="${on ? 5 : 4}" stroke-opacity=".55"/><path d="${path}" fill="none" stroke="${color}" stroke-width="${on ? 3 : 2}"/>`);
+        draw(shape(phoLevels(n.a0, n.b0, n.b1, n.a1, n.d, n.round), 1), n.cover ? '#14b8a6' : '#fff', n.cover ? .55 : .12, n.cover ? '#2dd4bf' : Y);
+        if (e >= .5) draw(shape(phoLevels(n.a0, n.b0, n.b1, n.a1, e, n.round), -1), '#fff', .3, '#fff');
         if (on) p.forEach(q => dot(q, '#fff'));
       });
     }
@@ -18387,7 +18428,7 @@ function phoPopup() {
   if (!n) { pop.hidden = true; return; }
   const what = phoIsFor(n), turned = / turned$/.test(what), focus = pop.contains(document.activeElement) ? document.activeElement.dataset.act : null;
   pop.innerHTML = (what ? `<span class="is">${what.startsWith('camera') ? 'Camera' : 'Home button'}${turned ? ', if the tablet is upside down in the case' : ''}</span>` : '')
-    + `<button type="button" data-act="cover">${n.cover ? 'Leave it open' : 'Cover it'}</button><button type="button" data-act="drop">Not a cut-out</button>`;
+    + `<span class="steps"><button type="button" data-act="cover" aria-pressed="${n.cover}" title="Fill it with part of the keyguard">Cover it</button><button type="button" data-act="notch" aria-pressed="${!n.cover}" title="Cut the keyguard back beside it, so a camera or a light sensor can see out">Notch the keyguard</button></span><button type="button" data-act="drop" title="Leave the keyguard’s edge straight here">Remove</button>`;
   pop.hidden = false;
   const p = phoNotchPts(n).map(q => phoFlatPt(...q)), view = phoEl('view'), x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), y0 = Math.min(...p.map(q => q[1])), y1 = Math.max(...p.map(q => q[1]));
   let t = y0 - pop.offsetHeight - 12;
@@ -18414,7 +18455,10 @@ function phoHit(p) {
     const k = Object.keys(off).sort((x, y) => off[x] - off[y])[0]; return off[k] < 12 ? { key: k } : null;
   }
   const picked = pho.notches[pho.pick];
-  if (picked) { const i = phoNotchPts(picked).findIndex(q => near(phoFlatPt(...q), 13)); if (i >= 0) return { key: pho.pick, end: i }; }
+  if (picked) {                                               // its nearest dot
+    const far = phoNotchPts(picked).map(q => { const z = phoFlatPt(...q); return Math.hypot(z[0] - p.vx, z[1] - p.vy); }), i = far.indexOf(Math.min(...far));
+    if (far[i] <= 13) return { key: pho.pick, end: i };
+  }
   const i = pho.notches.findIndex(n => {
     const q = phoNotchPts(n).map(z => phoFlatPt(...z)), x = q.map(z => z[0]), y = q.map(z => z[1]);
     return p.vx > Math.min(...x) - 4 && p.vx < Math.max(...x) + 4 && p.vy > Math.min(...y) - 4 && p.vy < Math.max(...y) + 4;
@@ -18459,7 +18503,7 @@ function phoMove(e) {
     const side = d.side || pho.notches[d.key].side, down = side === 'L' || side === 'R', b = pho.box, along = down ? p.v : p.u, was = down ? d.from.v : d.from.u;
     const out = side === 'L' ? b.L - p.u : side === 'R' ? p.u - b.R : side === 'T' ? b.T - p.v : p.v - b.B;
     if (d.side) {
-      const a0 = Math.min(along, was), a1 = Math.max(along, was), n = { side, a0, a1, b0: a0, b1: a1, d: Math.max(1, Math.min(25, out)), cover: false };
+      const a0 = Math.min(along, was), a1 = Math.max(along, was), deep = Math.max(1, Math.min(25, out)), slant = Math.min(deep, (a1 - a0) / 4), n = { side, a0, a1, b0: a0 + slant, b1: a1 - slant, d: deep, round: .3, cover: false, e: null };
       if (d.key === null) { d.key = pho.notches.push(n) - 1; pho.pick = d.key; } else pho.notches[d.key] = n;
     } else {
       const n = pho.notches[d.key], o = notches[d.key], by = along - was;
@@ -18470,10 +18514,11 @@ function phoMove(e) {
         if (d.end === 1) n.b0 = Math.max(n.a0, Math.min(o.b0 + by, n.b1 - .5));
         if (d.end === 2) n.b1 = Math.min(n.a1, Math.max(o.b1 + by, n.b0 + .5));
         if (d.end === 1 || d.end === 2) n.d = Math.max(1, Math.min(25, out));
+        if (d.end === 4) n.e = Math.max(1, -out * (1 - phoLift()));
       }
     }
     const n = pho.notches[d.key];
-    phoMagnify(p, p.x, p.y, null, null, `${((n.a1 - n.a0) * (1 - phoLift())).toFixed(1)} mm long\n${(n.d * (1 - phoLift())).toFixed(1)} mm deep`);
+    phoMagnify(p, p.x, p.y, null, null, `${((n.a1 - n.a0) * (1 - phoLift())).toFixed(1)} mm long\n${d.end === 4 ? `notch ${(phoNotchIn(n) * (1 - phoLift())).toFixed(1)}` : (n.d * (1 - phoLift())).toFixed(1)} mm deep`);
   }
   phoDraw();
 }
@@ -18483,6 +18528,17 @@ function phoUp() {
   pho.drag = null;
   phoEl('loupe').hidden = true;
   if (d.moved) phoChanged();
+  // One just drawn takes the shape the photo has there, if it can be told.
+  if (d.moved && d.side) {
+    const n = pho.notches[d.key], deep = phoProfile(d.side), mid = deep.filter(([k, y]) => k >= n.a0 && k <= n.a1 && y >= 1).sort((a, b) => b[1] - a[1])[0];
+    if (mid) {
+      let i = deep.indexOf(mid), j = i;
+      while (i > 0 && deep[i - 1][1] >= 1) i--;
+      while (j + 1 < deep.length && deep[j + 1][1] >= 1) j++;
+      const seen = phoTrace(d.side, deep.slice(i, j + 1));
+      if (seen && seen.a1 - seen.a0 < 2.5 * (n.a1 - n.a0)) pho.notches[d.key] = seen;
+    }
+  }
   else if (d.key === null) pho.pick = null;
   phoTools();
   phoDraw();
@@ -18534,7 +18590,7 @@ function phoKey(e) {
 function phoAct(what) {
   const n = pho.notches && pho.notches[pho.pick];
   if (!n) return;
-  if (what === 'cover') n.cover = !n.cover; else { pho.notches.splice(pho.pick, 1); pho.pick = null; }
+  if (what === 'cover' || what === 'notch') n.cover = what === 'cover'; else { pho.notches.splice(pho.pick, 1); pho.pick = null; }
   phoChanged(); phoTools(); phoDraw();
 }
 
