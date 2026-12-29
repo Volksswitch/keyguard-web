@@ -1,6 +1,6 @@
 # Keyguard Designer (web) — Security Overview for IT
 
-_Last updated: 2026-12-28_
+_Last updated: 2026-12-29_
 
 This document is written for IT / information-security teams evaluating whether the
 **Keyguard Designer** web app is safe for clinicians to use on managed workstations.
@@ -86,6 +86,9 @@ Nothing in this loop touches a network or a server.
 - **No uploads.** Design files the clinician opens (`.scad`, `.json`,
   `openings_and_additions.txt`, optional `.png` or `.jpg` screenshots) are read and processed
   in-browser only. They are never sent anywhere.
+- **A photo of the tablet in its case**, if the clinician chooses one to measure the case
+  opening, is read in the browser only, including the lens details the phone saved in it.
+  It is held in memory while the project is open, and is never stored or sent.
 - **Local browser storage** is used only for convenience and stays on the device:
   - references to the **last-opened folder** and to up to eight **recently opened
     project folders** (browser "file handles"), with their names, so the clinician can

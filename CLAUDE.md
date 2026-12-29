@@ -320,6 +320,16 @@ folder and no settings — expect to open the project again.
   Suggest is a button, never automatic (Ken: numbers must not appear unasked). `picNames` repeats
   the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
   together. Checked against the finished mesh of the ready-to-print designs.
+- **Case opening from a photo (Ken, 29 Dec 2026, a trial, unreleased)** is the `pho…` code: the
+  tablet's screen is the ruler, and its four edges also undo the tilt. **Ken's rules:** the user
+  moves the lines (black screen protectors hide the edge), the app only suggests; never ask for the
+  opening to be measured with a tool; the photo is taken from about a foot. The case's edge stands
+  above the screen, so it looks bigger than it is (about 4 mm at a foot): Ken's checkbox says which
+  height to allow for, 5 mm for a molded case or 1 mm for a screen protector with a stiff border.
+  The phone's distance comes from the photo's lens details, or 12 inches. Checked on one case only:
+  238 x 169 by Ken's tool, 237 x 169 and 238 x 168 from two photos. Cut-outs become rows named
+  `photo N` in `my_case_openings` (open) or `my_case_additions` (covered), replaced on each fill. The
+  photo must stay out of the project folder, or the app takes it for a screenshot.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Names and sums in Custom Shapes (Ken, 9 Dec 2026, keyguard file v108).** The echo

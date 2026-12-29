@@ -22,6 +22,17 @@ quietly waits forever.
 
 ## Open
 
+### Case opening from a photo: what it doesn't do yet
+- **Raised:** 2026-12-29. Built as a trial and not released; how it works is in `CLAUDE.md`.
+- **iPhone photos (HEIC):** Ken expects them to be needed. Chrome and Edge on Windows can't open
+  them, so the app says how to make the iPhone take JPGs. Opening them needs a decoder kept in
+  this project. The decision against HEIC in `CLAUDE.md` was about screenshots, not photos.
+- **Black cases and screen protectors:** when the edge can't be told from the tablet, the app says
+  which lines to drag. Tried only on a darkened copy of a photo, not a real one.
+- **Only one case tried.** It needs more cases, and a test edge printed and tried in a case.
+- **On release:** a User Manual section, a Quick Reference Card entry and a how-to video.
+- **Why not now:** it waits for Ken to try it.
+
 ### Design on the picture: what it doesn't do yet
 - **Raised:** 2026-12-28. The tool itself went out in release 149 (Set the
   layout, Change cells, Suggest a layout; how it works is in `CLAUDE.md`). Its manual section,

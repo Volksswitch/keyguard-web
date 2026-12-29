@@ -13,6 +13,10 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **Case opening from a photo: measure the opening in the case without a ruler.** Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It suggests where the edges are, and you drag any line that isn't right. If the photo was taken at a slight angle, that is allowed for.
+- **The photo gives the corners and cut-outs too.** The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. Click a cut-out to leave it open or to cover it with part of the keyguard. One click then fills in the Customizer, and Undo takes it back.
+- **Print a test edge first.** From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard.
+
 ## Release 149
 
 - **Design on the picture: a new way to lay out your keyguard, with the mouse.** Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. Your screenshot fills the window with the keyguard drawn over it, and what you do on the picture fills in the Customizer for you, with no pixels to measure. Undo takes back each step, and Done shows the result in 3D.
