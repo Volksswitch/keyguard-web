@@ -36,10 +36,21 @@ quietly waits forever.
   handled; 140 of the 292 ready-to-print designs have padding). The grid's edge belongs half a
   gap outside the outer buttons, so the box and the button size give all four paddings. Marked
   that way, both apps came within 0.6 mm of Ken's own numbers.
+  Padding may be **negative**: Ken's rule (28 Dec 2026) is that it must be when the gap between
+  buttons is more than twice the space left at the edge.
+- **Suggest a layout** (Ken, 28 Dec 2026): one button reads the screenshot and fills in a starting
+  layout (bars, rows and columns, merged cells including a message window, padding, and openings
+  for buttons outside the grid), which the two tools then adjust. Built on the try-it page by
+  Ken's four rules. Rows and columns match Ken's designs on all 53 ready-to-print screenshots that
+  have one, with the grid's edges within 1.3 mm at worst; also right on 26 AAC pages it had never
+  seen. It says so when it finds no clear grid. The code is `outputs/try-it/source/suggest.js`
+  (plain JavaScript, no libraries); `score.js` there checks it against the designs.
+- **Known differences from Ken's designs:** it opens the whole command bar where Ken opens only the
+  buttons at its ends (TouchChat, LAMP), and it never suggests covering a cell (Proloquo). It only
+  tells a message bar from a command bar by where it is and whether it holds an empty box.
 - **Not settled:** which skill levels see them, screenshots with an inset border, portrait,
-  circular openings, a grid out of balance the other way (it would need negative padding), and
-  what each does to a design whose layout is in millimeters.
-- **Why not now:** waiting for Ken's go-ahead after trying the padding step.
+  circular openings, and what each does to a design whose layout is in millimeters.
+- **Why not now:** waiting for Ken to try the suggestion and say whether it goes in the app.
 
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard
