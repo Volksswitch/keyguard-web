@@ -2291,7 +2291,7 @@ const RELEASE_NOTES = {
     "Only the chosen mounting method's settings are shown. The Customizer used to list the details of every method your skill level offers, such as Shelf Info and Slide-in Tabs Info, even with no mounting method chosen. Now you see only the section that goes with your choice. The others keep their settings, so switching back is one change. Clip-on Straps Info is also there while you make the clips, and Posts Info when posts hold a keyguard in its frame."
   ],
   "150": [
-    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If the picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.",
+    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If a store's picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.",
     "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. It follows their slanted, rounded shape. Click a cut-out and choose Cover it, to fill it with part of the keyguard, or Notch the keyguard, to cut the keyguard back beside it so a camera or light sensor can see out. The app draws both on the photo, and you can drag the dots to change them. One click then fills in the Customizer, and Undo takes it back.",
     "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard."
   ]
@@ -17670,8 +17670,7 @@ document.getElementById('pic').addEventListener('keydown', e => {
 // height over the phone's distance.
 //
 // The photo is read here and nowhere else: never saved, never sent, forgotten when the
-// project or the page is closed. It must not go in the project folder, where the app would
-// take it for a screenshot.
+// project or the page is closed.
 //
 // Two flat measures are used. "Flat" is millimeters on the screen's own level from its top
 // left, as the straightened photo is drawn. "True" is flat put right for the edge's height.
@@ -18163,10 +18162,10 @@ function phoIsFor(n) {
 // ----- What it all comes to, in the case opening's own mm -----
 // Whether the tablet shows more on one side of the case opening than on the other, going across
 // ('x') or up and down ('y'), as she says it is on the real case: 'differ', 'same', or 'ask' if
-// she hasn't said. An answer stands until the difference it was about has changed by 1 mm.
+// she hasn't said. Only for a store's picture, whose tablet may be pasted in: a photo is believed. An answer stands until the difference it was about has changed by 1 mm.
 function phoAsk(way, off) {
   const was = pho.even[way];
-  return Math.abs(off) < 1 ? '' : was && Math.abs(was.off - off) < 1 ? was.say : 'ask';
+  return pho.from !== 'store' || Math.abs(off) < 1 ? '' : was && Math.abs(was.off - off) < 1 ? was.say : 'ask';
 }
 // The questions a picture can't answer, above the hint. Each keeps its answer in sight.
 function phoQuestions(res) {
@@ -18355,7 +18354,7 @@ function phoSync() {
   if (!project) { closePhoto(true); return; }
   const fault = phoFault(), scr = phoScreen();
   phoEl('none').hidden = !fault && !!pho;
-  phoEl('why').textContent = fault || 'Put a bright, light page on the tablet, in its case. Hold your phone flat, about a foot above the middle of the screen, and take a photo with the whole case opening in it. Leave the flash off. Then bring the photo to this computer, but not into your project folder.';
+  phoEl('why').textContent = fault || 'Put a bright, light page on the tablet, in its case. Hold your phone flat, about a foot above the middle of the screen, and take a photo with the whole case opening in it. Leave the flash off. Then bring the photo to this computer. A picture of the case from a store’s website works too.';
   phoEl('first').hidden = !!fault;
   // Another tablet is another ruler.
   if (!fault && pho && pho.flat && (Math.abs(scr.w - pho.sw) > .01 || Math.abs(scr.h - pho.sh) > .01)) { pho.byHand.box = pho.byHand.notches = false; pho.said = null; phoForget(); }

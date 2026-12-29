@@ -337,16 +337,17 @@ folder and no settings — expect to open the project again.
   The camera's distance comes from the photo's lens details. Without them the app asks where the
   picture came from: a photo from a foot away (12 inches) or a store's website (60); never ask for
   a distance (Ken: "a tough decision for the SLP"). When the screen is 1 mm or more off the
-  middle of the opening, it asks whether the real case is like that (Ken's idea; `phoAsk`), and
-  sets `unequal_…_side_of_case_opening` only on a yes. Checked on one case only:
+  middle of the opening, `unequal_…_side_of_case_opening` is set; for a store's picture only after
+  asking whether the real case is like that (`phoAsk`). Never ask about her own photo (Ken: she
+  can't judge a millimeter, and a rubber case lets the tablet drift that much). Checked on one case only:
   238 x 169 by Ken's tool, 237 x 169 and 238 x 168 from two photos. Cut-outs become rows named
   `photo N` in `my_case_additions`, replaced on each fill: blocks and triangles that follow the
   cut-out's slanted, rounded sides (`phoLevels`), added for "Cover it", taken away (`-9`) for
   "Notch the keyguard". A cut-out drawn by hand takes its shape from the photo too (`phoTrace`).
   **Store pictures (Ken, 29 Dec 2026: often given a link to where the case was bought)** may be
   squeezed; laying the photo flat stretches the screen to the tablet's shape, and the hint says by
-  how much. The tablet in one may be pasted in, off its true place or size. The
-  photo must stay out of the project folder, or the app takes it for a screenshot.
+  how much. The tablet in one may be pasted in, off its true place or size. It may
+  sit in the project folder (Ken: the screenshot warning and picker cover a mix-up).
   **iPhone photos (HEIC)** are opened by `heic-worker.js` with `vendor/libheif/` (libheif-js 1.23.7,
   LGPL-3.0, downloaded with Ken's OK): keep it in its own unchanged file with its notice, which
   Settings, About links to. Both files are in `sw.js`'s `SHELL`, so it works offline. No service
