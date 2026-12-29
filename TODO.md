@@ -23,7 +23,7 @@ quietly waits forever.
 ## Open
 
 ### Design on the picture: the manual, the videos, and what it doesn't do yet
-- **Raised:** 2026-12-28. The tool itself is built and waits for the next app release (Set the
+- **Raised:** 2026-12-28. The tool itself went out in release 149 (Set the
   layout, Change cells, Suggest a layout; how it works is in `CLAUDE.md`).
 - **At the first "sync docs" and "sync videos" after that release:** a section in the User
   Manual, a line on the Quick Reference Card, and a how-to video. The lessons that measure bars
