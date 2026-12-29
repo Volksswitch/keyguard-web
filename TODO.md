@@ -35,7 +35,8 @@ quietly waits forever.
   (Proloquo), and it tells a message bar from a command bar only by where it is and whether it
   holds an empty box (Speak for Yourself's two get each other's names).
 - **Not drawn on the picture:** ridges, supports, bumps, rounded corners, text, and openings that
-  are in the openings file (it says so when there are some). They are in the 3D view as always.
+  are in the openings file (it says so when there are some); and the edge compensation for tight
+  cases, which trims the ends of an open bar. They are in the 3D view as always.
 - **Why not now:** the documents and videos follow a release; the rest waits for Ken to use it.
 
 ### Redo and reorganize the website's keyguard design pages
