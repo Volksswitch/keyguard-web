@@ -1580,11 +1580,50 @@ function buildOrbitControls() {
       LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN
     };
   }
+  // The wheel is ours: see zoomViewport().
+  canvas.removeEventListener('wheel', controls._onMouseWheel);
   if (savedTarget) controls.target.copy(savedTarget);
   applyOrbitSensitivity();
   applyOrbitZoom();
   controls.update();
 }
+
+// ----- The mouse wheel -----
+// Rolling forward zooms in, and whatever is under the pointer stays under it: the camera and
+// the point it turns about both move toward that spot, so the view's direction never changes.
+// (OrbitControls can do this itself, TrackballControls can't.) How far a notch goes is what
+// each scheme's own wheel did, from the Zoom sensitivity setting.
+const zoomRay = new THREE.Raycaster();
+let zoomSpot = null;               // the spot being zoomed on, while the pointer stays put
+function zoomViewport(e) {
+  if (e.target !== canvas && !(e.target.closest && e.target.closest('#oge-overlay'))) return;
+  e.preventDefault();
+  if (!controls || !controls.enabled || !e.deltaY || e.buttons) return;
+  const tumble = orbitScheme === 'tumble', dy = e.deltaY, unit = [[.00025, 1], [.01, 16], [.025, 100]][e.deltaMode] || [.00025, 1], pinch = e.ctrlKey && !e.deltaMode ? 10 : 1;
+  let k = tumble ? 1 + dy * unit[0] * pinch * controls.zoomSpeed : Math.pow(.95, -controls.zoomSpeed * dy * unit[1] * pinch * .01);
+  k = Math.max(.5, Math.min(2, k));
+  if (!zoomSpot || zoomSpot.x !== e.clientX || zoomSpot.y !== e.clientY || zoomSpot.mesh !== currentMesh || performance.now() - zoomSpot.when > 600) {
+    const r = canvas.getBoundingClientRect(), at = new THREE.Vector3();
+    camera.updateMatrixWorld();
+    zoomRay.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
+    const hit = currentMesh && zoomRay.intersectObject(currentMesh, true)[0];
+    // Beside the keyguard: the spot as far away as the middle of the view is.
+    if (hit) at.copy(hit.point);
+    else if (!zoomRay.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), controls.target), at)) return;
+    zoomSpot = { x: e.clientX, y: e.clientY, mesh: currentMesh, at };
+  }
+  zoomSpot.when = performance.now();
+  const { at } = zoomSpot, near = Math.min(camera.position.distanceTo(at), camera.position.distanceTo(controls.target));
+  if ((k < 1 && near * k < 4) || (k > 1 && near * k > 4000)) return;
+  camera.position.sub(at).multiplyScalar(k).add(at);
+  controls.target.sub(at).multiplyScalar(k).add(at);
+  // The framing's own near and far would cut the keyguard away from close up, or far off.
+  camera.near = Math.min(camera.near, Math.max(.1, near * k / 50));
+  camera.far = Math.max(camera.far, near * k * 4 + 1000);
+  camera.updateProjectionMatrix();
+  controls.update();
+}
+viewport.addEventListener('wheel', zoomViewport, { passive: false });
 
 buildOrbitControls();
 
@@ -2293,7 +2332,8 @@ const RELEASE_NOTES = {
   "150": [
     "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If a store's picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.",
     "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. It follows their slanted, rounded shape. Click a cut-out and choose Cover it, to fill it with part of the keyguard, or Notch the keyguard, to cut the keyguard back beside it so a camera or light sensor can see out. The app draws both on the photo, and you can drag the dots to change them. One click then fills in the Customizer, and Undo takes it back.",
-    "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard."
+    "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard.",
+    "The mouse wheel zooms in on what you point at. Roll forward to zoom in and back to zoom out, and the spot under the pointer stays where it is. It works in the 3D view, with Custom Shapes too, in Design on the picture, and on the photo of a case. Zoomed in on a picture, drag with the right mouse button to move around it. The 3D view also no longer cuts the keyguard away when you zoom in close."
   ]
 };
 const RELEASE_DATES = {
@@ -16842,6 +16882,7 @@ function picLoad(tex, W, H) {
   for (let y = 1; y < H; y++) { let n = 0, t = 0; for (let x = 3; x < W; x += 6) { const a = (y * W + x) * 4; t++; if (edge(a, a - W * 4)) n++; } if (n / t > .45) rowEdge.push(y); }
   for (let x = 1; x < W; x++) { let n = 0, t = 0; for (let y = 3; y < H; y += 6) { const a = (y * W + x) * 4; t++; if (edge(a, a - 4)) n++; } if (n / t > .4) colEdge.push(x); }
   const mm = d.vars && d.vars.mpp > 0 ? d.vars.mpp : d.swm / W;
+  if (pic.W !== W || pic.H !== H) pic.zoom = null;
   Object.assign(pic, { texture: tex, W, H, px, rowEdge, colEdge, mm, found: null, gapKey: null, states: new Map(), profiles: new Map() });
 }
 function picShots() {
@@ -16920,6 +16961,46 @@ function picStartOver() {
   });
 }
 
+// ----- Zooming a picture -----
+// Used by both pictures, this one and the photo of the case. `o` is the picture's own state.
+// Its `zoom` is how many times larger than a snug fit it is, and the place on it that is in the
+// middle of the view; null when it fits. `box` is what is shown, in the picture's own units, and
+// `area` where on the view it goes. No picture is ever dragged off its edge.
+var ZOOM_MOST = 12;
+function zoomGeo(o, box, area) {
+  const fit = Math.max(.02, Math.min((area.r - area.l) / box.w, (area.b - area.t) / box.h)), z = o.zoom, s = fit * (z ? z.k : 1);
+  // It always covers the place it has when it fits, so the pointer's spot never has to move.
+  const put = (lo, hi, a, n, c) => { const from = lo + (hi - lo - n * fit) / 2; return Math.min(from - a * s, Math.max(from + n * fit - (a + n) * s, (lo + hi) / 2 - c * s)); };
+  o.geo = { s, fit, x: put(area.l, area.r, box.x, box.w, z ? z.x : 0), y: put(area.t, area.b, box.y, box.h, z ? z.y : 0), mx: (area.l + area.r) / 2, my: (area.t + area.b) / 2 };
+  if (z) { z.x = (o.geo.mx - o.geo.x) / s; z.y = (o.geo.my - o.geo.y) / s; }
+  return o.geo;
+}
+// The wheel, rolled forward, zooms in on the spot under the pointer, which stays there.
+function zoomWheel(o, e, view, draw) {
+  if (!o || !o.geo) return;
+  e.preventDefault();
+  if (o.drag || o.pan || !e.deltaY) return;
+  const r = view.getBoundingClientRect(), vx = e.clientX - r.left, vy = e.clientY - r.top, g = o.geo;
+  const dy = e.deltaY * ([1, 33, 400][e.deltaMode] || 1) * (e.ctrlKey ? 5 : 1), k = Math.max(1, Math.min(ZOOM_MOST, (o.zoom ? o.zoom.k : 1) * Math.exp(-dy * .0015))), by = g.fit * k / g.s;
+  o.zoom = k < 1.01 ? null : { k, x: (g.mx - vx + (vx - g.x) * by) / (g.fit * k), y: (g.my - vy + (vy - g.y) * by) / (g.fit * k) };
+  o.hover = null;
+  draw();
+}
+// Zoomed in, the right button drags the picture, as it does the 3D view; so does the left
+// button where there is nothing to take hold of.
+function zoomPan(o, e, view) {
+  if (!o || !o.geo || !o.zoom || o.drag) return;
+  o.pan = { vx: e.clientX, vy: e.clientY, x: o.zoom.x, y: o.zoom.y };
+  view.style.cursor = 'grabbing';
+  try { view.setPointerCapture(e.pointerId); } catch {}
+}
+function zoomPanTo(o, e, draw) {
+  if (!o || !o.pan) return false;
+  if (o.zoom) { o.zoom.x = o.pan.x - (e.clientX - o.pan.vx) / o.geo.s; o.zoom.y = o.pan.y - (e.clientY - o.pan.vy) / o.geo.s; draw(); }
+  return true;
+}
+function zoomPanEnd(o, view) { if (!o || !o.pan) return false; o.pan = null; view.style.cursor = ''; return true; }
+
 // ----- Drawing -----
 function picPath(b, more = 0) {
   const x = b.x - more, y = b.y - more, w = b.w + 2 * more, h = b.h + 2 * more, r = Math.max(0, Math.min((b.cr || 0) + more, w / 2, h / 2));
@@ -16939,8 +17020,7 @@ function picDraw() {
   const { L, C, W, H, plate, mode, step, drag, hover } = pic, view = picEl('view'), svg = picEl('svg');
   const vw = view.clientWidth, vh = view.clientHeight, gut = mode === 'layout' && step === 1 ? 196 : 14, pad = 14;
   if (vw < 60 || vh < 60) return;
-  const s = Math.max(.02, Math.min((vw - gut - pad) / plate.w, (vh - 2 * pad) / plate.h));
-  const geo = pic.geo = { s, x: gut - plate.x * s + Math.max(0, (vw - gut - pad - plate.w * s) / 2), y: (vh - plate.h * s) / 2 - plate.y * s };
+  const geo = zoomGeo(pic, plate, { l: gut, r: vw - pad, t: pad, b: vh - pad }), s = geo.s;
   Object.assign(picEl('plate').style, { left: geo.x + plate.x * s + 'px', top: geo.y + plate.y * s + 'px', width: plate.w * s + 'px', height: plate.h * s + 'px', borderRadius: plate.cr * s + 'px' });
   Object.assign(picEl('shot').style, { left: geo.x + 'px', top: geo.y + 'px', width: W * s + 'px', height: H * s + 'px' });
   const focus = document.activeElement && document.activeElement.id, hs = picHoles(), all = hs.map(b => picPath(b)).join('');
@@ -17001,7 +17081,7 @@ function picDraw() {
   }
   out.push('</g>');
   if (mode === 'layout' && step === 1) {
-    const p = picChips(), x0 = geo.x, x1 = geo.x + W * s;
+    const p = picChips(), x0 = Math.max(190, geo.x), x1 = geo.x + W * s;
     L.px.forEach((y, i) => {
       const yy = geo.y + y * s, on = drag ? drag.line === i : !!hover && hover.line === i, none = picTall(i) <= 0, c = on ? '#c2006b' : '#1a3d8f', d = `M184 ${p[i]}L${x0 - 6} ${yy}H${x1}`;
       out.push(`<path d="${d}" fill="none" stroke="#fff" stroke-width="${on ? 5 : 3.5}" opacity=".75"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${on ? 2.6 : 1.6}" ${none ? 'stroke-dasharray="3 4"' : ''}/>
@@ -17043,10 +17123,11 @@ function picTools() {
 function picPopup() {
   const pop = picEl('pop'), { geo, sel, C } = pic, view = picEl('view');
   const place = (x0, x1, y0, y1) => {
-    pop.hidden = false;
+    // Zoomed in, what is chosen can be out of sight, and then so are its buttons.
+    pop.hidden = geo.x + x1 * geo.s < 0 || geo.x + x0 * geo.s > view.clientWidth || geo.y + y1 * geo.s < 0 || geo.y + y0 * geo.s > view.clientHeight;
     let t = geo.y + y0 * geo.s - pop.offsetHeight - 8;
-    if (t < 4) t = Math.min(view.clientHeight - pop.offsetHeight - 4, geo.y + y1 * geo.s + 8);
-    pop.style.top = t + 'px';
+    if (t < 4) t = geo.y + y1 * geo.s + 8;
+    pop.style.top = Math.max(4, Math.min(view.clientHeight - pop.offsetHeight - 4, t)) + 'px';
     pop.style.left = Math.max(4, Math.min(view.clientWidth - pop.offsetWidth - 4, geo.x + (x0 + x1) / 2 * geo.s - pop.offsetWidth / 2)) + 'px';
   };
   if (!pic.drag && pic.mode === 'layout' && pic.step === 3 && pic.L.shapes[pic.pick]) {
@@ -17325,7 +17406,7 @@ function picHit(p) {
   return !L.fault && !picCellAt(p) && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? { add: true } : null;
 }
 function picCursor(h) {
-  if (!h || h.fixed) return 'default';
+  if (!h || h.fixed) return pic.zoom ? 'grab' : 'default';
   if (h.add) return 'crosshair';
   if (h.box) {
     const k = h.box;
@@ -17387,6 +17468,7 @@ function picSetCount(k, v) {
   pic.sel = [];
 }
 function picDown(e) {
+  if (e.button === 2) { zoomPan(pic, e, picEl('view')); return; }
   if (!pic || !pic.L || !pic.px || e.button || e.target.closest('#pic-pop') || !picEl('none').hidden) return;
   const p = picPos(e), view = picEl('view');
   if (document.activeElement && document.activeElement !== view && document.activeElement.blur) document.activeElement.blur();
@@ -17394,14 +17476,14 @@ function picDown(e) {
   const start = { x0: p.x, y0: p.y, before: picValues(), undo: picCopy([pic.L, pic.C]) };
   if (pic.mode === 'layout') {
     const h = picHit(p);
-    if (!h || h.fixed) { if (pic.pick >= 0) { pic.pick = -1; picDraw(); } return; }
+    if (!h || h.fixed) { if (pic.pick >= 0) { pic.pick = -1; picDraw(); } zoomPan(pic, e, view); return; }
     pic.drag = { ...h, ...start, b0: { ...picOuter() }, g0: picGrid(), px: pic.L.px.slice() };
     if (h.shape !== undefined) pic.drag.e0 = { ...pic.L.shapes[h.shape] };
     pic.pick = -1;
     if (h.line !== undefined || h.box && h.shape === undefined) pic.said = null;
   } else {
     const n = picCellAt(p);
-    if (!n) { pic.sel = []; picDraw(); return; }
+    if (!n) { pic.sel = []; picDraw(); zoomPan(pic, e, view); return; }
     pic.drag = { ...start, from: n, keep: e.shiftKey ? pic.sel.slice() : [], was: pic.sel.slice(), moved: false };
     pic.sel = picWhole([...pic.drag.keep, n]);
   }
@@ -17410,11 +17492,12 @@ function picDown(e) {
   picDraw();
 }
 function picMove(e) {
+  if (zoomPanTo(pic, e, picDraw)) return;
   if (!pic || !pic.L || !pic.px || !picEl('none').hidden) return;
   const p = picPos(e), { L, A, drag, geo, W, H } = pic, view = picEl('view');
   if (!drag) {
     if (e.target.closest && e.target.closest('#pic-pop')) return;
-    if (pic.mode === 'cells') { view.style.cursor = picCellAt(p) && !pic.oddLists ? 'pointer' : 'default'; return; }
+    if (pic.mode === 'cells') { view.style.cursor = picCellAt(p) && !pic.oddLists ? 'pointer' : pic.zoom ? 'grab' : 'default'; return; }
     const h = picHit(p);
     if (JSON.stringify(h) !== JSON.stringify(pic.hover)) { pic.hover = h; view.style.cursor = picCursor(h); picDraw(); }
     return;
@@ -17507,6 +17590,7 @@ function picMove(e) {
   picSizeTip(p);
 }
 function picUp() {
+  if (zoomPanEnd(pic, picEl('view'))) return;
   if (!pic || !pic.drag) return;
   const d = pic.drag;
   pic.drag = null;
@@ -17526,6 +17610,7 @@ function picUp() {
   picDraw();
 }
 function picCancelDrag() {
+  if (zoomPanEnd(pic, picEl('view'))) return;
   if (!pic || !pic.drag) return;
   [pic.L, pic.C] = pic.drag.undo;
   pic.drag = null;
@@ -17540,7 +17625,7 @@ function picPlace(p) {
 }
 function picMagnify(p, cx, cy, vert, horz, text, on) {
   picPlace(p);
-  const c = picEl('loupe').firstElementChild, g = c.getContext('2d'), z = 5, w = 186 / z, h = 132 / z;
+  const c = picEl('loupe').firstElementChild, g = c.getContext('2d'), z = Math.max(5, pic.geo.s * 1.6), w = 186 / z, h = 132 / z;
   c.style.display = '';
   g.imageSmoothingEnabled = false;
   g.fillStyle = '#444';
@@ -17625,6 +17710,8 @@ picEl('tools').addEventListener('input', e => {
 picEl('pop').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) picAct(b.dataset.act); });
 picEl('view').addEventListener('pointerdown', picDown);
 picEl('view').addEventListener('pointermove', picMove);
+picEl('view').addEventListener('wheel', e => zoomWheel(pic, e, picEl('view'), picDraw), { passive: false });
+picEl('view').addEventListener('contextmenu', e => e.preventDefault());
 picEl('view').addEventListener('pointerup', picUp);
 picEl('view').addEventListener('pointercancel', picCancelDrag);
 picEl('view').addEventListener('pointerleave', () => { if (pic && !pic.drag && pic.hover) { pic.hover = null; picDraw(); } });
@@ -18421,9 +18508,9 @@ function phoDraw() {
   if (!phoOpen || !pho || !pho.photo || phoFault()) { phoEl('pop').hidden = true; return; }
   const view = phoEl('view'), src = pho.step === 1 ? pho.photo.c : pho.flat && pho.flat.c, shot = phoEl('shot');
   if (!src || !view.clientWidth) return;
+  if (pho.shown && (shot.width !== src.width || shot.height !== src.height)) pho.zoom = null;        // another picture
   if (pho.shown !== src || shot.width !== src.width) { shot.width = src.width; shot.height = src.height; shot.getContext('2d').drawImage(src, 0, 0); pho.shown = src; }
-  const s = Math.min((view.clientWidth - 20) / src.width, (view.clientHeight - 20) / src.height);
-  pho.geo = { s, x: (view.clientWidth - src.width * s) / 2, y: (view.clientHeight - src.height * s) / 2 };
+  const { s } = zoomGeo(pho, { x: 0, y: 0, w: src.width, h: src.height }, { l: 10, r: view.clientWidth - 10, t: 10, b: view.clientHeight - 10 });
   Object.assign(shot.style, { left: pho.geo.x + 'px', top: pho.geo.y + 'px', width: src.width * s + 'px', height: src.height * s + 'px' });
   const out = [], line = (a, b, color, w = 2) => { for (const [c, k] of [['#000', w + 2], [color, w]]) out.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${k}" ${c === '#000' ? 'opacity=".55"' : ''}/>`); };
   const dot = (p, color, r = 6) => out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" stroke="#000" stroke-width="1.5"/>`), lit = k => pho.pick === k || pho.hover === k;
@@ -18460,9 +18547,11 @@ function phoPopup() {
     + `<span class="steps"><button type="button" data-act="cover" aria-pressed="${n.cover}" title="Fill it with part of the keyguard">Cover it</button><button type="button" data-act="notch" aria-pressed="${!n.cover}" title="Cut the keyguard back beside it, so a camera or a light sensor can see out">Notch the keyguard</button></span><button type="button" data-act="drop" title="Leave the keyguard’s edge straight here">Remove</button>`;
   pop.hidden = false;
   const p = phoNotchPts(n).map(q => phoFlatPt(...q)), view = phoEl('view'), x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), y0 = Math.min(...p.map(q => q[1])), y1 = Math.max(...p.map(q => q[1]));
+  // Zoomed in, the cut-out can be out of sight, and then so are its buttons.
+  if (x1 < 0 || x0 > view.clientWidth || y1 < 0 || y0 > view.clientHeight) { pop.hidden = true; return; }
   let t = y0 - pop.offsetHeight - 12;
-  if (t < 4) t = Math.min(view.clientHeight - pop.offsetHeight - 4, y1 + 12);
-  pop.style.top = t + 'px';
+  if (t < 4) t = y1 + 12;
+  pop.style.top = Math.max(4, Math.min(view.clientHeight - pop.offsetHeight - 4, t)) + 'px';
   pop.style.left = Math.max(4, Math.min(view.clientWidth - pop.offsetWidth - 4, (x0 + x1 - pop.offsetWidth) / 2)) + 'px';
   if (focus) { const b = pop.querySelector(`[data-act="${focus}"]`); if (b) b.focus(); }
 }
@@ -18498,21 +18587,23 @@ function phoHit(p) {
   return out[k] > -2 && out[k] < 16 ? { key: null, side: k } : null;
 }
 function phoDown(e) {
+  if (e.button === 2) { zoomPan(pho, e, phoEl('view')); return; }
   if (!pho || !pho.geo || e.button || e.target.closest('#pho-pop')) return;
   const p = phoPos(e), h = phoHit(p);
   phoEl('view').focus({ preventScroll: true });
-  if (!h) { pho.pick = null; phoDraw(); return; }
+  if (!h) { pho.pick = null; phoDraw(); zoomPan(pho, e, phoEl('view')); return; }
   pho.pick = h.key;
   pho.drag = { ...h, from: p, moved: false, was: JSON.parse(JSON.stringify([pho.corners, pho.box, pho.notches])) };
   try { phoEl('view').setPointerCapture(e.pointerId); } catch {}
   phoDraw();
 }
 function phoMove(e) {
+  if (zoomPanTo(pho, e, phoDraw)) return;
   if (!pho || !pho.geo) return;
   const p = phoPos(e), d = pho.drag;
   if (!d) {
     const h = phoHit(p), k = h && h.key !== null ? h.key : null, side = h && (h.side || h.key);
-    phoEl('view').style.cursor = !h ? 'default' : pho.step === 1 ? 'move' : pho.step === 3 ? h.side ? 'crosshair' : h.end !== undefined ? 'move' : 'pointer' : side === 'L' || side === 'R' ? 'ew-resize' : 'ns-resize';
+    phoEl('view').style.cursor = !h ? pho.zoom ? 'grab' : 'default' : pho.step === 1 ? 'move' : pho.step === 3 ? h.side ? 'crosshair' : h.end !== undefined ? 'move' : 'pointer' : side === 'L' || side === 'R' ? 'ew-resize' : 'ns-resize';
     if (k !== pho.hover) { pho.hover = k; phoDraw(); }
     return;
   }
@@ -18552,6 +18643,7 @@ function phoMove(e) {
   phoDraw();
 }
 function phoUp() {
+  if (zoomPanEnd(pho, phoEl('view'))) return;
   if (!pho || !pho.drag) return;
   const d = pho.drag;
   pho.drag = null;
@@ -18580,6 +18672,7 @@ function phoChanged() {
   else pho.byHand.notches = true;
 }
 function phoCancelDrag() {
+  if (zoomPanEnd(pho, phoEl('view'))) return;
   if (!pho || !pho.drag) return;
   [pho.corners, pho.box, pho.notches] = pho.drag.was;
   Object.assign(pho, { drag: null, pick: null });
@@ -18588,7 +18681,7 @@ function phoCancelDrag() {
 }
 // `cx`, `cy` in the middle, with a line down it, or across it if `across` is true; neither if null.
 function phoMagnify(p, cx, cy, x, across, text) {
-  const l = phoEl('loupe'), view = phoEl('view'), c = l.firstElementChild, g = c.getContext('2d'), z = 5, w = 186 / z, h = 132 / z;
+  const l = phoEl('loupe'), view = phoEl('view'), c = l.firstElementChild, g = c.getContext('2d'), z = Math.max(5, pho.geo.s * 1.6), w = 186 / z, h = 132 / z;
   if (x !== null) cx = x;
   l.hidden = false;
   l.style.left = (p.vx + 220 > view.clientWidth ? Math.max(4, p.vx - 220) : p.vx + 30) + 'px';
@@ -18656,6 +18749,8 @@ phoEl('view').addEventListener('pointerdown', phoDown);
 // Redrawing removes the line that was pressed, and the browser would then take the keyboard away.
 phoEl('view').addEventListener('mousedown', e => { if (!e.target.closest('#pho-pop')) e.preventDefault(); });
 phoEl('view').addEventListener('pointermove', phoMove);
+phoEl('view').addEventListener('wheel', e => zoomWheel(pho, e, phoEl('view'), phoDraw), { passive: false });
+phoEl('view').addEventListener('contextmenu', e => e.preventDefault());
 phoEl('view').addEventListener('pointerup', phoUp);
 phoEl('view').addEventListener('pointercancel', phoCancelDrag);
 document.getElementById('pho').addEventListener('keydown', phoKey);

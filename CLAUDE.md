@@ -352,6 +352,9 @@ folder and no settings — expect to open the project again.
   LGPL-3.0, downloaded with Ken's OK): keep it in its own unchanged file with its notice, which
   Settings, About links to. Both files are in `sw.js`'s `SHELL`, so it works offline. No service
   worker runs on localhost, so test that part with `sw.js` registered from another page.
+- **Wheel zoom goes to the pointer everywhere (Ken, 29 Dec 2026).** The 3D view: `zoomViewport`,
+  in place of the controls' own wheel (TrackballControls can't zoom to the pointer), at their old
+  speed. The two pictures share `zoomGeo`, `zoomWheel` and `zoomPan`; a new picture tool should too.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Names and sums in Custom Shapes (Ken, 9 Dec 2026, keyguard file v108).** The echo
