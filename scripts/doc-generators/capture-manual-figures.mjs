@@ -18,6 +18,7 @@
 //   node scripts/doc-generators/capture-manual-figures.mjs https://keyguard.volksswitch.org --only um-check.png
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { launch, openSampleProject, settled as settledOn, sleep } from '../lib/sample-project.mjs';
 
@@ -73,10 +74,10 @@ regions['um-screen.png'] = [
   ['4', await box('#console-wrap'), 'br'],
 ];
 
-// ---- Figure 4: the top of the Customizer ----
+// ---- Figure 5: the top of the Customizer ----
 await shot('um-presets.png', pad(await box('#cust-header'), 4));
 
-// ---- Figure 7: the toolbar ----
+// ---- Figure 8: the toolbar ----
 // The strip is too long and thin to read at page width, so the label script joins its two
 // ends and leaves out the empty middle. Record where the ends are.
 // Taken at Advanced: from release 138 the ruler and Styles buttons show only there, and the
@@ -104,7 +105,7 @@ await shot('um-picture.png', await box('#pic'));
 await page.click('#pic-done');
 await settled(1500);
 
-// ---- Figures 5 and 6: Custom Shapes ----
+// ---- Figures 6 and 7: Custom Shapes ----
 await page.click('#openings-btn');
 await sleep(1500);
 await page.selectOption('#oge-shape', 'r');
@@ -125,14 +126,42 @@ const discard = page.locator('button', { hasText: 'Discard' });
 if (await discard.count()) await discard.first().click();
 await settled(1500);
 
-// ---- Figure 8: the Help menu ----
+// ---- Figure 9: the Help menu ----
 await page.click('#help-btn');
 await sleep(400);
 await shot('um-help.png', pad(await box('#help-menu'), 6));
 await page.keyboard.press('Escape');
 await sleep(300);
 
-// ---- Figure 9: Troubleshooting after Check my setup ----
+// ---- Figure 4: Case opening from a photo, at its second step ----
+// After the others, because it changes the design. The "photo" is a drawing, made by
+// draw-case-photo.py, so that nobody's own picture is published.
+if (want('um-photo.png')) {
+  const PHOTO = path.join(OUT, 'case-photo.jpg');
+  if (!fs.existsSync(PHOTO)) execFileSync('python', [path.join(HERE, 'draw-case-photo.py')], { stdio: 'inherit' });
+  const ok = async () => { const b = page.locator('#pho-card [data-ok]'); await sleep(400); if (await b.count()) await b.click(); await sleep(400); };
+  await page.click('#photo-btn');
+  await page.setInputFiles('#pho-file', PHOTO);
+  await page.click('#pho-card [data-v="photo"]');
+  await ok();
+  await page.click('#pho-tools [data-do="box"]');
+  await page.click('#pho-tools [data-do="next"]');
+  await ok();
+  await page.click('#pho-pop button:has-text("Notch")');       // the camera, chosen to begin with
+  await sleep(300);
+  // The home button's cut-out, at the right-hand edge of the opening.
+  const mark = await page.evaluate(() => { const r = [...document.querySelectorAll('#pho-svg path, #pho-svg polygon')].map(e => e.getBoundingClientRect()).filter(r => r.width > 5 && r.width < 60 && r.height < 160).sort((a, b) => b.x - a.x)[0]; return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  if (!mark) throw new Error('the cut-out for the home button is not marked on the photo');
+  await page.mouse.click(mark.x, mark.y);
+  await sleep(300);
+  await page.click('#pho-pop button:has-text("Tab")');
+  await sleep(500);
+  await shot('um-photo.png', await box('#pho'));
+  await page.click('#pho-done');
+  await settled(1500);
+}
+
+// ---- Figure 10: Troubleshooting after Check my setup ----
 await page.click('#settings-btn');
 await sleep(400);
 await page.click('.cat[data-cat="trouble"]');

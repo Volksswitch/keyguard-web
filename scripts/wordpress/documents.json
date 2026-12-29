@@ -8,15 +8,15 @@
       "file": "Keyguard Designer User Manual.docx",
       "title": "User Manual",
       "date": "2026-12-29",
-      "mediaId": 28353,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-User-Manual-1.pdf"
+      "mediaId": 28362,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-User-Manual.pdf"
     },
     {
       "file": "Keyguard Designer Quick Reference Card.docx",
       "title": "Quick Reference Card",
-      "date": "2026-12-28",
-      "mediaId": 28185,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Quick-Reference-Card.pdf"
+      "date": "2026-12-29",
+      "mediaId": 28360,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Keyguard-Designer-Quick-Reference-Card-1.pdf"
     },
     {
       "file": "Keyguard Data Form.docx",
@@ -43,10 +43,10 @@
     {
       "title": "Security Overview (for IT)",
       "url": "https://volksswitch.org/wp-content/uploads/2026/08/SECURITY.pdf",
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "source": "SECURITY.md",
       "replaceInPlace": true,
-      "mediaId": 28171,
+      "mediaId": 28359,
       "mediaTitle": "SECURITY",
       "file": "SECURITY.pdf"
     }

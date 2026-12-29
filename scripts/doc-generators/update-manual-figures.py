@@ -39,7 +39,7 @@ A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 # "Figure 3." -> um-presets.png, read from the generator so the two can't disagree.
 source = open(os.path.join(HERE, 'generate-user-manual.py'), encoding='utf-8').read()
 FILE_FOR = {m.group(2): m.group(1)
-            for m in re.finditer(r"fig\('([^']+)',\s*'(Figure \d+\.)", source)}
+            for m in re.finditer(r"fig\('([^']+)',\s*['\"](Figure \d+\.)", source)}
 
 
 def main(apply):

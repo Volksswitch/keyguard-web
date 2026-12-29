@@ -72,7 +72,8 @@ d.p("Every keyguard starts from four things. The keyguard data form on volksswit
     "you collect them.")
 d.b("**The tablet's model,** such as iPad 9th generation.")
 d.b("**The case, if there is one,** and the height, width and corner radius of its opening, "
-    "in millimeters.")
+    "in millimeters. The app can measure the opening from a photo of the tablet in its case "
+    "(Section 5.6).")
 d.b("**A screenshot of the AAC app,** taken on the tablet itself with the app showing the page "
     "the keyguard is for. Save it as a PNG or JPEG file.")
 d.b("**How the keyguard will attach:** inside the case opening, with microsuction tape, with "
@@ -136,7 +137,7 @@ d.h2('3.5  The screen')
 d.p("The app's window has four parts.")
 fig('um-screen-labeled.png', 'Figure 1. The app with a project open. 1 the 3D view, 2 the toolbar, '
     '3 the Customizer, 4 the Console.', 6.5)
-d.n("**The 3D view** shows the keyguard. Drag to turn it, scroll to zoom and right-drag to slide "
+d.n("**The 3D view** shows the keyguard. Drag to turn it, scroll to zoom in on what you point at and right-drag to slide "
     "it. It redraws about half a second after you change a setting in the Customizer.")
 d.n("**The toolbar** runs along the bottom of the 3D view. Section 9.2 lists its buttons.")
 d.n("**The Customizer** on the right lists the settings that make up the design, with the "
@@ -152,7 +153,7 @@ d.p("This section builds a keyguard for a grid app from start to finish. It uses
 d.h2('4.1  Start from the design default values')
 d.p("When a new project opens, the preset box at the top of the Customizer shows **design default "
     "values**: a 3 by 4 grid keyguard for an iPad 9th generation. These are just a set of defaults, "
-    "not a blank slate. A project with saved designs opens on the first saved design instead; "
+    "not a blank slate. A project with saved designs opens on the first design in the preset list instead; "
     "choose design default values from the preset list to start from them.")
 d.p("Set the **Skill level** below the preset box to **Intermediate**. *Beginner shows fewer "
     "settings, but it also hides the screenshot and the pixel measurements, which this walkthrough uses.*")
@@ -160,7 +161,8 @@ d.h2('4.2  Choose the tablet and the case')
 d.p("Click a section's name to open it. In **Tablet**, choose the tablet model and the "
     "orientation the student uses, portrait or landscape.")
 d.p("In **Tablet Case**, enter the height and width of the case opening and the radius of its "
-    "corners, in millimeters. If the tablet has no case, set **have a case** to *no*.")
+    "corners, in millimeters. If the tablet has no case, set **have a case** to *no*. The app can "
+    "also fill these in from a photo of the tablet in its case (Section 5.6).")
 d.h2("4.3  Describe the app's layout")
 d.p("An AAC app usually has bars across the top of the screen: a status bar, a message bar that "
     "shows what has been said, and a command bar of controls. The keyguard designer needs to know how "
@@ -219,7 +221,8 @@ d.p("The best way to design for a tablet you can't get hold of is to ask someone
 d.n("On the tablet you have, set the AAC app up as the student has it: the same page set, the same "
     "number of buttons, the same settings and the same orientation. Take the screenshot.")
 d.n("In the Customizer, choose the tablet the keyguard will sit on, not the one you have. Use the "
-    "measurements of the student's own case.")
+    "measurements of the student's own case. If someone can send you a photo of the tablet in its case, "
+    "the app can measure the case opening from that (Section 5.6).")
 d.n("Copy the screenshot into your project folder and set **include screenshot** to *yes*. The app sees "
     "that it came from another tablet and asks whether you're designing for a tablet you don't have. "
     "Click **Yes, make a copy that fits**.")
@@ -250,7 +253,7 @@ d.p("The settings come from the keyguard designer file, so a newer version of th
     "add settings not listed here. At the Advanced skill level the Customizer shows these sections:")
 d.table(['Section', 'What it covers'], [
     ['Keyguard Basics', '3D-printed or laser-cut, thickness, built-in print supports, and what to make: '
-     'the keyguard, half of a split keyguard, or a clip'],
+     'the keyguard, half of a split keyguard, a clip, or a case opening test'],
     ['Tablet', 'The tablet model, its orientation, and openings for the home button and camera'],
     ['Tablet Case', 'Whether there is a case, and the size and corners of its opening'],
     ['App Layout in px, App Layout in mm', "The heights of the app's bars, in pixels or millimeters"],
@@ -277,7 +280,7 @@ d.p("The skill level decides how many settings the Customizer shows. Change it w
     "**Skill level** list below the preset box, or in Settings > General.")
 d.b("**Beginner:** the settings for a basic grid keyguard.")
 d.b("**Intermediate:** adds pixel measurements, more grid settings, mounting and split "
-    "keyguards, and the Design on the picture and Custom Shapes buttons.")
+    "keyguards, and the Design on the picture, Case opening from a photo and Custom Shapes buttons.")
 d.b("**Advanced:** every setting, including frames, cell inserts and engraved text, and the "
     "ruler and Styles buttons.")
 d.p("A lower level hides settings without changing them, so a design made at Advanced keeps all "
@@ -340,9 +343,10 @@ d.p("Design on the picture is a quick way to fill in the app's layout. Your scre
     "Customizer for you, with no pixels to measure. It needs a screenshot in the project folder, "
     "and your type of tablet chosen in the Customizer.")
 d.p("At the Intermediate and Advanced skill levels, click the **Design on the picture** button in "
-    "the toolbar, just left of Custom Shapes. The picture covers the 3D view and the Console, and "
+    "the toolbar, just left of the camera button. The picture covers the 3D view and the Console, and "
     "the Customizer stays beside it. Click **Done** to close the picture and see the keyguard in "
-    "3D.")
+    "3D. Roll the mouse wheel to zoom in on what you point at, and drag with the right mouse button to "
+    "move around.")
 d.h3('Suggesting a layout')
 d.p("Click **Suggest a layout**. The app reads your screenshot and fills in a starting layout: "
     "the bars, the rows and columns, merged buttons, padding, and openings for buttons outside "
@@ -379,12 +383,71 @@ d.p("**Undo** takes back one step at a time, and **Start over** clears what you'
 d.p("The picture doesn't show everything. Ridges, supports, bumps and rounded corners made in "
     "Custom Shapes, engraved text, and anything in the openings_and_additions.txt file appear "
     "only in the 3D view.")
+d.h2('5.6  Case opening from a photo')
+d.p("The app can measure the opening in the case, with its corners and cut-outs, from a photo"
+    " of the tablet in its case. It knows the size of the tablet's screen, so the screen is "
+    "its ruler. Choose your type of tablet in the Customizer first.")
+d.p("At the Intermediate and Advanced skill levels, click the **Case opening from a photo** "
+    "button in the toolbar, the camera just left of Custom Shapes. Each change you make on "
+    "the photo goes straight into the Customizer. Click **Done** to close the photo and see "
+    "the keyguard in 3D.")
+d.h3('Taking the photo')
+d.n("Put the tablet in its case, and show a bright, light page on it.")
+d.n("Hold your phone flat, about a foot above the middle of the screen. Leave the flash off, "
+    "and take a photo with the whole case opening in it.")
+d.n("Bring the photo to this computer. Photos from an iPhone or iPad (HEIC) open as they are.")
+d.p("The photo is read on your computer. It isn't sent anywhere, and the app doesn't keep it.")
+d.p("A picture of the case from a store's website works too. If it was squeezed or widened, "
+    "the app stretches it until the screen has the right shape for your tablet, and tells you"
+    " by how much. A store's picture may not match the real case exactly, so print a case "
+    "opening test before you print the keyguard.")
+d.h3('Marking the case opening')
+d.p("Click **Choose a photo…** and pick the photo. If the app asks where the picture came "
+    "from, click the answer that fits. The app straightens the photo and puts a yellow "
+    "rectangle on the edges of the screen.")
+d.n("Slide each side of the rectangle out to the edge of the case opening, where you stop "
+    "seeing the tablet and start seeing the case. Leave out any cut-outs. Or click "
+    "**Suggest**, then check all four sides.")
+d.n("If the case has a built-in screen protector with a stiff plastic border, tick the box "
+    "that says so. That border is thinner than the edge of a molded case, and the app allows "
+    "for the difference.")
+d.n("Click **Next**.")
+d.p("If the rectangle didn't start on the edges of the screen, click **Fix the screen…** and "
+    "drag the red dots to the screen's corners. Zoom in to place a side closely: roll the "
+    "mouse wheel to zoom in on what you point at, and drag with the right mouse button to "
+    "move around.")
+d.p("If a store's picture shows more of the tablet on one side of the opening than on the "
+    "other, the app asks whether the real case is like that. It sets the unequal side of the "
+    "case opening only if you say yes.")
+d.h3('Corners, tabs and notches')
+fig('um-photo.png', "Figure 4. Case opening from a photo, at its second step. The camera's cut-out has a "
+    "notch and the home button's has a tab. The photo here is a drawing.", 4.5)
+d.p("The app suggests the corner radius; **−** and **+** change it. It also marks the "
+    "cut-outs it finds in the case, for a camera or a home button. Click one and choose what "
+    "the keyguard has there:")
+d.b("**Tab:** part of the keyguard fills the cut-out. If the app says the cut-out is for the "
+    "camera or the home button, it also turns off the keyguard's own opening for it.")
+d.b("**Notch:** the keyguard's edge is cut back, so a camera or light sensor can see out.")
+d.b("**Neither:** the keyguard's edge stays straight.")
+d.p("Drag its lines or white dots to change its shape, and click a dot to curve that corner. "
+    "Both sides change together unless you untick **Mirror changes**. If a cut-out isn't "
+    "marked, drag across it, from the yellow line outward.")
+d.p("**Undo** takes back one change at a time, in the photo and in the Customizer. The design"
+    " isn't saved until you click Save preset.")
+d.h3('Trying the size in the case')
+d.p("Before you print the whole keyguard, click **Save a case opening test…**. You get an STL"
+    " file of a thin frame, 1 mm thick and 15 mm wide, the shape of the case opening. Print "
+    "it and lay it in the case. It should drop in without bending and leave no gap. If it "
+    "doesn't fit, move the lines and save it again.")
+d.p("You can make the same frame without a photo. With version 112 or later of the keyguard "
+    "designer file, set generate in Keyguard Basics to **case opening test** and have a case "
+    "to yes, then click STL. Set generate back to keyguard afterwards.")
 
 # =====================================================================
 d.h1('6.  Saving Designs as Presets')
 d.p("A **preset** is a design saved by name, with all its settings. The presets live in one file "
     "in the project folder, named keyguard.json.")
-fig('um-presets.png', 'Figure 4. The top of the Customizer: the project, the preset box and its '
+fig('um-presets.png', 'Figure 5. The top of the Customizer: the project, the preset box and its '
     'buttons, and the skill level.', 4.5)
 d.table(['Control', 'What it does'], [
     ['Preset box and ▾', 'Shows the current preset. Click ▾ for the list, or use the Up and Down '
@@ -405,7 +468,7 @@ d.table(['Control', 'What it does'], [
 d.p("A red asterisk to the right of the preset box means the settings differ from the saved preset. If "
     "you close the tab, refresh the page or leave while it shows, the browser asks **Leave "
     "site?** first. Choose **Cancel** to stay and save your changes.")
-d.p("You can list the presets alphabetically or in the order you made them, in Settings > "
+d.p("You can list the presets alphabetically or in the order you made them, newest first, in Settings > "
     "General.")
 d.p("You can have the app open in two windows or tabs at once, each with its own project. If you "
     "open a project that's already open in another window, the app says so: choose **Go back** to "
@@ -427,7 +490,7 @@ d.p("On the **by eye** tab you work on the keyguard itself. Your screen openings
     "see-through pink shapes, and the 3D view turns to look straight down. To add a shape, "
     "choose it in the list at the top of the tab, then click Add. The pointer then shows a small "
     "picture of the shape, and a click on the keyguard places it. Click Add again, or press Esc, to stop.")
-fig('um-byeye.png', 'Figure 5. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
+fig('um-byeye.png', 'Figure 6. Custom Shapes, by eye tab, with a rectangle selected. Drag the '
     'white handles to resize it and the yellow dot to round its corners.', 6.0)
 d.h3('Adding Shapes')
 d.b("**Rectangle** and **Circle**: after Add, click the keyguard for an opening 10 mm across with its "
@@ -492,7 +555,7 @@ d.p("An opening can be dragged past the edge of the screen, which is how you rea
 d.h2('7.2  The pixels or millimeters tab')
 d.p("This tab lists the same openings as numbers. Use it to type an exact position, or to check "
     "one you placed by eye.")
-fig('um-table.png', 'Figure 6. Custom Shapes, pixels or millimeters tab.', 6.0)
+fig('um-table.png', 'Figure 7. Custom Shapes, pixels or millimeters tab.', 6.0)
 d.b("**Screen openings** are measured in the unit of measure for the screen, pixels or "
     "millimeters, from its starting corner. Both are set in Free-form and Hybrid Keyguard "
     "Openings, and the heading says which. Set them before you type: changing either one later "
@@ -548,14 +611,14 @@ d.p("The app watches the screenshot the same way, so a new screenshot saved over
 d.h1('9.  Looking at the Keyguard')
 d.h2('9.1  Turning, zooming and sliding')
 d.b("**Drag** to turn the keyguard.")
-d.b("**Scroll** to zoom in and out.")
+d.b("**Scroll** to zoom in and out. The view zooms in on what you point at.")
 d.b("**Right-drag** to slide it across the view.")
 d.p("Settings > Viewport sets how dragging turns it. **Free tumble** rolls it in any direction "
     "and is the default. **Guided tumble** adds a ring guide, and double-clicking a point centers "
     "the view on it. **Turntable** spins it around an upright line. The same tab sets how fast it "
     "turns and zooms.")
 d.h2('9.2  The toolbar')
-fig('um-toolbar-compact.png', 'Figure 7. The toolbar. The empty middle of the strip is left out.', 6.5)
+fig('um-toolbar-compact.png', 'Figure 8. The toolbar. The empty middle of the strip is left out.', 6.5)
 d.table(['Button', 'What it does'], [
     ['Render (circular arrow)', 'Redraws the keyguard now. The app redraws on its own after each '
      'change, so you rarely need it.'],
@@ -566,6 +629,8 @@ d.table(['Button', 'What it does'], [
      'its size in Settings > Grid.'],
     ['Design on the picture', 'Sets the bars, the grid and the cells on your screenshot (Section '
      '5.5). Shown at Intermediate and Advanced.'],
+    ['Case opening from a photo (camera)', 'Measures the opening in the case from a picture of it '
+     '(Section 5.6). Shown at Intermediate and Advanced.'],
     ['Custom Shapes', 'Opens Custom Shapes (Section 7). Shown at Intermediate and Advanced.'],
     ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3). Shown at Advanced.'],
     ['Styles', 'Applies a saved style to the design (Section 5.4). Shown at Advanced.'],
@@ -609,6 +674,9 @@ d.p("For a split keyguard, "
     "the second half and export again. If the keyguard turns gray, the split line is outside it, so "
     "nothing would be split: change split line location to a number in the range the message gives, "
     "or to 0.")
+d.p("To check your case measurements before you print a keyguard, set generate to **case opening "
+    "test** and click STL. You get a thin frame the shape of the case opening, to print and try in "
+    "the case (Section 5.6).")
 
 # =====================================================================
 d.h1('11.  Sharing a Design')
@@ -637,15 +705,15 @@ d.table(['Tab', "What's on it"], [
     ['Colors', 'Light or dark panels, the keyguard\'s color, and the 3D view\'s background.'],
     ['Troubleshooting', 'Check my setup, Report a problem, recent problems and Reload the app '
      '(Section 13).'],
-    ['About', "The app's release number, your keyguard designer file's version, the license and "
-     'Reload the app.'],
+    ['About', "The app's release number, your keyguard designer file's version, recent changes, the "
+     'licenses and Reload the app.'],
 ], [1.6, 4.9], size=10)
 
 # =====================================================================
 d.h1('13.  Getting Help')
 d.h2('13.1  The Help menu')
 d.p("The **?** button beside the gear opens the Help menu.")
-fig('um-help.png', 'Figure 8. The Help menu.', 3.0)
+fig('um-help.png', 'Figure 9. The Help menu.', 3.0)
 d.b("**Web app guide, How-to pages, How-to videos, Documents** and **Known issues** open "
     "pages on volksswitch.org in a new tab.")
 d.b("**Custom Shapes moves:** a list of every move, built into the app.")
@@ -659,7 +727,7 @@ d.p("In Settings > Troubleshooting, **Check my setup** checks what the app needs
     "whether the 3D view works. "
     "Each result says what to do about anything that's wrong, including when it's one for your "
     "IT department.")
-fig('um-check.png', 'Figure 9. The Troubleshooting tab after Check my setup.', 5.5)
+fig('um-check.png', 'Figure 10. The Troubleshooting tab after Check my setup.', 5.5)
 d.h2('13.3  Report a problem')
 d.p("Write a line about what happened. The app adds what Volksswitch needs to see the problem: "
     "the app's release, your keyguard designer file's version, your browser and your design's "
@@ -716,6 +784,9 @@ d.table(['What you see', 'What to do'], [
      'install any waiting updates.'],
     ['The keyguard looks wrong', 'Read the Console. It usually names a setting that is out of '
      'range, or a line in the openings-and-additions file the designer couldn\'t read.'],
+    ["The keyguard doesn't fit the case opening", 'Print a case opening test and try it in the case '
+     '(Section 5.6). Correct the height, width and corner radius in Tablet Case until it drops in '
+     'without bending and leaves no gap.'],
     ['The keyguard is a solid plate, with no openings', 'A bar height is probably wrong: in App Layout '
      'in px, a number left at 0 can make every opening disappear. A message in the 3D view names the '
      'numbers and offers to fill them in.'],
@@ -770,6 +841,8 @@ for term, text in (
     ('Bar', "A strip across the top or bottom of an AAC app: the status bar, a message bar that "
             "shows what has been said, or a command bar of controls."),
     ('Case opening', 'The window in a tablet case that the screen shows through.'),
+    ('Case opening test', 'A thin frame the shape of the case opening, printed to check the case '
+     'measurements.'),
     ('Cell', 'One opening in a keyguard, over one button of the app.'),
     ('Console', 'The record of what the app is doing, below the 3D view.'),
     ('Custom Shapes', "Openings a grid can't make, placed by eye or by typing their positions."),

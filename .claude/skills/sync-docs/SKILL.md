@@ -34,7 +34,8 @@ step backs a document up to `Documents/Doc Backups/` before changing it.
    pre-bumped to one nobody has yet; 3 Dec 2026),
    `python scripts/doc-generators/label-manual-figures.py`,
    `python scripts/doc-generators/update-manual-figures.py --apply` (each picture found by
-   its caption). The first needs the `kgweb-live` preview server running on port 8077.
+   its caption). The photo in the figure of Case opening from a photo is a drawing, made by
+   `scripts/doc-generators/draw-case-photo.py`, so that nobody's own photo is published. The first needs the `kgweb-live` preview server running on port 8077.
 3. **Video links:** `python scripts/video/add-manual-links.py --apply` (a new video needs its
    section in that script's list first).
 4. Put today's date in the "Last updated" line of each document that changed (for the

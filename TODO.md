@@ -32,11 +32,13 @@ quietly waits forever.
   real case. One squeezed to be taller than wide is taken for a photo on its side: Fix the screen,
   Turn the photo, Straighten puts it right.
 - **Only one case tried.** It needs more cases, and a case opening test printed and tried in a case.
-- **Still to write, now that it is released:** a User Manual section, a Quick Reference Card entry and a how-to video.
-- **In the same documents:** "case opening test" in the Generate list (keyguard file v112), and
-  Creation order now newest first (the manual says "in the order you made them").
-- **Why not now:** the documents and videos wait for "sync docs" and "sync videos"; the rest needs
-  real cases, photos and prints.
+- **Still to make:** a how-to video. The User Manual (Section 5.6) and the Quick Reference Card
+  cover it since 29 Dec 2026. The video's link goes in the manual through `MAP` in
+  `scripts/video/add-manual-links.py`, beside `5.5  Design on the picture`.
+- **In the other videos:** the camera button now shows in the toolbar, and the wheel zooms to the
+  pointer; "sync videos" re-makes them.
+- **Why not now:** Ken left the videos for later (29 Dec 2026); the rest needs real cases, photos
+  and prints.
 
 ### Design on the picture: what it doesn't do yet
 - **Raised:** 2026-12-28. The tool itself went out in release 149 (Set the

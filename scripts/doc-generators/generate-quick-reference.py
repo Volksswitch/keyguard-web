@@ -18,7 +18,7 @@ from kg_docstyle import DOCUMENTS, KgDoc, NAVY, GREY  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     DOCUMENTS, 'Keyguard Designer Quick Reference Card.docx')
-UPDATED = 'December 28, 2026'
+UPDATED = 'December 29, 2026'
 W = [1.6, 5.7]          # two-column tables across the 7.3-inch measure
 
 d = KgDoc(footer='Keyguard Designer Quick Reference', body_pt=10, margin=0.6)
@@ -28,14 +28,16 @@ d.centered(f'keyguard.volksswitch.org  |  Chrome or Edge on Windows, Chromebook 
 
 # ============================== side 1 ==============================
 d.h1('From measuring to printing')
-d.n("**Measure.** Note the tablet model and the case opening's height, width and corner radius "
-    "in millimeters. Take a screenshot of the AAC app on the tablet and save it as PNG or JPEG.")
+d.n("**Measure.** Note the tablet model and the case opening's height, width and corner "
+    "radius in mm, or take a photo of the tablet in its case. Take a screenshot of the AAC "
+    "app on the tablet, as PNG or JPEG.")
 d.n("**Open a project folder.** Click **Open Project…**, choose a folder and allow access. An "
     "empty folder is set up for you when you click **Set it up**. Copy the screenshot into it.")
-d.n("**Set up the design.** Set **Skill level** to Intermediate, and fill in Tablet and Tablet Case. "
-    "Click **Design on the picture**, then **Suggest a layout**. Correct the bars, grid and openings "
-    "on your screenshot, and use **Change cells** to cover, merge or ridge cells. Click **Done**. Or "
-    "type the numbers in App Layout, Bar Info and Grid Info.")
+d.n("**Set up the design.** Set **Skill level** to Intermediate, and fill in Tablet and "
+    "Tablet Case; the camera button measures the case from a photo. Click **Design on the "
+    "picture**, then **Suggest a layout**, and correct it on your screenshot. **Change "
+    "cells** covers, merges or ridges cells. Or type the numbers in App Layout, Bar Info and "
+    "Grid Info.")
 d.n("**Check it.** In Special Actions and Settings, set **include screenshot** to *yes*, then "
     "click the **Top** view button. Each opening should sit over its button.")
 d.n("**Save it.** Click **+** beside the preset box, type a name and press Enter. After that, "
@@ -55,7 +57,7 @@ d.table(['Control', 'What it does'], [
 
 d.h1('Looking at the keyguard')
 d.table(['Do this', 'To'], [
-    ['Drag, scroll, right-drag', 'Turn the keyguard, zoom, slide it across the view.'],
+    ['Drag, scroll, right-drag', 'Turn the keyguard, zoom in on what you point at, slide it across the view.'],
     ['View All, cube buttons', 'Fit it in the view; look from the top, bottom, front, back, left '
      'or right.'],
     ['Show Axes, Show grid', "Show the x, y and z directions; show your printer's build plate "
@@ -113,7 +115,8 @@ d.p("The **pixels or millimeters** tab lists the same openings as numbers, plus 
 
 d.h1('Exports')
 d.table(['Button', 'Gives you'], [
-    ['STL', 'A 3D file for your slicer, made in seconds.'],
+    ['STL', 'A 3D file for your slicer. To check the case size first, set generate to case '
+     'opening test.'],
     ['SVG', 'A flat drawing for a laser cutter. Set the type of keyguard to Laser-Cut first.'],
     ['PNG', 'A picture of the 3D view.'],
 ], W, size=9)
