@@ -269,8 +269,9 @@ folder and no settings — expect to open the project again.
   off-the-shelf openscad-wasm build has lib3mf compiled in.
 - **License notices (29 Dec 2026):** `openscad-wasm/` (npm `openscad-wasm` 0.0.4, OpenSCAD
   2025.07.18, GPL) and `vendor/libheif/` (LGPL) each hold a `README.txt` and `LICENSE.txt`,
-  linked from Settings, About. Replacing either library means updating its README's version and
-  source in the same change; never remove the four files or the links.
+  and `vendor/three/` (Three.js 170 and fflate 0.8.2, MIT) a `LICENSE.txt`, all linked from
+  Settings, About. Replacing a library means updating its notice's version and source in the
+  same change; never remove these files or the links.
 - **Fresh WASM instance per render:** `createOpenSCAD`'s `callMain` triggers
   `exitJS()`, tearing down the runtime. Each render must create a new instance.
 - **Cell-floor workaround:** `doRender()` injects `-D fudge=0.05 -D ff=0.05` *after*

@@ -12,6 +12,7 @@ without warranty of any kind.
 
 This dedication covers the author's own work. The libraries this app includes
 keep their own licenses. Among them, openscad-wasm is under the GNU General
-Public License, version 3 (see openscad-wasm/README.txt), and vendor/libheif is
+Public License, version 3 (see openscad-wasm/README.txt), vendor/libheif is
 under the GNU Lesser General Public License, version 3 (see
-vendor/libheif/README.txt).
+vendor/libheif/README.txt), and vendor/three is under the MIT License (see
+vendor/three/LICENSE.txt).

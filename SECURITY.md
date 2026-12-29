@@ -59,7 +59,8 @@ they carry nothing but the request itself.
   - **OpenSCAD compiled to WebAssembly** — the parametric CAD engine that turns a
     keyguard design into a 3D model. It is under the GNU General Public License; its
     notice, license and source addresses are in `openscad-wasm/`.
-  - **Three.js** — renders the 3D preview in the browser.
+  - **Three.js** — renders the 3D preview in the browser. It is under the MIT License;
+    the text is in `vendor/three/`.
   - **libheif compiled to WebAssembly** — opens iPhone and iPad photos (HEIC), which
     Chrome and Edge can't on Windows. It is loaded only when the clinician chooses such
     a photo. It is an unchanged copy from the npm package `libheif-js`, version 1.23.7,

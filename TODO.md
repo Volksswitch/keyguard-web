@@ -45,17 +45,13 @@ quietly waits forever.
   cases, which trims the ends of an open bar. They are in the 3D view as always.
 - **Why not now:** it waits for Ken to use it.
 
-### License text for Three.js, and a copy of OpenSCAD's source
-- **Raised:** 2026-12-29, while adding OpenSCAD's license notice (done: Settings, About, and
-  `openscad-wasm/README.txt` and `LICENSE.txt`).
-- **Three.js** (`vendor/three/`, with fflate inside it) is under the MIT license, which asks for
-  its short text to go with every copy. Only its name is there now, in the first lines of
-  `three.module.min.js`. Wanted: its license file beside it and a line in Settings, About.
-- **OpenSCAD's source:** the notice points to OpenSCAD's own pages. The license keeps Volksswitch
+### A copy of OpenSCAD's source
+- **Raised:** 2026-12-29, while adding the license notices (done: Settings, About, and the files
+  beside each library).
+- **Wanted:** a copy of the source kept by Volksswitch. The notice points to OpenSCAD's own pages. The license keeps Volksswitch
   responsible for the source being available as long as the app includes OpenSCAD, so keeping a
   copy of the matching source is safer than relying on those pages.
-- **Why not now:** Ken asked for the OpenSCAD notice; these need Ken's go-ahead, and the second
-  needs a download.
+- **Why not now:** it needs Ken's go-ahead and a download.
 
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard
