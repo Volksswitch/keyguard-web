@@ -326,8 +326,11 @@ folder and no settings — expect to open the project again.
   the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
   together. Checked against the finished mesh of the ready-to-print designs.
 - **Case opening from a photo (Ken, 29 Dec 2026, a trial, unreleased)** is the `pho…` code: the
-  tablet's screen is the ruler, and its four edges also undo the tilt. **Ken's rules:** the user
-  moves the lines (black screen protectors hide the edge), the app only suggests; never ask for the
+  tablet's screen is the ruler, and the photo is stretched until its screen is a true rectangle.
+  **Ken's rules:** the user works with **one plain rectangle**, starting on the screen's edges, and
+  slides its sides out to the case (no tilting lines, no dots on them: "too complex"); Suggest is a
+  button; the screen's four corner dots come up only when the app can't find the screen, or from
+  Fix the screen; she judges the edge (black screen protectors hide it); never ask for the
   opening to be measured with a tool; the photo is taken from about a foot. The case's edge stands
   above the screen, so it looks bigger than it is (about 4 mm at a foot): Ken's checkbox says which
   height to allow for, 5 mm for a molded case or 1 mm for a screen protector with a stiff border.

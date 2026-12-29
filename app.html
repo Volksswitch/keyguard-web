@@ -2291,7 +2291,7 @@ const RELEASE_NOTES = {
     "Only the chosen mounting method's settings are shown. The Customizer used to list the details of every method your skill level offers, such as Shelf Info and Slide-in Tabs Info, even with no mounting method chosen. Now you see only the section that goes with your choice. The others keep their settings, so switching back is one change. Clip-on Straps Info is also there while you make the clips, and Posts Info when posts hold a keyguard in its frame."
   ],
   "150": [
-    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It suggests where the edges are, and you drag any line that isn't right. If the photo was taken at a slight angle, that is allowed for. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert.",
+    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert.",
     "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. Click a cut-out to leave it open or to cover it with part of the keyguard. One click then fills in the Customizer, and Undo takes it back.",
     "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard."
   ]
@@ -17653,11 +17653,14 @@ document.getElementById('pic').addEventListener('keydown', e => {
 // ===== Case opening from a photo =====
 // (A trial, Ken, 29 Dec 2026.) A photo of the tablet in its case, taken from about a foot
 // above it, gives the size of the case opening, its corner radius and its cut-outs. The
-// tablet's screen is the ruler: its size is known, and once its four edges are marked the
-// photo can be laid flat, however it was tilted.
+// tablet's screen is the ruler: its size and shape are known, so the photo is stretched until
+// its screen is a true rectangle, however the phone was tilted.
 //
-// The user marks the edges (Ken: only she can tell the tablet from the case, above all with
-// black screen protectors). The app only suggests where they are.
+// What the user works with is one plain rectangle (Ken, 29 Dec 2026: four lines with two dots
+// each looked too complex). It starts on the edges of the screen and she slides its sides out
+// to the case, because only she can tell the tablet from the case, above all with black screen
+// protectors. The app moves the sides only when asked to, with Suggest. Four dots, one on each
+// corner of the screen, come up only when the app can't find the screen, or she asks for them.
 //
 // The edge of the opening is nearer the phone than the screen is, so it looks bigger than it
 // is: by 4 mm on a 238 mm opening from a foot away (Ken's case and measuring tool, 29 Dec
@@ -17671,10 +17674,10 @@ document.getElementById('pic').addEventListener('keydown', e => {
 // take it for a screenshot.
 //
 // Two flat measures are used. "Flat" is millimeters on the screen's own level from its top
-// left, as the photo is drawn in steps 2 and 3. "True" is flat put right for the edge's height.
+// left, as the straightened photo is drawn. "True" is flat put right for the edge's height.
 var pho = null;            // what is known about the photo, kept while the project is open
 var phoOpen = false;
-var PHO_STEPS = ['Screen edges', 'Case opening', 'Corners and cut-outs'];
+var PHO_STEPS = { 2: 'Case opening', 3: 'Corners and cut-outs' };   // 1 is marking the screen's corners, when that is needed
 var PHO_SIDES = { L: 'left', R: 'right', T: 'top', B: 'bottom' };
 var PHO_EDGE = { soft: 5, hard: 1 };   // height of the opening's edge above the screen, mm
 var PHO_SCALE = 6, PHO_RIM = 32;       // the flat picture: pixels per mm, and mm shown around the screen
@@ -17703,13 +17706,17 @@ function phoView(from, to) {
   return s && [...s, 1];
 }
 function phoThrough(g, x, y) { const d = g[6] * x + g[7] * y + g[8]; return [(g[0] * x + g[1] * y + g[2]) / d, (g[3] * x + g[4] * y + g[5]) / d]; }
-// Where a side line (across: T, B; down: L, R) meets another. Each is two points.
+// Where two lines meet, each given by two of its points.
 function phoMeet([a, b], [c, d]) {
   const x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = d[0] - c[0], y2 = d[1] - c[1], k = x1 * y2 - y1 * x2;
   const t = ((c[0] - a[0]) * y2 - (c[1] - a[1]) * x2) / k;
   return [a[0] + x1 * t, a[1] + y1 * t];
 }
-function phoCorners() { const l = pho.lines; return [phoMeet(l.L, l.T), phoMeet(l.R, l.T), phoMeet(l.R, l.B), phoMeet(l.L, l.B)]; }
+// The screen's shape as marked: how wide for its height, against the tablet's own. 1 is right.
+function phoShape(c) {
+  const scr = phoScreen(), side = (i, j) => Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1]);
+  return (side(0, 1) + side(2, 3)) / (side(1, 2) + side(3, 0)) / (scr.w / scr.h);
+}
 // A straight line v = m + n * u through points that may include strays.
 function phoFit(pts) {
   let keep = pts, best = null;
@@ -17809,11 +17816,12 @@ async function phoTake(file) {
   g.imageSmoothingQuality = 'high';
   g.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
-  pho = { project: p, step: 1, photo: null, lines: null, flat: null, box: null, hard: !!(pho && pho.hard), inches: 12, radius: null, notches: null,
-    byHand: { lines: false, box: false, radius: false, notches: false, inches: false }, pick: null, drag: null, hover: null, geo: null, said: null,
+  pho = { project: p, step: 1, photo: null, corners: null, flat: null, box: null, hard: !!(pho && pho.hard), inches: 12, radius: null, notches: null,
+    byHand: { corners: false, box: false, radius: false, notches: false, inches: false }, pick: null, drag: null, hover: null, geo: null, said: null,
     focal: whole ? lens.mm * Math.hypot(c.width, c.height) / 43.27 : null, sw: 0, sh: 0 };
   phoSetPhoto(c);
-  phoFindScreen(true);
+  phoStep(phoFindScreen() ? 2 : 1);
+  if (pho.step === 1) phoCantFind();
   phoSync();
 }
 function phoSetPhoto(c) {
@@ -17826,40 +17834,87 @@ function phoTurn() {
   c.width = o.height; c.height = o.width;
   g.translate(0, c.height); g.rotate(-Math.PI / 2); g.drawImage(o, 0, 0);
   phoSetPhoto(c);
+  if (pho.corners) pho.corners = [1, 2, 3, 0].map(i => [pho.corners[i][1], o.width - pho.corners[i][0]]);
+}
+// The photo the other way up, with the rectangle where it was on the case.
+function phoUpend() {
+  const b = pho.box, was = pho.byHand;
+  phoTurn(); phoTurn();
+  if (b) pho.box = { L: pho.sw - b.R, R: pho.sw - b.L, T: pho.sh - b.B, B: pho.sh - b.T };
+  pho.notches = null; was.notches = false; pho.edge = null; pho.pick = null; pho.said = null;
+  phoStep(pho.step);
 }
 // The tablet's screen in mm, the way round the design is.
 function phoScreen() { const d = project && project.dims; return d && d.swm > 0 && d.shm > 0 ? { w: d.swm, h: d.shm } : null; }
 
 // ----- Finding the screen: the largest lit patch that isn't cut off by the photo's edge -----
-function phoFindScreen(turn) {
-  const scr = phoScreen(), quad = phoLitPatch();
-  pho.byHand.lines = false; pho.pick = null;
-  if (quad && turn && scr) {
-    const c = quad.corners, across = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]), down = Math.hypot(c[3][0] - c[0][0], c[3][1] - c[0][1]);
-    if ((across > down) !== (scr.w > scr.h)) { phoTurn(); phoFindScreen(false); return; }
-  }
-  const { w, h } = pho.photo;
-  if (quad) pho.lines = quad.lines;
-  else pho.lines = { L: [[w * .2, h * .35], [w * .2, h * .65]], R: [[w * .8, h * .35], [w * .8, h * .65]], T: [[w * .35, h * .2], [w * .65, h * .2]], B: [[w * .35, h * .8], [w * .65, h * .8]] };
-  pho.said = quad ? null : { bad: true, text: '<b>The screen couldn’t be picked out of this photo.</b> Drag the four red lines onto the edges of the lit screen. The app can find a bright screen with a light page on it, if all four corners are in the photo.' };
+function phoFindScreen() {
+  const quad = phoLitPatch(), { w, h } = pho.photo;
+  pho.byHand.corners = false; pho.pick = null;
+  pho.corners = quad || [[w * .2, h * .2], [w * .8, h * .2], [w * .8, h * .8], [w * .2, h * .8]];
+  if (quad && Math.abs(Math.log(phoShape(quad))) > Math.abs(Math.log(phoShape([1, 2, 3, 0].map(i => quad[i]))))) phoTurn();     // it is on its side
   phoForget();
+  return !!quad;
+}
+function phoCantFind() {
+  pho.said = { bad: true, text: '<b>The app can’t find the tablet’s screen in this photo.</b> Drag each red dot to a corner of the screen, so that the red lines lie along its sides. Then choose Straighten.' };
 }
 // The edges of the screen have moved, so whatever was suggested from them is out of date.
 function phoForget() {
-  pho.flat = null;
-  if (!pho.byHand.box) pho.box = null;
+  pho.flat = pho.edge = null;
+  if (!pho.byHand.box) { pho.box = null; pho.set = false; }
   if (!pho.byHand.radius) pho.radius = null;
   if (!pho.byHand.notches) pho.notches = null;
 }
+// The lit patches at several brightnesses, as a gray picture and by the strongest color (a deep
+// blue page is dark as gray), are each tightened onto their edges; the one with the straightest
+// edges and the shape of this tablet's screen is it. Its corners, or null.
 function phoLitPatch() {
-  const { w, h, px } = pho.photo, q = Math.max(1, Math.round(Math.max(w, h) / 420)), mw = Math.floor(w / q), mh = Math.floor(h / q);
-  const lum = new Uint8Array(mw * mh), hist = new Float64Array(256);
+  const { w, h, px } = pho.photo, q = Math.max(1, Math.round(Math.max(w, h) / 420)), mw = Math.floor(w / q), mh = Math.floor(h / q), size = mw * mh;
+  const gray = new Uint8Array(size), top = new Uint8Array(size);
   for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
-    let s = 0;
-    for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) { const a = ((y * q + j) * w + x * q + i) * 4; s += px[a] + px[a + 1] + px[a + 2]; }
-    hist[lum[y * mw + x] = Math.floor(s / (3 * q * q))]++;
+    const s = [0, 0, 0];
+    for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) { const a = ((y * q + j) * w + x * q + i) * 4; s[0] += px[a]; s[1] += px[a + 1]; s[2] += px[a + 2]; }
+    gray[y * mw + x] = Math.floor((s[0] + s[1] + s[2]) / (3 * q * q)); top[y * mw + x] = Math.floor(Math.max(...s) / (q * q));
   }
-  // The brightness that best splits the photo in two.
+  let best = null;
+  const tried = [];
+  for (const [lum, cuts] of [[gray, [phoSplit(gray), 60, 90, 120]], [top, [phoSplit(top), 50, 80, 110, 150]]]) for (const cut of cuts) {
+    const seen = new Uint8Array(size);
+    for (let s = 0; s < size; s++) {
+      if (seen[s] || lum[s] <= cut) continue;
+      const todo = [s]; seen[s] = 1;
+      let x0 = mw, x1 = 0, y0 = mh, y1 = 0, n = 0;
+      const far = [1e9, -1e9, -1e9, 1e9], c = [0, 0, 0, 0];             // its corners: top left, top right, bottom right, bottom left
+      while (todo.length) {
+        const a = todo.pop(), x = a % mw, y = (a - x) / mw; n++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x + y < far[0]) { far[0] = x + y; c[0] = a; } if (x - y > far[1]) { far[1] = x - y; c[1] = a; }
+        if (x + y > far[2]) { far[2] = x + y; c[2] = a; } if (x - y < far[3]) { far[3] = x - y; c[3] = a; }
+        if (x > 0 && !seen[a - 1] && lum[a - 1] > cut) { seen[a - 1] = 1; todo.push(a - 1); }
+        if (x < mw - 1 && !seen[a + 1] && lum[a + 1] > cut) { seen[a + 1] = 1; todo.push(a + 1); }
+        if (y > 0 && !seen[a - mw] && lum[a - mw] > cut) { seen[a - mw] = 1; todo.push(a - mw); }
+        if (y < mh - 1 && !seen[a + mw] && lum[a + mw] > cut) { seen[a + mw] = 1; todo.push(a + mw); }
+      }
+      const area = (x1 - x0) * (y1 - y0);
+      if (x0 < 1 || y0 < 1 || x1 > mw - 2 || y1 > mh - 2 || area < size * .08 || n < area * .4) continue;
+      const from = c.map(a => [(a % mw + .5) * q, (Math.floor(a / mw) + .5) * q]);
+      if (tried.some(o => o.every((p, i) => Math.hypot(p[0] - from[i][0], p[1] - from[i][1]) < 1.5 * q))) continue;
+      tried.push(from);
+      let fit = phoTighten(from, .05);
+      if (fit) fit = phoTighten(fit.corners, .02);
+      if (fit) fit = phoTighten(fit.corners, .012);
+      if (!fit) continue;
+      const off = Math.min(...[fit.corners, [1, 2, 3, 0].map(i => fit.corners[i])].map(k => Math.abs(Math.log(phoShape(k))))), mark = fit.sure - Math.min(1, off * 5);
+      if (!best || mark > best.mark) best = { mark, corners: fit.corners };
+    }
+  }
+  return best && best.corners;
+}
+// The brightness that best splits a picture in two.
+function phoSplit(lum) {
+  const hist = new Float64Array(256);
+  for (const v of lum) hist[v]++;
   let all = 0, low = 0, n = 0, cut = 128, most = -1;
   for (let i = 0; i < 256; i++) all += i * hist[i];
   for (let i = 0; i < 256; i++) {
@@ -17868,50 +17923,46 @@ function phoLitPatch() {
     const s = (all * n / lum.length - low) ** 2 / (n * (lum.length - n));
     if (s > most) { most = s; cut = i; }
   }
-  const seen = new Uint8Array(lum.length);
-  let best = null;
-  for (let s = 0; s < lum.length; s++) {
-    if (seen[s] || lum[s] <= cut) continue;
-    const todo = [s], in_ = []; seen[s] = 1;
-    let x0 = mw, x1 = 0, y0 = mh, y1 = 0;
-    while (todo.length) {
-      const a = todo.pop(), x = a % mw, y = (a - x) / mw; in_.push(a);
-      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      for (const [b, ok] of [[a - 1, x > 0], [a + 1, x < mw - 1], [a - mw, y > 0], [a + mw, y < mh - 1]]) if (ok && !seen[b] && lum[b] > cut) { seen[b] = 1; todo.push(b); }
+  return cut;
+}
+// Moves four rough corners onto the edges of the screen. Along each side, at 70 places, the edge
+// is where the light falls halfway to the dark of the tablet's border; the side is the line
+// through most of them, so dark things on the screen don't pull it in. `reach` is how far to
+// look, as a share of the side. Null unless all four sides are clear.
+function phoTighten(c, reach) {
+  const { w, h, px } = pho.photo, lines = [], mid = [0, 1].map(k => (c[0][k] + c[1][k] + c[2][k] + c[3][k]) / 4);
+  const one = (x, y) => { const a = (y * w + x) * 4; return Math.max(px[a], px[a + 1], px[a + 2]); };
+  const at = (x, y) => {                                              // between pixels
+    x = Math.max(0, Math.min(w - 1.001, x - .5)); y = Math.max(0, Math.min(h - 1.001, y - .5));
+    const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j;
+    return (one(i, j) * (1 - f) + one(i + 1, j) * f) * (1 - g) + (one(i, j + 1) * (1 - f) + one(i + 1, j + 1) * f) * g;
+  };
+  let sure = 1;
+  for (let i = 0; i < 4; i++) {
+    const a = c[i], b = c[(i + 1) % 4], len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    let n = [t[1], -t[0]];                                            // outward
+    if ((mid[0] - a[0]) * n[0] + (mid[1] - a[1]) * n[1] > 0) n = [-n[0], -n[1]];
+    const far = Math.max(6, Math.round(len * reach)), pts = [];
+    for (let k = 0; k < 70; k++) {
+      const s = len * (.1 + .8 * k / 69), p = [];
+      for (let o = -far; o <= far; o++) { let v = 0; for (let j = -2; j <= 2; j++) v += at(a[0] + t[0] * (s + j) + n[0] * o, a[1] + t[1] * (s + j) + n[1] * o); p.push(v / 5); }
+      const lit = phoMedian(p.slice(0, Math.max(3, Math.floor(far * .6)))), dark = Math.min(...p.slice(Math.floor(far * .6))), half = (lit + dark) / 2;
+      if (lit - dark < 35) continue;
+      const m = p.findIndex((v, j) => j > 0 && v < half && p[j - 1] >= half && p.slice(j, j + 3).every(z => z < half));
+      if (m > 0) pts.push([s, m - 1 + (p[m - 1] - half) / (p[m - 1] - p[m]) - far]);
     }
-    const area = (x1 - x0) * (y1 - y0);
-    if (x0 < 1 || y0 < 1 || x1 > mw - 2 || y1 > mh - 2 || area < lum.length * .08 || in_.length < area * .5) continue;
-    if (!best || area > best.area) best = { area, in_, x0, x1, y0, y1 };
+    const f = pts.length > 25 ? phoFit(pts) : null, share = f ? f.share * pts.length / 70 : 0;
+    if (share < .35) return null;
+    sure = Math.min(sure, share);
+    lines.push([0, len].map(s => { const o = f.m + f.n * s; return [a[0] + t[0] * s + n[0] * o, a[1] + t[1] * s + n[1] * o]; }));
   }
-  if (!best) return null;
-  const row = new Map(), col = new Map(), wide = (m, k, v) => { const e = m.get(k); if (!e) m.set(k, [v, v]); else { if (v < e[0]) e[0] = v; if (v > e[1]) e[1] = v; } };
-  for (const a of best.in_) { const x = a % mw, y = (a - x) / mw; wide(row, y, x); wide(col, x, y); }
-  const at = (x, y) => { const a = (Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))) * 4; return px[a] + px[a + 1] + px[a + 2]; };
-  // Each edge again at full size: halfway between the lit side and the dark side.
-  const fine = (k, v, down, sign) => {
-    const see = i => { let s = 0; for (let j = -2; j <= 2; j++) s += down ? at(v + i, k + j) : at(k + j, v + i); return s; };
-    const r = 3 * q, p = []; for (let i = -r; i <= r; i++) p.push(see(i * sign));      // from outside in
-    const lo = Math.min(...p), t = (lo + Math.max(...p)) / 2;
-    for (let i = p.indexOf(lo); i < p.length - 1; i++) if (p[i] < t && p[i + 1] >= t) return v + sign * (i - r + (t - p[i]) / (p[i + 1] - p[i]));
-    return v;
-  };
-  const side = (m, a, b, end, down) => {
-    const pts = [], lo = a + (b - a) * .15, hi = b - (b - a) * .15;
-    for (const [k, e] of m) if (k >= lo && k <= hi) { const kk = k * q + (q >> 1); pts.push([kk, fine(kk, e[end] * q + (q >> 1), down, end ? -1 : 1) + .5]); }
-    const f = pts.length > 20 ? phoFit(pts) : null;
-    if (!f || f.share < .5) return null;
-    const u0 = (a + (b - a) * .25) * q, u1 = (a + (b - a) * .75) * q, v = u => f.m + f.n * u;
-    return down ? [[v(u0), u0], [v(u1), u1]] : [[u0, v(u0)], [u1, v(u1)]];
-  };
-  const l = { L: side(row, best.y0, best.y1, 0, true), R: side(row, best.y0, best.y1, 1, true), T: side(col, best.x0, best.x1, 0, false), B: side(col, best.x0, best.x1, 1, false) };
-  if (Object.values(l).includes(null)) return null;
-  return { lines: l, corners: [phoMeet(l.L, l.T), phoMeet(l.R, l.T), phoMeet(l.R, l.B), phoMeet(l.L, l.B)] };
+  return { sure, corners: [phoMeet(lines[3], lines[0]), phoMeet(lines[0], lines[1]), phoMeet(lines[1], lines[2]), phoMeet(lines[2], lines[3])] };
 }
 
 // ----- The photo laid flat -----
 function phoLayFlat() {
   if (pho.flat) return true;
-  const scr = phoScreen(), c4 = phoCorners();
+  const scr = phoScreen(), c4 = pho.corners;
   if (!scr) return false;
   const g = phoView([[0, 0], [scr.w, 0], [scr.w, scr.h], [0, scr.h]], c4);
   if (!g || g.some(v => !Number.isFinite(v))) return false;
@@ -17971,7 +18022,9 @@ function phoColor(u, v, along) {
 }
 function phoSpot(side, along, out) { return side === 'L' ? [-out, along] : side === 'R' ? [pho.sw + out, along] : side === 'T' ? [along, -out] : [along, pho.sh + out]; }
 function phoFar(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
-function phoFindBox() {
+// What the edges look like, wherever the rectangle is: the colors of the tablet's border and of
+// the case, which the corners and cut-outs are found by, and how far out each edge seems to be.
+function phoEdges() {
   const found = {}, miss = [], edge = {}, v = project.dims.vars || {};
   for (const s of 'LRTB') {
     const down = s === 'L' || s === 'R', len = down ? pho.sh : pho.sw, ks = [], ax = down ? 'y' : 'x';
@@ -17994,10 +18047,18 @@ function phoFindBox() {
     const past = ks.flatMap(k => [2, 3, 4].map(o => see(k, found[s] + o)));
     edge[s] = { base, cut, past: [0, 1, 2].map(n => phoMedian(past.map(c => c[n]))) };
   }
-  pho.box = { L: -found.L, R: pho.sw + found.R, T: -found.T, B: pho.sh + found.B };
   pho.edge = edge;
-  pho.byHand.box = false;
-  pho.said = miss.length ? { bad: true, text: `<b>The ${miss.map(s => PHO_SIDES[s]).join(' and ')} edge${miss.length > 1 ? 's of the case can’t' : ' of the case can’t'} be told apart from the tablet.</b> That happens with black cases and screen protectors. Drag ${miss.length > 1 ? 'those lines' : 'that line'} onto the edge${miss.length > 1 ? 's' : ''} yourself.` } : null;
+  return { found, miss };
+}
+// Suggest: the sides that can be told are moved out to the case, and the others stay put.
+function phoFindBox() {
+  const { found, miss } = phoEdges(), at = { L: -found.L, R: pho.sw + found.R, T: -found.T, B: pho.sh + found.B };
+  for (const s of 'LRTB') if (!miss.includes(s)) pho.box[s] = at[s];
+  if (miss.length < 4) pho.set = true;
+  pho.byHand.box = false; pho.pick = null;
+  if (!pho.byHand.radius) pho.radius = null;
+  if (!pho.byHand.notches) pho.notches = null;
+  pho.said = miss.length ? { bad: true, text: `<b>The ${miss.map(s => PHO_SIDES[s]).join(' and ')} edge${miss.length > 1 ? 's of the case can’t' : ' of the case can’t'} be told apart from the tablet.</b> That happens with black cases and screen protectors. Slide ${miss.length > 1 ? 'those sides' : 'that side'} of the rectangle yourself.` } : null;
 }
 // Whether a color is the case's: along the way from the tablet's border to the case, far
 // enough. A glint, or the tablet's own edge showing inside a cut-out, is off to the side.
@@ -18236,7 +18297,7 @@ function phoSync() {
   phoEl('why').textContent = fault || 'Put a bright, light page on the tablet, in its case. Hold your phone flat, about a foot above the middle of the screen, and take a photo with the whole case opening in it. Leave the flash off. Then bring the photo to this computer, but not into your project folder.';
   phoEl('first').hidden = !!fault;
   // Another tablet is another ruler.
-  if (!fault && pho && pho.flat && (Math.abs(scr.w - pho.sw) > .01 || Math.abs(scr.h - pho.sh) > .01)) { pho.byHand.box = pho.byHand.notches = false; phoForget(); }
+  if (!fault && pho && pho.flat && (Math.abs(scr.w - pho.sw) > .01 || Math.abs(scr.h - pho.sh) > .01)) { pho.byHand.box = pho.byHand.notches = false; pho.said = null; phoForget(); }
   if (!fault && pho) phoStep(pho.step, true);
   phoTools();
   phoDraw();
@@ -18248,11 +18309,12 @@ function phoSay(text, bad = false) {
 function phoStep(n, same = false) {
   if (!same) { pho.said = null; pho.pick = null; }
   pho.step = n;
-  if (n > 1) {
-    if (!phoLayFlat()) { pho.step = 1; pho.said = { bad: true, text: '<b>These four lines don’t make a screen.</b> Put one on each edge of the lit screen.' }; return; }
-    if (!pho.box) phoFindBox();
-  }
+  if (n === 1) return;
+  if (!phoLayFlat()) { pho.step = 1; pho.said = { bad: true, text: '<b>These four dots don’t make a screen.</b> Put one on each corner of the screen.' }; return; }
+  if (!pho.box) { pho.box = { L: 0, R: pho.sw, T: 0, B: pho.sh }; pho.set = false; }
+  if (!pho.set) { pho.step = 2; return; }
   if (n > 2) {
+    if (!pho.edge) phoEdges();
     if (pho.radius === null && !pho.byHand.radius) pho.radius = phoFindRadius();
     if (!pho.notches) pho.notches = phoFindNotches();
   }
@@ -18266,19 +18328,19 @@ function phoTools() {
   phoEl('tablet').textContent = phoScreen() && project ? `${allParamValues().type_of_tablet}: screen ${phoScreen().w.toFixed(1)} × ${phoScreen().h.toFixed(1)} mm` : '';
   t.style.display = hint.style.display = phoEl('view').style.display = on ? '' : 'none';
   if (!on) return;
-  const keep = document.activeElement && t.contains(document.activeElement) ? document.activeElement.dataset.f : null, s = pho.step, res = pho.box && pho.flat ? phoResult() : null;
-  const steps = `<span class="steps" role="group" aria-label="Steps">${PHO_STEPS.map((n, i) => `<button type="button" data-f="s${i}" data-step="${i + 1}" aria-pressed="${s === i + 1}">${i + 1}. ${n}</button>`).join('')}</span>`;
-  const mid = s === 1 ? '<button type="button" data-f="turn" data-do="turn">Turn the photo</button><button type="button" data-f="find" data-do="find">Find the screen again</button>'
-    : s === 2 ? `<label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label><label>Phone was about <input type="number" data-f="inches" id="pho-inches" min="5" max="80" step="0.5" value="${pho.inches}"> inches above the screen</label><button type="button" data-f="box" data-do="box">Find the opening again</button>`
-    : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span><button type="button" data-f="again" data-do="notches">Find the cut-outs again</button>`;
-  t.innerHTML = steps + mid + '<span class="grow"></span>' + (s > 1 && res ? `<b class="size">${res.W} × ${res.H} mm</b><button type="button" data-f="test" data-do="test">Save a test edge…</button><button type="button" class="go" data-f="fill" data-do="fill">Fill in the Customizer</button>` : '<button type="button" class="go" data-f="next" data-step="2">Next</button>');
+  const keep = document.activeElement && t.contains(document.activeElement) ? document.activeElement.dataset.f : null, s = pho.step, res = s > 1 && pho.set ? phoResult() : null;
+  const steps = `<span class="steps" role="group" aria-label="Steps">${[2, 3].map(i => `<button type="button" data-f="s${i}" data-step="${i}" aria-pressed="${s === i}" ${i === 3 && !pho.set ? 'disabled title="Slide the sides of the rectangle first"' : ''}>${i - 1}. ${PHO_STEPS[i]}</button>`).join('')}</span>`;
+  t.innerHTML = s === 1
+    ? '<button type="button" data-f="turn" data-do="turn">Turn the photo</button><button type="button" data-f="find" data-do="find">Find the screen</button><span class="grow"></span><button type="button" class="go" data-f="next" data-step="2">Straighten</button>'
+    : steps + (s === 2 ? `<button type="button" data-f="box" data-do="box" title="Move the sides to where the case seems to begin, for you to check">Suggest</button><label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label><label>Phone was about <input type="number" data-f="inches" id="pho-inches" min="5" max="80" step="0.5" value="${pho.inches}"> inches above the screen</label><button type="button" data-f="turn" data-do="upend" title="Turn the photo the other way up">Turn the photo</button><button type="button" data-f="fix" data-step="1" title="Mark the corners of the screen yourself, if the rectangle didn’t start on its edges">Fix the screen…</button>`
+      : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span><button type="button" data-f="again" data-do="notches">Find the cut-outs again</button>`)
+      + '<span class="grow"></span>' + (res ? `<b class="size">${res.W} × ${res.H} mm</b>` : '') + (s === 2 ? `<button type="button" class="go" data-f="next" data-step="3" ${pho.set ? '' : 'disabled title="Slide the sides of the rectangle first"'}>Next</button>` : `<button type="button" data-f="test" data-do="test">Save a test edge…</button><button type="button" class="go" data-f="fill" data-do="fill">Fill in the Customizer</button>`);
   if (keep) { const e = t.querySelector(`[data-f="${keep}"]`); if (e) e.focus({ preventScroll: true }); }
-  const c = pho.lines && s === 1 ? phoCorners() : null, scr = phoScreen(), side = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const odd = c && Math.abs((side(c[0], c[1]) + side(c[2], c[3])) / (side(c[1], c[2]) + side(c[3], c[0])) / (scr.w / scr.h) - 1) > .04;
+  const odd = s < 3 && Math.abs(phoShape(pho.corners) - 1) > .05;
   hint.classList.toggle('bad', !!(pho.said ? pho.said.bad : odd));
-  hint.innerHTML = pho.said ? pho.said.text : odd ? '<b>The red lines don’t have the shape of this tablet’s screen.</b> Check that they are on the edges of the lit screen, and that the type of tablet in the Customizer is right.'
-    : ['Check that the four <b>red lines</b> lie on the edges of the lit screen, and drag any that don’t. The round handles tilt a line. If the tablet is on its side, turn the photo.',
-      'Drag the four <b>yellow lines</b> onto the edges of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs. Then say what kind of case it is: the size allows for a soft case’s thicker edge.',
+  hint.innerHTML = pho.said ? pho.said.text : odd ? `<b>The screen in the photo doesn’t have the shape of this tablet’s screen.</b> Check the type of tablet in the Customizer${s === 1 ? ', and that each red dot is on a corner of the screen' : '. If that is right, choose Fix the screen'}.`
+    : ['Drag each <b>red dot</b> to a corner of the screen, so that the red lines lie along its sides. The screen’s own corners are rounded, so a dot goes just outside the curve. Then choose Straighten.',
+      'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.',
       'Check the <b>corners</b>. Click a cut-out to cover it or leave it open, and drag its corners to change it. To add one, drag across it from the yellow line outward. Covering one that is over a light sensor can upset automatic brightness.'][s - 1];
 }
 function phoPt(x, y) { const g = pho.geo; return [g.x + x * g.s, g.y + y * g.s]; }
@@ -18299,15 +18361,14 @@ function phoDraw() {
   const out = [], line = (a, b, color, w = 2) => { for (const [c, k] of [['#000', w + 2], [color, w]]) out.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${k}" ${c === '#000' ? 'opacity=".55"' : ''}/>`); };
   const dot = (p, color, r = 6) => out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}" stroke="#000" stroke-width="1.5"/>`), lit = k => pho.pick === k || pho.hover === k;
   if (pho.step === 1) {
-    const c = phoCorners().map(p => phoPt(...p));
-    [['T', 0, 1], ['R', 1, 2], ['B', 2, 3], ['L', 3, 0]].forEach(([k, i, j]) => line(c[i], c[j], '#ff3b30', lit(k) ? 3 : 1.5));
-    for (const k of 'LRTB') for (const p of pho.lines[k]) dot(phoPt(...p), '#ff3b30', lit(k) ? 7 : 5);
+    const c = pho.corners.map(p => phoPt(...p));
+    c.forEach((p, i) => line(p, c[(i + 1) % 4], '#ff3b30', 1.5));
+    c.forEach((p, i) => dot(p, '#ff3b30', lit(i) ? 9 : 7));
   } else {
     const b = pho.box, tl = phoFlatPt(b.L, b.T), br = phoFlatPt(b.R, b.B), edit = pho.step === 2, Y = '#ffd400';
     if (edit) {
-      const far = phoFlatPt(pho.sw + PHO_RIM, pho.sh + PHO_RIM), zero = phoFlatPt(-PHO_RIM, -PHO_RIM);
-      line([tl[0], zero[1]], [tl[0], far[1]], Y, lit('L') ? 3 : 1.5); line([br[0], zero[1]], [br[0], far[1]], Y, lit('R') ? 3 : 1.5);
-      line([zero[0], tl[1]], [far[0], tl[1]], Y, lit('T') ? 3 : 1.5); line([zero[0], br[1]], [far[0], br[1]], Y, lit('B') ? 3 : 1.5);
+      const tr = [br[0], tl[1]], bl = [tl[0], br[1]];
+      for (const [k, p, q] of [['L', tl, bl], ['R', tr, br], ['T', tl, tr], ['B', bl, br]]) line(p, q, Y, lit(k) ? 4 : 2);
     } else {
       const res = phoResult(), r = Math.min(res.R / (1 - phoLift()) * PHO_SCALE * s, (br[1] - tl[1]) / 2);
       for (const [c, w] of [['#000', 4], [Y, 2]]) out.push(`<rect x="${tl[0]}" y="${tl[1]}" width="${br[0] - tl[0]}" height="${br[1] - tl[1]}" rx="${r}" fill="none" stroke="${c}" stroke-width="${w}" ${c === '#000' ? 'opacity=".55"' : ''}/>`);
@@ -18344,15 +18405,14 @@ function phoPos(e) {
 function phoHit(p) {
   const near = (q, r) => Math.hypot(q[0] - p.vx, q[1] - p.vy) < r;
   if (pho.step === 1) {
-    for (const k of 'LRTB') for (const i of [0, 1]) if (near(phoPt(...pho.lines[k][i]), 13)) return { key: k, end: i };
-    for (const k of 'LRTB') {
-      const [a, b] = pho.lines[k].map(q => phoPt(...q)), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (Math.abs((b[0] - a[0]) * (a[1] - p.vy) - (a[0] - p.vx) * (b[1] - a[1])) / d < 8) return { key: k };
-    }
-    return null;
+    const i = pho.corners.findIndex(q => near(phoPt(...q), 16));
+    return i < 0 ? null : { key: i };
   }
   const b = pho.box, tl = phoFlatPt(b.L, b.T), br = phoFlatPt(b.R, b.B), off = { L: Math.abs(p.vx - tl[0]), R: Math.abs(p.vx - br[0]), T: Math.abs(p.vy - tl[1]), B: Math.abs(p.vy - br[1]) };
-  if (pho.step === 2) { const k = Object.keys(off).sort((x, y) => off[x] - off[y])[0]; return off[k] < 9 ? { key: k } : null; }
+  if (pho.step === 2) {
+    if (p.vx < tl[0] - 12 || p.vx > br[0] + 12 || p.vy < tl[1] - 12 || p.vy > br[1] + 12) return null;
+    const k = Object.keys(off).sort((x, y) => off[x] - off[y])[0]; return off[k] < 12 ? { key: k } : null;
+  }
   const picked = pho.notches[pho.pick];
   if (picked) { const i = phoNotchPts(picked).findIndex(q => near(phoFlatPt(...q), 13)); if (i >= 0) return { key: pho.pick, end: i }; }
   const i = pho.notches.findIndex(n => {
@@ -18370,7 +18430,7 @@ function phoDown(e) {
   phoEl('view').focus({ preventScroll: true });
   if (!h) { pho.pick = null; phoDraw(); return; }
   pho.pick = h.key;
-  pho.drag = { ...h, from: p, moved: false, was: JSON.parse(JSON.stringify([pho.lines, pho.box, pho.notches])) };
+  pho.drag = { ...h, from: p, moved: false, was: JSON.parse(JSON.stringify([pho.corners, pho.box, pho.notches])) };
   try { phoEl('view').setPointerCapture(e.pointerId); } catch {}
   phoDraw();
 }
@@ -18379,17 +18439,17 @@ function phoMove(e) {
   const p = phoPos(e), d = pho.drag;
   if (!d) {
     const h = phoHit(p), k = h && h.key !== null ? h.key : null, side = h && (h.side || h.key);
-    phoEl('view').style.cursor = !h ? 'default' : pho.step === 3 ? h.side ? 'crosshair' : h.end !== undefined ? 'move' : 'pointer' : side === 'L' || side === 'R' ? 'ew-resize' : 'ns-resize';
+    phoEl('view').style.cursor = !h ? 'default' : pho.step === 1 ? 'move' : pho.step === 3 ? h.side ? 'crosshair' : h.end !== undefined ? 'move' : 'pointer' : side === 'L' || side === 'R' ? 'ew-resize' : 'ns-resize';
     if (k !== pho.hover) { pho.hover = k; phoDraw(); }
     return;
   }
   if (!d.moved && Math.hypot(p.vx - d.from.vx, p.vy - d.from.vy) < 3) return;
   d.moved = true;
-  const [lines, box, notches] = d.was;
+  const [corners, box, notches] = d.was;
   if (pho.step === 1) {
-    const i = d.key === 'L' || d.key === 'R' ? 0 : 1, by = i ? p.y - d.from.y : p.x - d.from.x;
-    pho.lines[d.key] = lines[d.key].map((q, n) => d.end === undefined || d.end === n ? q.map((z, m) => m === i ? z + by : z) : q);
-    phoMagnify(p, p.x, i ? pho.lines[d.key][d.end || 0][1] : p.y, !i ? pho.lines[d.key][d.end || 0][0] : null, i, '');
+    const at = [corners[d.key][0] + p.x - d.from.x, corners[d.key][1] + p.y - d.from.y].map((v, i) => Math.max(0, Math.min(i ? pho.photo.h : pho.photo.w, v)));
+    pho.corners[d.key] = at;
+    phoMagnify(p, at[0], at[1], null, null, '');
   } else if (pho.step === 2) {
     const down = d.key === 'L' || d.key === 'R', lim = { L: [-PHO_RIM, 0], R: [pho.sw, pho.sw + PHO_RIM], T: [-PHO_RIM, 0], B: [pho.sh, pho.sh + PHO_RIM] }[d.key];
     pho.box[d.key] = Math.max(lim[0], Math.min(lim[1], box[d.key] + (down ? p.u - d.from.u : p.v - d.from.v)));
@@ -18430,13 +18490,13 @@ function phoUp() {
 // What the user has set by hand is never suggested over; what follows from it is suggested again.
 function phoChanged() {
   pho.said = null;
-  if (pho.step === 1) { pho.byHand.lines = true; phoForget(); }
-  else if (pho.step === 2) { pho.byHand.box = true; if (!pho.byHand.radius) pho.radius = null; if (!pho.byHand.notches) pho.notches = null; }
+  if (pho.step === 1) { pho.byHand.corners = true; phoForget(); }
+  else if (pho.step === 2) { pho.byHand.box = pho.set = true; if (!pho.byHand.radius) pho.radius = null; if (!pho.byHand.notches) pho.notches = null; }
   else pho.byHand.notches = true;
 }
 function phoCancelDrag() {
   if (!pho || !pho.drag) return;
-  [pho.lines, pho.box, pho.notches] = pho.drag.was;
+  [pho.corners, pho.box, pho.notches] = pho.drag.was;
   Object.assign(pho, { drag: null, pick: null });
   phoEl('loupe').hidden = true;
   phoDraw();
@@ -18466,7 +18526,7 @@ function phoKey(e) {
   if (!by) return;
   e.preventDefault();
   const k = pho.pick, mm = e.shiftKey ? 1 : .1, down = s => s === 'L' || s === 'R';
-  if (pho.step === 1) { const n = by[down(k) ? 0 : 1] * mm * 5; pho.lines[k] = pho.lines[k].map(([x, y]) => down(k) ? [x + n, y] : [x, y + n]); }
+  if (pho.step === 1) pho.corners[k] = pho.corners[k].map((z, i) => z + by[i] * mm * 5);
   else if (pho.step === 2) pho.box[k] += by[down(k) ? 0 : 1] * mm;
   else { const n = pho.notches[k]; for (const z of ['a0', 'a1', 'b0', 'b1']) n[z] += by[down(n.side) ? 1 : 0] * mm; }
   phoChanged(); phoTools(); phoDraw();
@@ -18490,9 +18550,10 @@ phoEl('tools').addEventListener('click', e => {
   const act = b.dataset.do;
   if (b.dataset.step) phoGo(+b.dataset.step);
   else if (b.dataset.r) { pho.radius = Math.max(0, Math.min(40, phoResult().R + +b.dataset.r)); pho.byHand.radius = true; pho.said = null; phoTools(); phoDraw(); }
-  else if (act === 'turn') { phoTurn(); phoFindScreen(false); phoTools(); phoDraw(); }
-  else if (act === 'find') { phoFindScreen(false); phoTools(); phoDraw(); }
-  else if (act === 'box') { phoFindBox(); if (!pho.byHand.notches) pho.notches = null; phoTools(); phoDraw(); }
+  else if (act === 'turn') { phoTurn(); phoForget(); phoTools(); phoDraw(); }
+  else if (act === 'upend') { phoUpend(); phoTools(); phoDraw(); }
+  else if (act === 'find') { if (phoFindScreen()) phoStep(2); else phoCantFind(); phoTools(); phoDraw(); }
+  else if (act === 'box') { phoFindBox(); phoTools(); phoDraw(); }
   else if (act === 'notches') { pho.byHand.notches = pho.byHand.radius = false; pho.radius = pho.notches = null; phoGo(3); }
   else if (act === 'test') phoSaveTest();
   else if (act === 'fill') phoFill();

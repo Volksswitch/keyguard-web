@@ -27,7 +27,7 @@ quietly waits forever.
 - **iPhone photos (HEIC):** they open (29 Dec 2026), but were tested with files made to be laid out
   like an iPhone's, not with one from a real iPhone.
 - **Black cases and screen protectors:** when the edge can't be told from the tablet, the app says
-  which lines to drag. Tried only on a darkened copy of a photo, not a real one.
+  which sides to slide. Tried only on a darkened copy of a photo, not a real one.
 - **Only one case tried.** It needs more cases, and a test edge printed and tried in a case.
 - **On release:** a User Manual section, a Quick Reference Card entry and a how-to video.
 - **Why not now:** it waits for Ken to try it.
