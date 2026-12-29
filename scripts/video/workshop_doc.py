@@ -25,7 +25,7 @@ stops in order. Every training lesson and every how-to video is shown in full th
 the course reaches it: every picture as the learner sees it, with the narration spoken over
 it. A how-to video the course reaches again is one line, linking back to its full copy. The
 "to go deeper" videos listed under a lesson follow that lesson; the course's videos for
-anyone stuck come last. So all 42 how-to videos and all 14 lessons appear in full once.
+anyone stuck come last. So every how-to video and every lesson appears in full once.
 
 It is made to be read on screen: sessions, routes, lessons and videos are Word headings, so
 the Navigation Pane lists them, and every mention of a how-to video is a link to its full
