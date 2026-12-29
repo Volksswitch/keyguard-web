@@ -308,7 +308,8 @@ folder and no settings — expect to open the project again.
   element ids, and the website page's address (`…/custom-openings/`), which the app links
   to. Past release notes keep the old name; they describe what was true then.
 - **Design on the picture (Ken, 28 Dec 2026, release 149)** is the `pic…` code: the screenshot
-  with the keyguard drawn over it, covering the 3D view and Console. Steps are named Bars, Rows
+  with the keyguard drawn over it, covering the 3D view and Console. **Hidden from Beginners, like
+  Custom Shapes (Ken's decision, 28 Dec 2026).** Steps are named Bars, Rows
   and Columns, Cell Openings (Ken's names). **The Customizer is the only place anything is kept:**
   settings are read by `picRead`, and each action is written by `picCommit` as one Undo step,
   changing only the settings it affects; `picSync` (called by `updateDirty`) picks up changes made

@@ -28,8 +28,6 @@ quietly waits forever.
 - **At the first "sync docs" and "sync videos" after that release:** a section in the User
   Manual, a line on the Quick Reference Card, and a how-to video. The lessons that measure bars
   in pixels and work out padding (Model the App) should show this way first.
-- **Not settled:** the skill level. It is shown at Intermediate and Advanced, following Ken's
-  rule for Custom Shapes (8 Dec 2026).
 - **Where the suggestion differs from Ken's designs:** it opens the whole command bar where Ken
   opens only the buttons at its ends (TouchChat, LAMP), it never suggests covering a cell
   (Proloquo), and it tells a message bar from a command bar only by where it is and whether it
