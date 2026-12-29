@@ -29,12 +29,14 @@ quietly waits forever.
 - **What's wanted, in the app's own 3D view:**
   1. *Set the layout*, in three steps. Bars: drag lines onto the app's bars (they catch on
      edges in the screenshot; a bar the app lacks stays put, so no 0 is ever left behind).
-     Buttons: rows and columns, a box around the grid's outer buttons, and one button's size.
+     Buttons: rows and columns, and red lines on the outer edges of the outer buttons. The page
+     measures the space between buttons from the picture, so the blue lines between must fall in
+     the middle of the spaces, whether the padding is positive or negative (Ken, 28 Dec 2026).
      Openings: drag any opening's edge to size them all.
   2. *Change cells*: click or drag across cells, then Cover, Merge or Add ridge.
 - **Padding is worked out, never asked for** (Ken asked how VocoChat and Proloquo2Go would be
   handled; 140 of the 292 ready-to-print designs have padding). The grid's edge belongs half a
-  gap outside the outer buttons, so the box and the button size give all four paddings. Marked
+  gap outside the outer buttons, so the red lines and that measured space give all four paddings. Marked
   that way, both apps came within 0.6 mm of Ken's own numbers.
   Padding may be **negative**: Ken's rule (28 Dec 2026) is that it must be when the gap between
   buttons is more than twice the space left at the edge.
