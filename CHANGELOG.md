@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 149
+
 - **Design on the picture: a new way to lay out your keyguard, with the mouse.** Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. Your screenshot fills the window with the keyguard drawn over it, and what you do on the picture fills in the Customizer for you, with no pixels to measure. Undo takes back each step, and Done shows the result in 3D.
 - **Suggest a layout.** On the picture, one click reads your screenshot and fills in a starting layout: the bars, the rows and columns, merged buttons, padding, and openings for buttons outside the grid. Check it against the picture and change anything that isn't right. If it finds no clear grid of buttons, it says so and changes nothing.
 - **Set the layout in three steps.** In Bars, drag lines onto the edges of your app's bars, and tick the ones to leave open. In Rows and Columns, choose how many, then drag the red lines onto the outside edges of the outer buttons; the padding is worked out for you. In Cell Openings, drag the edge of one opening to size them all, or drag across a button outside the grid to give it an opening of its own.
