@@ -166,7 +166,7 @@ type_of_keyguard = "3D-Printed"; // [3D-Printed,Laser-Cut]
 keyguard_thickness = 4.0; // .1
 //cannot exceed the keyguard thickness
 screen_area_thickness = 4.0; // .1
-generate = "keyguard"; //[keyguard,first half of keyguard,second half of keyguard,horizontal clip,vertical clip,horizontal mini clip,vertical mini clip,horizontal micro clip,vertical micro clip,keyguard frame,first half of keyguard frame,second half of keyguard frame,cell insert,first layer for SVG/DXF file,Customizer settings]
+generate = "keyguard"; //[keyguard,first half of keyguard,second half of keyguard,horizontal clip,vertical clip,horizontal mini clip,vertical mini clip,horizontal micro clip,vertical micro clip,keyguard frame,first half of keyguard frame,second half of keyguard frame,cell insert,case opening test,first layer for SVG/DXF file,Customizer settings]
 //not for use with Laser-Cut keyguards
 add_print_fins = "yes"; //[yes,no]
 
@@ -628,7 +628,7 @@ if (echo_dims=="yes") echo("__KG_DIMS__", swm=swm, shm=shm, awm=awm, ahm=ahm, sa
 //   tablet selection → screen/case geometry → grid geometry → bar geometry →
 //   cell geometry → opening/addition helpers → mounting geometry → text/SVG helpers
 
-keyguard_designer_version = 111; //*****************************
+keyguard_designer_version = 112; //*****************************
 
 
 // Boolean shorthands for the most-used string comparisons.
@@ -2174,6 +2174,19 @@ else if (generate=="keyguard frame" && has_frame && !is_laser_cut){
 	if (($preview || show_oa_highlights == "yes" || only_oa_highlights == "yes") && show_split_line=="yes")
 		show_line_split_location();
 }
+else if (generate=="case opening test" && has_case){
+	if (only_oa_highlights != "yes") {
+		color("Turquoise")
+		case_opening_test();
+	}
+}
+else if (generate=="case opening test"){
+	echo();
+	echo();
+	echo("************ A case opening test needs 'have a case' set to 'yes' ************");
+	echo();
+	echo();
+}
 else if (generate=="keyguard frame" && !has_frame){
 	echo();
 	echo();
@@ -2273,6 +2286,43 @@ else { //Customizer settings
   
 
 // ---------------------Modules----------------------------
+
+// A thin frame the size and shape of the case opening, to print quickly and try in the case
+// before printing the keyguard: the opening with its rounded corners, plus the full-height
+// case additions (tabs, and notches cut from the edge). Shorter additions are left out,
+// because some of them, like slide-in tabs, go under the case. The inside is a plain rectangle.
+module case_opening_test(){
+	test_thickness = 1;
+	test_width = 15;
+
+	translate([-unequal_left_side_offset,-unequal_bottom_side_offset,-kt/2])
+	linear_extrude(height=test_thickness)
+	difference(){
+		case_opening_test_2d();
+		square([cow-2*test_width,coh-2*test_width],center=true);
+	}
+}
+
+module case_opening_test_2d(){
+	additions = add_symmetric_openings=="no";
+	difference(){
+		union(){
+			build_addition(cow, coh, "r", cocr);
+			if (additions && !is_undef(case_additions) && len(case_additions)>0){
+				if(is_v2(case_additions)) add_case_full_height_shapes_v2(case_additions,"add"); else add_case_full_height_shapes(case_additions,"add");
+			}
+			if (additions && len(m_c_a)>0){
+				if(is_v2(m_c_a)) add_case_full_height_shapes_v2(m_c_a,"add"); else add_case_full_height_shapes(m_c_a,"add");
+			}
+		}
+		if (additions && !is_undef(case_additions) && len(case_additions)>0){
+			if(is_v2(case_additions)) add_case_full_height_shapes_v2(case_additions,"sub"); else add_case_full_height_shapes(case_additions,"sub");
+		}
+		if (additions && len(m_c_a)>0){
+			if(is_v2(m_c_a)) add_case_full_height_shapes_v2(m_c_a,"sub"); else add_case_full_height_shapes(m_c_a,"sub");
+		}
+	}
+}
 
 // Generates the complete 3D-printed keyguard solid, including all cutouts, case mounts,
 // additions, snap-in tabs, and optional text engraving/embossing.
