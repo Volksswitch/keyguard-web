@@ -2345,7 +2345,8 @@ const RELEASE_NOTES = {
     "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If a store's picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.",
     "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. For each one, choose a Tab, to fill it with part of the keyguard, a Notch, to cut the keyguard back so a camera or light sensor can see out, or Neither. Drag its lines or dots to change it, and click a dot to curve that corner. Both sides change together unless you untick Mirror changes.",
     "The Customizer is filled in as you go. Each change on the photo goes straight into the settings, and Undo (Ctrl+Z) takes it back. Pop-ups tell you what to do at each step, and you can turn them off once you know the way.",
-    "Print a test keyguard first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard.",
+    "Print a case opening test first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard.",
+    "Creation order now puts your newest designs first. If Preset List Order, in Settings, is set to Creation order, the design you added last is at the top of the list, and it is the one that opens with the project.",
     "The mouse wheel zooms in on what you point at. Roll forward to zoom in and back to zoom out, and the spot under the pointer stays where it is. It works in the 3D view, with Custom Shapes too, in Design on the picture, and on the photo of a case. Zoomed in on a picture, drag with the right mouse button to move around it. The 3D view also no longer cuts the keyguard away when you zoom in close."
   ]
 };
@@ -3187,11 +3188,12 @@ function applyAppearance() {
 }
 
 // Sort preset names according to the current setting. 'design default values'
-// is always pinned to the top regardless of mode.
+// is always pinned to the top regardless of mode. Creation order is newest first
+// (Ken, 29 Dec 2026), the opposite of OpenSCAD's own list; the file keeps OpenSCAD's order.
 function orderedPresetNames(rawNames) {
   const rest = rawNames.filter(n => n !== 'design default values');
   if (settings.presetOrder === 'creation') {
-    return ['design default values', ...rest];
+    return ['design default values', ...rest.reverse()];
   }
   // Numeric-aware compare so "Test Case 5" sorts before "Test Case 10"
   // (plain localeCompare orders them lexically: 1, 10, 2, ...).
@@ -5128,6 +5130,8 @@ function incompatibleSettingsMessage(vals) {
 
   if (isLaserCut && vals.add_sloped_keyguard_edge === 'yes')
     return 'Laser-cut keyguards cannot have a sloped edge. Set "Add sloped keyguard edge" to "no", or switch to 3D-Printed.';
+  if (gen === 'case opening test' && vals.have_a_case === 'no')
+    return 'A case opening test is the shape of the opening in the case, but "Have a case" is set to "no". Set it to "yes", or change "Generate".';
   if (gen === 'keyguard frame' && !hasFrame)
     return '"Generate" is set to "Keyguard Frame" but "Have a keyguard frame" is set to "no". Enable the keyguard frame or change "Generate".';
   if ((gen === 'first half of keyguard' || gen === 'second half of keyguard') && isLaserCut)
@@ -5780,11 +5784,10 @@ const EXPORT_FORMATS = {
 // to "keyguard" when no project/preset is loaded or the sanitised name is empty.
 // Example: preset "Fintie - CoughDrop 60" + generate "keyguard frame"
 //   → "Fintie - CoughDrop 60 - keyguard frame"
-function exportBaseName() {
+function exportBaseName(gen = project ? (currentFormValues().generate || '') : '') {
   const raw = (project && project.currentPreset) ? project.currentPreset : 'keyguard';
   const clean = raw.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
   const base = clean || 'keyguard';
-  const gen = project ? (currentFormValues().generate || '') : '';
   const genClean = gen.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
   return genClean ? base + ' - ' + genClean : base;
 }
@@ -6125,6 +6128,10 @@ async function exportCurrent(fmt) {
     const hasFrame = vals.have_a_keyguard_frame === 'yes';
     if (['horizontal clip', 'vertical clip', 'horizontal mini clip', 'vertical mini clip', 'horizontal micro clip', 'vertical micro clip'].includes(gen)) {
       alert('Clips cannot be exported as SVG — laser-cut clips are not supported. To export a clip, use STL instead.');
+      return;
+    }
+    if (gen === 'case opening test') {
+      alert('A case opening test cannot be exported as SVG. To export it, use STL instead.');
       return;
     }
     if (gen === 'cell insert') {
@@ -9146,7 +9153,7 @@ const SETTINGS_PANELS = {
       <label class="opt"><input type="radio" name="presetOrder" value="alphabetical"
         ${settings.presetOrder === 'alphabetical' ? 'checked' : ''}> Alphabetical</label>
       <label class="opt"><input type="radio" name="presetOrder" value="creation"
-        ${settings.presetOrder === 'creation' ? 'checked' : ''}> Creation order (newest at the end)</label>
+        ${settings.presetOrder === 'creation' ? 'checked' : ''}> Creation order (newest first)</label>
     </div>
     <div class="setting">
       <label>Customizer scroll step</label>
@@ -17784,7 +17791,7 @@ var PHO_STEPS = { 1: 'Mark the screen', 2: 'Step 1 of 2: Case opening', 3: 'Step
 var PHO_SIDES = { L: 'left', R: 'right', T: 'top', B: 'bottom' };
 var PHO_EDGE = { soft: 5, hard: 1 };   // height of the opening's edge above the screen, mm
 var PHO_SCALE = 6, PHO_RIM = 32;       // the flat picture: pixels per mm, and mm shown around the screen
-var PHO_TEST = { thick: 1, wide: 15 }; // the test keyguard, mm
+var PHO_TEST = { thick: 1, wide: 15 }; // the case opening test, mm
 var PHO_GAP = 0.5;                     // a cover is this much smaller than its cut-out all round, mm
 function phoEl(id) { return document.getElementById('pho-' + id); }
 function phoMedian(a) { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; }
@@ -18430,7 +18437,7 @@ function phoRedo() {
   phoPutBack(e, e.st.step);
 }
 
-// ----- The test keyguard: a thin frame the size of the opening, to try in the case -----
+// ----- The case opening test: a thin frame the size of the opening, to try in the case -----
 function phoOutline(res) {
   const { W, H, R } = res, r = Math.max(.01, Math.min(R, W / 2 - 1, H / 2 - 1)), pts = [];
   const arc = (cx, cy, from) => { for (let i = 0; i <= 12; i++) { const t = (from + i * 7.5) * Math.PI / 180; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
@@ -18452,7 +18459,7 @@ const s = n.tab ? 1 : -1;
   walk('L', H, false, (a, o) => [-o, a]); arc(r, r, 180);
   return pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4; });
 }
-function phoTestKeyguard() {
+function phoTestFrame() {
   const res = phoResult(), e = PHO_TEST.wide, z = PHO_TEST.thick, outer = phoOutline(res).map(p => new THREE.Vector2(...p));
   const hole = [], q = 4, c = [[res.W - e - q, e + q, 270], [res.W - e - q, res.H - e - q, 0], [e + q, res.H - e - q, 90], [e + q, e + q, 180]];
   for (const [cx, cy, from] of c) for (let i = 0; i <= 8; i++) { const t = (from + i * 11.25) * Math.PI / 180; hole.push(new THREE.Vector2(cx + q * Math.cos(t), cy + q * Math.sin(t))); }
@@ -18473,12 +18480,12 @@ function phoTestKeyguard() {
   return new Uint8Array(buf);
 }
 async function phoSaveTest() {
-  const res = phoResult(), data = phoTestKeyguard();
+  const res = phoResult(), data = phoTestFrame();
   try {
-    const saved = await saveAs(data, { suggestedName: `${exportBaseName()} - test keyguard.stl`, description: 'STL model', mime: 'model/stl', exts: ['.stl'] });
-    if (saved) { logLine(`Saved the test keyguard (${res.W} × ${res.H} mm) to "${saved}"`); phoSay(`<b>The test keyguard is saved.</b> It is ${PHO_TEST.thick} mm thick and prints quickly. Lay it in the case: it should drop in without bending and leave no gap. If it doesn’t fit, move the lines and save it again.`); }
-    else { logLine(notSavedMessage('The test keyguard')); phoSay(notSavedMessage('The test keyguard')); }
-  } catch (e) { logLine('The test keyguard failed to save: ' + e.message); phoSay('<b>The test keyguard couldn’t be saved.</b> ' + String(e.message).replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;')); }
+    const saved = await saveAs(data, { suggestedName: `${exportBaseName('case opening test')}.stl`, description: 'STL model', mime: 'model/stl', exts: ['.stl'] });
+    if (saved) { logLine(`Saved the case opening test (${res.W} × ${res.H} mm) to "${saved}"`); phoSay(`<b>The case opening test is saved.</b> It is ${PHO_TEST.thick} mm thick and prints quickly. Lay it in the case: it should drop in without bending and leave no gap. If it doesn’t fit, move the lines and save it again.`); }
+    else { logLine(notSavedMessage('The case opening test')); phoSay(notSavedMessage('The case opening test')); }
+  } catch (e) { logLine('The case opening test failed to save: ' + e.message); phoSay('<b>The case opening test couldn’t be saved.</b> ' + String(e.message).replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;')); }
 }
 
 // ----- Opening, closing, and keeping up with the Customizer -----
@@ -18573,7 +18580,7 @@ function phoTools() {
       : s === 2 ? button('box', 'Suggest', 'Move the sides to where the case seems to begin, for you to check')
         + `<label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label>`
         + button('upend', 'Turn the photo', 'Turn the photo the other way up') + button('fix', 'Fix the screen…', 'Mark the corners of the screen yourself, if the rectangle didn’t start on its edges')
-      : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span>` + button('test', 'Save a test keyguard…', 'A thin frame to print and try in the case'))
+      : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span>` + button('test', 'Save a case opening test…', 'A thin frame to print and try in the case'))
     + button('undo', 'Undo', 'Ctrl+Z', phoCanUndo() ? '' : 'disabled') + button('redo', 'Redo', 'Ctrl+Y', phoCanRedo() ? '' : 'disabled') + button('help', 'Instructions')
     + '<span class="end">' + (res ? `<b class="size" title="The size of the case opening, as it is in the Customizer">${res.W} × ${res.H} mm</b>` : '')
     + (s === 3 ? button('prev', 'Previous') : button('next', 'Next', s === 2 && !pho.set ? 'Slide the sides of the rectangle first' : '', s === 2 && !pho.set ? 'disabled' : '')) + '</span>';
@@ -18587,7 +18594,7 @@ function phoTools() {
 var PHO_TIPS = {
   1: ['Mark the screen', 'Drag each <b>red dot</b> to a corner of the tablet’s screen, so that the red lines lie along its sides. The screen’s own corners are rounded, so a dot goes just outside the curve. Then choose <b>Next</b>.'],
   2: ['Mark the case opening', 'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.</p><p>Or choose <b>Suggest</b>, then check all four sides. Roll the mouse wheel to zoom in. When it looks right, choose <b>Next</b>.</p><p>The Customizer is filled in as you go.'],
-  3: ['Tabs and notches', 'If the case has a <b>cut-out</b>, for a camera or a home button, click it and choose what the keyguard has there:</p><p><b>Tab</b>: part of the keyguard fills the cut-out.<br><b>Notch</b>: the keyguard’s edge is cut back, so a camera or light sensor can see out.<br><b>Neither</b>: the keyguard’s edge stays straight.</p><p>Drag its lines or its white dots to change it. Click a dot to curve that corner. Both sides change together unless you untick <b>Mirror changes</b>. If a cut-out isn’t marked, drag across it, from the yellow line outward.</p><p>Then <b>Save a test keyguard</b>, print it, and try it in the case before you print the whole keyguard.'],
+  3: ['Tabs and notches', 'If the case has a <b>cut-out</b>, for a camera or a home button, click it and choose what the keyguard has there:</p><p><b>Tab</b>: part of the keyguard fills the cut-out.<br><b>Notch</b>: the keyguard’s edge is cut back, so a camera or light sensor can see out.<br><b>Neither</b>: the keyguard’s edge stays straight.</p><p>Drag its lines or its white dots to change it. Click a dot to curve that corner. Both sides change together unless you untick <b>Mirror changes</b>. If a cut-out isn’t marked, drag across it, from the yellow line outward.</p><p>Then <b>Save a case opening test</b>, print it, and try it in the case before you print the whole keyguard.'],
 };
 // How far the picture was from the tablet's shape. A store may have squeezed it to fit its page.
 // Laying the photo flat stretches it back, but the wrong type of tablet looks just the same.
