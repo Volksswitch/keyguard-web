@@ -341,9 +341,14 @@ folder and no settings — expect to open the project again.
   asking whether the real case is like that (`phoAsk`). Never ask about her own photo (Ken: she
   can't judge a millimeter, and a rubber case lets the tablet drift that much). Checked on one case only:
   238 x 169 by Ken's tool, 237 x 169 and 238 x 168 from two photos. Cut-outs become rows named
-  `photo N` in `my_case_additions`, replaced on each fill: blocks and triangles that follow the
-  cut-out's slanted, rounded sides (`phoLevels`), added for "Cover it", taken away (`-9`) for
-  "Notch the keyguard". A cut-out drawn by hand takes its shape from the photo too (`phoTrace`).
+  `photo N` in `my_case_additions`, replaced on each write: a block and one triangle a side
+  (`phoLevels`; Ken: as simple as possible), added for a Tab, taken away (`-9`) for a Notch.
+  A cut-out starts as Neither, and only the chosen shape is drawn; tab and notch keep separate
+  shapes. One drawn by hand takes its shape from the photo too (`phoTrace`).
+  **No Fill in button (Ken, 29 Dec 2026):** `phoCommit` writes every change to the Customizer.
+  Undo inside the photo (`phoUndo`) takes back the photo's change and its Customizer step
+  together, and stops where the photo was opened. **No yellow hint box either:** `phoCard` shows
+  pop-ups; instructions can be turned off (`photoTipsOff`), questions and messages always come.
   **Store pictures (Ken, 29 Dec 2026: often given a link to where the case was bought)** may be
   squeezed; laying the photo flat stretches the screen to the tablet's shape, and the hint says by
   how much. The tablet in one may be pasted in, off its true place or size. It may
