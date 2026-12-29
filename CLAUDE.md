@@ -345,6 +345,8 @@ folder and no settings — expect to open the project again.
   (`phoLevels`; Ken: as simple as possible), added for a Tab, taken away (`-9`) for a Notch.
   Each corner can be curved (Ken, 29 Dec 2026): the radii are `c`, in the order of the dots. The
   keyguard file's fillets fit square corners only, so a curve adds more such rows, within 0.05 mm.
+  Mirror changes (`photoMirror`, on at first) makes the same change to the other side; it doesn't
+  make an uneven shape even.
   A cut-out starts as Neither, and only the chosen shape is drawn; tab and notch keep separate
   shapes. One drawn by hand takes its shape from the photo too (`phoTrace`).
   **No Fill in button (Ken, 29 Dec 2026):** `phoCommit` writes every change to the Customizer.

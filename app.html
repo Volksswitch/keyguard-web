@@ -232,6 +232,7 @@
   #pho-pop[hidden] { display: none; }
   #pho-pop > div { display: flex; align-items: center; gap: 4px; }
   #pho-pop .is { padding: 0 6px; }
+  #pho-pop label { display: flex; align-items: center; gap: 5px; margin-left: auto; padding: 0 6px 0 14px; }
   #pho-none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px; }
   #pho-none p { max-width: 480px; margin: 0; font-size: 14px; }
   /* A Customizer setting the picture has just changed. */
@@ -2342,7 +2343,7 @@ const RELEASE_NOTES = {
   ],
   "150": [
     "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If a store's picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.",
-    "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. For each one, choose a Tab, to fill it with part of the keyguard, a Notch, to cut the keyguard back so a camera or light sensor can see out, or Neither. Drag its lines or dots to change it, and click a dot to curve that corner.",
+    "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. For each one, choose a Tab, to fill it with part of the keyguard, a Notch, to cut the keyguard back so a camera or light sensor can see out, or Neither. Drag its lines or dots to change it, and click a dot to curve that corner. Both sides change together unless you untick Mirror changes.",
     "The Customizer is filled in as you go. Each change on the photo goes straight into the settings, and Undo (Ctrl+Z) takes it back. Pop-ups tell you what to do at each step, and you can turn them off once you know the way.",
     "Print a test keyguard first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard.",
     "The mouse wheel zooms in on what you point at. Roll forward to zoom in and back to zoom out, and the spot under the pointer stays where it is. It works in the 3D view, with Custom Shapes too, in Design on the picture, and on the photo of a case. Zoomed in on a picture, drag with the right mouse button to move around it. The 3D view also no longer cuts the keyguard away when you zoom in close."
@@ -2728,6 +2729,7 @@ const SETTINGS_DEFAULTS = {
   customizerWheelStep: 3,                // entries advanced per mouse-wheel notch in the Customizer pane + dropdowns
   skillLevel: 'beginner',               // 'beginner' | 'intermediate' | 'advanced'
   lastSeenAppRelease: null,             // highest APP_RELEASE whose "What's new" the clinician has seen; null until first recorded
+  photoMirror: true,                    // a change to one side of a tab or notch is made to the other side too
   photoTipsOff: [],                     // steps of "Case opening from a photo" whose instructions she has turned off
   toldPlainNames: false,                // true once she has been told her files lost their version numbers (tellAboutPlainNames)
 };
@@ -18585,7 +18587,7 @@ function phoTools() {
 var PHO_TIPS = {
   1: ['Mark the screen', 'Drag each <b>red dot</b> to a corner of the tablet’s screen, so that the red lines lie along its sides. The screen’s own corners are rounded, so a dot goes just outside the curve. Then choose <b>Next</b>.'],
   2: ['Mark the case opening', 'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.</p><p>Or choose <b>Suggest</b>, then check all four sides. Roll the mouse wheel to zoom in. When it looks right, choose <b>Next</b>.</p><p>The Customizer is filled in as you go.'],
-  3: ['Tabs and notches', 'If the case has a <b>cut-out</b>, for a camera or a home button, click it and choose what the keyguard has there:</p><p><b>Tab</b>: part of the keyguard fills the cut-out.<br><b>Notch</b>: the keyguard’s edge is cut back, so a camera or light sensor can see out.<br><b>Neither</b>: the keyguard’s edge stays straight.</p><p>Drag its lines or its white dots to change it. Click a dot to curve that corner. If a cut-out isn’t marked, drag across it, from the yellow line outward.</p><p>Then <b>Save a test keyguard</b>, print it, and try it in the case before you print the whole keyguard.'],
+  3: ['Tabs and notches', 'If the case has a <b>cut-out</b>, for a camera or a home button, click it and choose what the keyguard has there:</p><p><b>Tab</b>: part of the keyguard fills the cut-out.<br><b>Notch</b>: the keyguard’s edge is cut back, so a camera or light sensor can see out.<br><b>Neither</b>: the keyguard’s edge stays straight.</p><p>Drag its lines or its white dots to change it. Click a dot to curve that corner. Both sides change together unless you untick <b>Mirror changes</b>. If a cut-out isn’t marked, drag across it, from the yellow line outward.</p><p>Then <b>Save a test keyguard</b>, print it, and try it in the case before you print the whole keyguard.'],
 };
 // How far the picture was from the tablet's shape. A store may have squeezed it to fit its page.
 // Laying the photo flat stretches it back, but the wrong type of tablet looks just the same.
@@ -18658,8 +18660,10 @@ function phoCurveBy(by) {
   if (!n || !n.kind || i === null) return;
   const { q } = phoShapeOf(n), now = phoCurves(n)[i];
   q.c = q.c || [0, 0, 0, 0];
-  q.c[i] = Math.max(0, Math.round((now + by) * 2) / 2);
-  q.c[i] = Math.round(phoCurves(n)[i] * 10) / 10;                 // no more than there is room for
+  const at = settings.photoMirror !== false ? [i, 3 - i] : [i];
+  for (const k of at) q.c[k] = Math.max(0, Math.round((now + by) * 2) / 2);
+  const fit = phoCurves(n), most = Math.round(Math.min(...at.map(k => fit[k])) * 10) / 10;      // no more than there is room for
+  for (const k of at) q.c[k] = most;
   phoChanged(); phoCommit(); phoTools(); phoDraw();
 }
 function phoDraw() {
@@ -18692,7 +18696,7 @@ function phoDraw() {
         if (wide > 64 && tall > 22) out.push(`<text x="${(Math.max(...X) + Math.min(...X)) / 2}" y="${(Math.max(...Z) + Math.min(...Z)) / 2 + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${name}</text>`);
         if (on) {                                                 // see-through where there is a curve to see under it
           const c = phoCurves(n);
-          p.forEach((q, k) => { const clear = c[k] ? .35 : 1; if (n.kind && phoDot() === k) dot(q, '#0b5cc4', 8, clear); else dot(q, '#fff', 6, clear); });
+          p.forEach((q, k) => { const clear = c[k] ? .35 : 1; if (n.kind && phoDot() === k) dot(q, '#0b5cc4', 8, clear); else if (n.kind && phoDot() === 3 - k && settings.photoMirror !== false) dot(q, '#0b5cc4', 6, clear); else dot(q, '#fff', 6, clear); });
         }
       });
     }
@@ -18703,11 +18707,12 @@ function phoDraw() {
 function phoPopup() {
   const pop = phoEl('pop'), n = pho.step === 3 && !pho.drag && pho.notches && pho.notches[pho.pick];
   if (!n) { pop.hidden = true; return; }
-  const what = phoIsFor(n), turned = / turned$/.test(what), focus = pop.contains(document.activeElement) ? document.activeElement.dataset.f : null, i = phoDot(), mm = i === null ? 0 : phoCurves(n)[i];
+  const what = phoIsFor(n), turned = / turned$/.test(what), focus = pop.contains(document.activeElement) ? document.activeElement.dataset.f : null, i = phoDot(), mm = i === null ? 0 : phoCurves(n)[i], both = settings.photoMirror !== false;
+  const mirror = `<label title="What you do to one side happens to the other side too"><input type="checkbox" data-f="mirror" ${both ? 'checked' : ''}> Mirror changes</label>`;
   pop.innerHTML = '<div>' + (what ? `<span class="is">${what.startsWith('camera') ? 'Camera' : 'Home button'}${turned ? ' (tablet upside down in the case)' : ''}.</span>` : '')
     + `<span class="is">Give the keyguard:</span><span class="steps">${[['tab', 'Tab', 'Part of the keyguard fills the cut-out'], ['notch', 'Notch', 'The keyguard’s edge is cut back, so a camera or light sensor can see out'], ['', 'Neither', 'The keyguard’s edge stays straight here']].map(([k, label, title]) => `<button type="button" data-act="${k}" data-f="a${k}" aria-pressed="${n.kind === k}" title="${title}">${label}</button>`).join('')}</span></div>`
-    + (!n.kind ? '' : i === null ? '<div class="is">Click a white dot to curve that corner.</div>'
-      : `<div><span class="is">Curve at the blue dot:</span><button type="button" data-curve="-.5" data-f="c-" aria-label="Less curve" ${mm < .05 ? 'disabled' : ''}>−</button><b class="is">${mm < .05 ? 'none' : mm.toFixed(1) + ' mm'}</b><button type="button" data-curve=".5" data-f="c+" aria-label="More curve">+</button></div>`);
+    + (!n.kind ? '' : i === null ? `<div><span class="is">Click a white dot to curve that corner.</span>${mirror}</div>`
+      : `<div><span class="is">Curve at the blue dot${both ? 's' : ''}:</span><button type="button" data-curve="-.5" data-f="c-" aria-label="Less curve" ${mm < .05 ? 'disabled' : ''}>−</button><b class="is">${mm < .05 ? 'none' : mm.toFixed(1) + ' mm'}</b><button type="button" data-curve=".5" data-f="c+" aria-label="More curve">+</button>${mirror}</div>`);
   pop.hidden = false;
   const p = phoNotchPts(n).map(q => phoFlatPt(...q)), view = phoEl('view'), x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), y0 = Math.min(...p.map(q => q[1])), y1 = Math.max(...p.map(q => q[1]));
   // Zoomed in, the cut-out can be out of sight, and then so are its buttons.
@@ -18798,12 +18803,13 @@ function phoMove(e) {
       const deep = d.deep + s * (side === 'L' ? f.u - p.u : side === 'R' ? p.u - f.u : side === 'T' ? f.v - p.v : p.v - f.v);
       if (d.end === undefined) for (const k of ['a0', 'a1', 'b0', 'b1']) n[k] = o[k] + by;
       else {
-        if (d.end === 'l') { const go = Math.min(by, o.b1 - .5 - o.b0); n.a0 = o.a0 + go; n.b0 = o.b0 + go; }
-        if (d.end === 'r') { const go = Math.max(by, o.b0 + .5 - o.b1); n.a1 = o.a1 + go; n.b1 = o.b1 + go; }
-        if (d.end === 0) { n.a0 = Math.min(o.a0 + by, o.a1 - 1); n.b0 = Math.max(n.a0, Math.min(o.b0, n.b1 - .5)); }
-        if (d.end === 3) { n.a1 = Math.max(o.a1 + by, o.a0 + 1); n.b1 = Math.min(n.a1, Math.max(o.b1, n.b0 + .5)); }
-        if (d.end === 1) n.b0 = Math.max(n.a0, Math.min(o.b0 + by, n.b1 - .5));
-        if (d.end === 2) n.b1 = Math.min(n.a1, Math.max(o.b1 + by, n.b0 + .5));
+        if (d.end !== 'd') {                                     // `go` is inward, and with Mirror changes it is the same on both sides
+          const left = d.end === 'l' || d.end === 0 || d.end === 1, both = settings.photoMirror !== false, line = typeof d.end === 'string', base = d.end === 0 || d.end === 3;
+          const far = o.b1 - o.b0 - .5, room = !base ? both ? far / 2 : far
+            : Math.min((o.a1 - o.a0 - 1) / (both ? 2 : 1), both || left ? o.b1 - .5 - o.a0 : 1e9, both || !left ? o.a1 - o.b0 - .5 : 1e9), go = Math.min(left ? by : -by, Math.max(0, room));
+          if (left || both) { n.a0 = o.a0 + (line || base ? go : 0); n.b0 = Math.max(n.a0, o.b0 + (base ? 0 : go)); }
+          if (!left || both) { n.a1 = o.a1 - (line || base ? go : 0); n.b1 = Math.min(n.a1, o.b1 - (base ? 0 : go)); }
+        }
         if (d.end === 1 || d.end === 2 || d.end === 'd') { if (it.kind === 'notch') n.e = Math.max(1, deep * (1 - phoLift())); else n.d = Math.max(1, Math.min(25, deep)); }
       }
     }
@@ -18937,6 +18943,7 @@ phoEl('tools').addEventListener('change', e => {
   phoCommit(); phoTools(); phoDraw();
 });
 phoEl('pop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.curve) phoCurveBy(+b.dataset.curve); else phoAct(b.dataset.act); });
+phoEl('pop').addEventListener('change', e => { if (e.target.dataset.f === 'mirror') { setSetting('photoMirror', e.target.checked); phoDraw(); } });
 phoEl('view').addEventListener('pointerdown', phoDown);
 // Redrawing removes the line that was pressed, and the browser would then take the keyboard away.
 phoEl('view').addEventListener('mousedown', e => { if (!e.target.closest('#pho-pop')) e.preventDefault(); });
