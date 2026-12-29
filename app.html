@@ -18461,9 +18461,7 @@ const s = n.tab ? 1 : -1;
 }
 function phoTestFrame() {
   const res = phoResult(), e = PHO_TEST.wide, z = PHO_TEST.thick, outer = phoOutline(res).map(p => new THREE.Vector2(...p));
-  const hole = [], q = 4, c = [[res.W - e - q, e + q, 270], [res.W - e - q, res.H - e - q, 0], [e + q, res.H - e - q, 90], [e + q, e + q, 180]];
-  for (const [cx, cy, from] of c) for (let i = 0; i <= 8; i++) { const t = (from + i * 11.25) * Math.PI / 180; hole.push(new THREE.Vector2(cx + q * Math.cos(t), cy + q * Math.sin(t))); }
-  hole.reverse();
+  const hole = [[e, e], [e, res.H - e], [res.W - e, res.H - e], [res.W - e, e]].map(p => new THREE.Vector2(...p));       // a plain rectangle (Ken)
   const all = [...outer, ...hole], tri = [], P = (p, h) => [p.x, p.y, h];
   for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(outer, [hole])) {
     let [a, b, d] = [all[i], all[j], all[k]];
