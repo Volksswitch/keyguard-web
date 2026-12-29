@@ -216,8 +216,8 @@
   #pic-none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 30px; }
   #pic-none p { max-width: 460px; font-size: 14px; }
   #pho-hint a { color: inherit; }
+  #pho-hint .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
   #pho-view:focus-visible { outline-offset: -3px; }
-  #pho-tools input[type=number] { width: 58px; font: inherit; padding: 2px 4px; }
   #pho-tools .size { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   #pho-tablet { color: #444; }
   #pho-pop .is { align-self: center; padding: 0 6px; }
@@ -2291,7 +2291,7 @@ const RELEASE_NOTES = {
     "Only the chosen mounting method's settings are shown. The Customizer used to list the details of every method your skill level offers, such as Shelf Info and Slide-in Tabs Info, even with no mounting method chosen. Now you see only the section that goes with your choice. The others keep their settings, so switching back is one change. Clip-on Straps Info is also there while you make the clips, and Posts Info when posts hold a keyguard in its frame."
   ],
   "150": [
-    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much.",
+    "Case opening from a photo: measure the opening in the case without a ruler. Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If the picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.",
     "The photo gives the corners and cut-outs too. The app suggests the corner radius and finds the cut-outs in the case for a camera or home button. It follows their slanted, rounded shape. Click a cut-out and choose Cover it, to fill it with part of the keyguard, or Notch the keyguard, to cut the keyguard back beside it so a camera or light sensor can see out. The app draws both on the photo, and you can drag the dots to change them. One click then fills in the Customizer, and Undo takes it back.",
     "Print a test edge first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard."
   ]
@@ -17816,8 +17816,8 @@ async function phoTake(file) {
   g.imageSmoothingQuality = 'high';
   g.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
-  pho = { project: p, step: 1, photo: null, corners: null, flat: null, box: null, hard: !!(pho && pho.hard), inches: 12, radius: null, notches: null,
-    byHand: { corners: false, box: false, radius: false, notches: false, inches: false }, pick: null, drag: null, hover: null, geo: null, said: null,
+  pho = { project: p, step: 1, photo: null, corners: null, flat: null, box: null, hard: !!(pho && pho.hard), inches: 12, from: null, even: {}, radius: null, notches: null,
+    byHand: { corners: false, box: false, radius: false, notches: false }, pick: null, drag: null, hover: null, geo: null, said: null,
     focal: whole ? lens.mm * Math.hypot(c.width, c.height) / 43.27 : null, sw: 0, sh: 0 };
   phoSetPhoto(c);
   phoStep(phoFindScreen() ? 2 : 1);
@@ -17986,8 +17986,8 @@ function phoLayFlat() {
   phoCamera();
   return true;
 }
-// Where the phone was: how high, and over which spot of the screen. With the lens known the
-// height is worked out; without, she says how high and the lens follows from that.
+// Where the camera was: how high, and over which spot of the screen. With the lens known the
+// height is worked out; without, it follows from where she says the picture came from.
 function phoCamera() {
   const { w, h } = pho.photo, v = pho.flat.view, see = f => {
     const col = i => [(v[i] - w / 2 * v[6 + i]) / f, (v[3 + i] - h / 2 * v[6 + i]) / f, v[6 + i]], a = col(0), b = col(1), t = col(2);
@@ -17997,7 +17997,7 @@ function phoCamera() {
     return x ? { x: x[0], y: x[1], z: Math.abs(x[2]) } : { x: pho.sw / 2, y: pho.sh / 2, z: 0 };
   };
   let at;
-  if (pho.focal && !pho.byHand.inches) { at = see(pho.focal); pho.inches = Math.round(at.z / 25.4 * 2) / 2; }
+  if (pho.focal) { at = see(pho.focal); pho.inches = Math.round(at.z / 25.4 * 2) / 2; }
   else {
     let lo = 50, hi = 2e5;
     const want = pho.inches * 25.4;
@@ -18161,13 +18161,40 @@ function phoIsFor(n) {
 }
 
 // ----- What it all comes to, in the case opening's own mm -----
+// Whether the tablet shows more on one side of the case opening than on the other, going across
+// ('x') or up and down ('y'), as she says it is on the real case: 'differ', 'same', or 'ask' if
+// she hasn't said. An answer stands until the difference it was about has changed by 1 mm.
+function phoAsk(way, off) {
+  const was = pho.even[way];
+  return Math.abs(off) < 1 ? '' : was && Math.abs(was.off - off) < 1 ? was.say : 'ask';
+}
+// The questions a picture can't answer, above the hint. Each keeps its answer in sight.
+function phoQuestions(res) {
+  const ask = (text, name, picked, choices) => `<div class="ask"><b>${text}</b><span class="steps">${choices.map(([v, label]) => `<button type="button" data-q="${name}" data-v="${v}" aria-pressed="${picked === v}">${label}</button>`).join('')}</span></div>`, out = [];
+  if (pho.step === 2 && !pho.focal) out.push(ask('Where did this picture come from?', 'from', pho.from, [['photo', 'A photo taken from about a foot away'], ['store', 'A store’s website']]));
+  if (pho.step === 3 && res) for (const [way, off, state, near, total, a, b] of [['x', res.offX, res.askX, (res.W - pho.sw) / 2 + res.offX, res.W - pho.sw, 'left', 'right'], ['y', res.offY, res.askY, (res.H - pho.sh) / 2 + res.offY, res.H - pho.sh, 'bottom', 'top']]) {
+    if (!state) continue;
+    const [big, small, more, less] = off > 0 ? [a, b, near, total - near] : [b, a, total - near, near];
+    out.push(ask(`Between the screen and the case there is ${more.toFixed(1)} mm at the ${big} and ${less.toFixed(1)} mm at the ${small}. Is the real case like that?`, way, state, [['differ', `Yes, there is more at the ${big}`], ['same', 'No, both are the same']]));
+  }
+  return out.join('');
+}
+function phoAnswer(name, say) {
+  if (name === 'from') { pho.from = say; pho.inches = say === 'store' ? 60 : 12; if (pho.flat) phoCamera(); }
+  else { const r = phoResult(); pho.even[name] = { say, off: name === 'x' ? r.offX : r.offY }; }
+  pho.said = null;
+  phoTools(); phoDraw();
+  const b = phoEl('hint').querySelector(`[data-q="${name}"][data-v="${say}"]`);
+  if (b) b.focus({ preventScroll: true });
+}
 function phoResult() {
   const b = pho.box, [l, t] = phoTrue(b.L, b.T), [r, m] = phoTrue(b.R, b.B), w = r - l, h = m - t, W = Math.round(w), H = Math.round(h);
   // Rounding the size takes the same off both sides.
   const left = -l + (W - w) / 2, low = m - pho.sh + (H - h) / 2, x0 = l - (W - w) / 2, y1 = m + (H - h) / 2, k = 1 - phoLift();
   // A photo finds the middle to within a millimeter or so; nearer than that is centered.
-  const offX = left - (W - pho.sw) / 2, offY = low - (H - pho.sh) / 2, R = Math.max(0, Math.round(pho.radius ?? (picNum(allParamValues().case_opening_corner_radius) || 5)));
-  const res = { W, H, R, offX, offY, left: Math.abs(offX) < 1 ? 0 : +left.toFixed(1), low: Math.abs(offY) < 1 ? 0 : +low.toFixed(1), notches: [] };
+  // One she says is the same on both sides of the real case is centered too.
+  const offX = left - (W - pho.sw) / 2, offY = low - (H - pho.sh) / 2, askX = phoAsk('x', offX), askY = phoAsk('y', offY), R = Math.max(0, Math.round(pho.radius ?? (picNum(allParamValues().case_opening_corner_radius) || 5)));
+  const res = { W, H, R, offX, offY, askX, askY, left: Math.abs(offX) < 1 || askX === 'same' ? 0 : +left.toFixed(1), low: Math.abs(offY) < 1 || askY === 'same' ? 0 : +low.toFixed(1), notches: [] };
   const rim = { L: res.left || (W - pho.sw) / 2, B: res.low || (H - pho.sh) / 2 };
   rim.R = W - pho.sw - rim.L; rim.T = H - pho.sh - rim.B;
   for (const n of pho.notches || []) {
@@ -18363,21 +18390,22 @@ function phoTools() {
   t.style.display = hint.style.display = phoEl('view').style.display = on ? '' : 'none';
   if (!on) return;
   const keep = document.activeElement && t.contains(document.activeElement) ? document.activeElement.dataset.f : null, s = pho.step, res = s > 1 && pho.set ? phoResult() : null;
-  const steps = `<span class="steps" role="group" aria-label="Steps">${[2, 3].map(i => `<button type="button" data-f="s${i}" data-step="${i}" aria-pressed="${s === i}" ${i === 3 && !pho.set ? 'disabled title="Slide the sides of the rectangle first"' : ''}>${i - 1}. ${PHO_STEPS[i]}</button>`).join('')}</span>`;
+  const why = !pho.set ? 'Slide the sides of the rectangle first' : !pho.focal && !pho.from ? 'Say where the picture came from first' : '', wait = !!res && (res.askX === 'ask' || res.askY === 'ask');
+  const steps = `<span class="steps" role="group" aria-label="Steps">${[2, 3].map(i => `<button type="button" data-f="s${i}" data-step="${i}" aria-pressed="${s === i}" ${i === 3 && why ? `disabled title="${why}"` : ''}>${i - 1}. ${PHO_STEPS[i]}</button>`).join('')}</span>`;
   t.innerHTML = s === 1
     ? '<button type="button" data-f="turn" data-do="turn">Turn the photo</button><button type="button" data-f="find" data-do="find">Find the screen</button><span class="grow"></span><button type="button" class="go" data-f="next" data-step="2">Straighten</button>'
-    : steps + (s === 2 ? `<button type="button" data-f="box" data-do="box" title="Move the sides to where the case seems to begin, for you to check">Suggest</button><label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label><label>Camera was about <input type="number" data-f="inches" id="pho-inches" min="5" max="80" step="0.5" value="${pho.inches}"> inches above the screen</label><button type="button" data-f="turn" data-do="upend" title="Turn the photo the other way up">Turn the photo</button><button type="button" data-f="fix" data-step="1" title="Mark the corners of the screen yourself, if the rectangle didn’t start on its edges">Fix the screen…</button>`
+    : steps + (s === 2 ? `<button type="button" data-f="box" data-do="box" title="Move the sides to where the case seems to begin, for you to check">Suggest</button><label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label><button type="button" data-f="turn" data-do="upend" title="Turn the photo the other way up">Turn the photo</button><button type="button" data-f="fix" data-step="1" title="Mark the corners of the screen yourself, if the rectangle didn’t start on its edges">Fix the screen…</button>`
       : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span><button type="button" data-f="again" data-do="notches">Find the cut-outs again</button>`)
-      + '<span class="grow"></span>' + (res ? `<b class="size">${res.W} × ${res.H} mm</b>` : '') + (s === 2 ? `<button type="button" class="go" data-f="next" data-step="3" ${pho.set ? '' : 'disabled title="Slide the sides of the rectangle first"'}>Next</button>` : `<button type="button" data-f="test" data-do="test">Save a test edge…</button><button type="button" class="go" data-f="fill" data-do="fill">Fill in the Customizer</button>`);
+      + '<span class="grow"></span>' + (res ? `<b class="size">${res.W} × ${res.H} mm</b>` : '') + (s === 2 ? `<button type="button" class="go" data-f="next" data-step="3" ${why ? `disabled title="${why}"` : ''}>Next</button>` : `<button type="button" data-f="test" data-do="test">Save a test edge…</button><button type="button" class="go" data-f="fill" data-do="fill" ${wait ? 'disabled title="Answer the question above first"' : ''}>Fill in the Customizer</button>`);
   if (keep) { const e = t.querySelector(`[data-f="${keep}"]`); if (e) e.focus({ preventScroll: true }); }
   // A store's picture may have been squeezed to fit its page. Laying the photo flat stretches it
   // back, but the wrong type of tablet looks just the same, so she is told.
   const shape = phoShape(pho.corners), odd = Math.max(shape, 1 / shape) - 1, much = `The screen in this picture is ${Math.round(odd * 100)}% too ${shape > 1 ? 'wide' : 'tall'} for the ${tsEsc(allParamValues().type_of_tablet)}`;
   hint.classList.toggle('bad', !!(pho.said && pho.said.bad));
-  hint.innerHTML = pho.said ? pho.said.text : (s < 3 && odd > .03 ? `<b>${much}${s === 1 ? '.</b> If each red dot is on a corner of the screen, choose Straighten and the picture is stretched to fit. ' : ', so the picture has been stretched to fit.</b> If that isn’t the right tablet, change it in the Customizer. '}` : '')
+  hint.innerHTML = phoQuestions(s === 3 ? res : null) + (pho.said ? pho.said.text : (s < 3 && odd > .03 ? `<b>${much}${s === 1 ? '.</b> If each red dot is on a corner of the screen, choose Straighten and the picture is stretched to fit. ' : ', so the picture has been stretched to fit.</b> If that isn’t the right tablet, change it in the Customizer. '}` : '')
     + ['Drag each <b>red dot</b> to a corner of the screen, so that the red lines lie along its sides. The screen’s own corners are rounded, so a dot goes just outside the curve. Then choose Straighten.',
-      'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.' + (pho.focal || pho.byHand.inches ? '' : ' For a picture from a store’s website, set the camera’s distance to 60 inches.'),
-      'Click a <b>cut-out</b> in the case, then choose <b>Cover it</b>, to fill it with part of the keyguard, or <b>Notch the keyguard</b>, so a camera or light sensor can see out. Drag its white dots to change it. If a cut-out isn’t marked, drag across it, from the yellow line outward.'][s - 1];
+      'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.',
+      'Click a <b>cut-out</b> in the case, then choose <b>Cover it</b>, to fill it with part of the keyguard, or <b>Notch the keyguard</b>, so a camera or light sensor can see out. Drag its white dots to change it. If a cut-out isn’t marked, drag across it, from the yellow line outward.'][s - 1]);
 }
 function phoPt(x, y) { const g = pho.geo; return [g.x + x * g.s, g.y + y * g.s]; }
 // Flat millimeters to places in the view.
@@ -18616,10 +18644,10 @@ phoEl('tools').addEventListener('click', e => {
   else if (act === 'test') phoSaveTest();
   else if (act === 'fill') phoFill();
 });
+phoEl('hint').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b && pho) phoAnswer(b.dataset.q, b.dataset.v); });
 phoEl('tools').addEventListener('change', e => {
   if (!pho) return;
   if (e.target.id === 'pho-hard') pho.hard = e.target.checked;
-  else if (e.target.id === 'pho-inches') { const n = +e.target.value; if (n >= 5 && n <= 80) { pho.inches = n; pho.byHand.inches = true; phoCamera(); } }
   if (!pho.byHand.radius) pho.radius = null;
   pho.said = null;
   phoTools(); phoDraw();
