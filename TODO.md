@@ -31,7 +31,7 @@ quietly waits forever.
 - **Store pictures:** one tried (Amazon, 483 x 488 pixels), and its size never checked against the
   real case. One squeezed to be taller than wide is taken for a photo on its side: Fix the screen,
   Turn the photo, Straighten puts it right.
-- **Only one case tried.** It needs more cases, and a test edge printed and tried in a case.
+- **Only one case tried.** It needs more cases, and a test keyguard printed and tried in a case.
 - **On release:** a User Manual section, a Quick Reference Card entry and a how-to video.
 - **Why not now:** it waits for Ken to try it.
 
