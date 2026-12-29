@@ -36,6 +36,9 @@ export default {
     { image: SHOT,
       say: "Send it to your computer, and check it's still full size. An iPad 9th generation's " +
            "screenshot is 2160 pixels wide and 1620 high." },
+    { image: SHOT,
+      say: "The app can find the layout in the screenshot for you: the video Design on the Picture shows how. " +
+           "This one shows how to measure it, and type the numbers yourself." },
     { image: STRIP, marks: lines,
       page: "In a graphics program such as Paint, read how many pixels down each bar ends.",
       say: "Open it in a graphics program, such as Paint, that shows where the pointer is, in pixels. " +

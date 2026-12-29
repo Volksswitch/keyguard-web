@@ -58,6 +58,7 @@
       "stops": [
         { "lesson": "t10-model-the-app", "num": "T10", "title": "Keeping the Tablet and Case, Replacing the App",
           "learn": "Start from a ready-to-print design for your tablet and case, and describe a different app." },
+        { "video": "2.6-on-the-picture", "say": "The quickest way to describe the app: on its own screenshot. The videos after it show how to measure the layout and type the numbers yourself." },
         { "video": "2.2-layout-from-screenshot" },
         { "video": "2.3-millimeters" },
         { "video": "2.4-data-form" },
@@ -95,6 +96,7 @@
         { "video": "7.8-frame" },
         { "video": "7.9-clip-on-straps" },
         { "note": "Then the app:" },
+        { "video": "2.6-on-the-picture", "say": "The quickest way to describe the app: on its own screenshot. The videos after it show how to measure the layout and type the numbers yourself." },
         { "video": "2.2-layout-from-screenshot" },
         { "video": "2.3-millimeters" },
         { "video": "2.4-data-form" },

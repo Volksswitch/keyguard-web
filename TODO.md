@@ -22,20 +22,18 @@ quietly waits forever.
 
 ## Open
 
-### Design on the picture: the videos, and what it doesn't do yet
+### Design on the picture: what it doesn't do yet
 - **Raised:** 2026-12-28. The tool itself went out in release 149 (Set the
-  layout, Change cells, Suggest a layout; how it works is in `CLAUDE.md`).
-- **At the next "sync videos":** a how-to video of its own, linked from the User Manual's Section
-  5.5. The lessons that measure bars in pixels and work out padding (Model the App) should show
-  this way first. (The manual and the Quick Reference Card have it since 28 Dec 2026.)
+  layout, Change cells, Suggest a layout; how it works is in `CLAUDE.md`). Its manual section,
+  Quick Reference Card entry and how-to video (2.6) are published.
 - **Where the suggestion differs from Ken's designs:** it opens the whole command bar where Ken
   opens only the buttons at its ends (TouchChat, LAMP), it never suggests covering a cell
   (Proloquo), and it tells a message bar from a command bar only by where it is and whether it
   holds an empty box (Speak for Yourself's two get each other's names).
-- **Not drawn on the picture:** ridges, supports, bumps, rounded corners, text, and openings that
+- **Not drawn on the picture:** ridges, supports, bumps and rounded corners from Custom Shapes, text, and openings that
   are in the openings file (it says so when there are some); and the edge compensation for tight
   cases, which trims the ends of an open bar. They are in the 3D view as always.
-- **Why not now:** Ken chose the documents only (28 Dec 2026); the rest waits for Ken to use it.
+- **Why not now:** it waits for Ken to use it.
 
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard

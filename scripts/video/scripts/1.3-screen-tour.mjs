@@ -18,6 +18,8 @@ export default {
            "top, the bottom, and each side." },
     { ringBox: around('#view-axes', '#view-grid'),
       say: "These show the directions, and a grid the size of your printer's build plate." },
+    { highlight: '#picture-btn',
+      say: "This one, Design on the picture, sets your app's layout on a screenshot of it." },
     { highlight: '#openings-btn',
       say: "This one opens Custom Shapes, for openings the grid can't make." },
     { ringBox: around('#export-stl', '#export-png'),

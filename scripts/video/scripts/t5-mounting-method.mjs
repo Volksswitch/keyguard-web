@@ -26,7 +26,7 @@ export default {
       page: "The method you choose has its own Info section, just below.",
       say: "The method you choose has its own section of settings, just below it. For this design, that's " +
            "Slide-in Tabs Info." },
-    { before: all(setParam('mounting_method', '- none -'), view('fit')), ringBox: onKeyguard(),
+    { before: all(openSection('Mounting Method'), setParam('mounting_method', '- none -'), view('fit')), ringBox: onKeyguard(),
       page: "None adds nothing to hold it: it's stuck in place with micro-suction tape. The tab settings are kept.",
       say: "Choose none. Nothing is added to hold it, because micro-suction tape does that. The tabs are gone, " +
            "and so is their section. The design keeps those settings, so switching back is one change." },

@@ -30,6 +30,9 @@ export default {
            "openings of its own. Change only those. The tablet, the case and the mounting stay." },
     { before: all(showScreenshot('TD Snap 5x5.png'), view('top')), highlight: '#viewport',
       say: "Put a screenshot of the new app in the folder, and show it. Nothing lines up yet." },
+    { highlight: '#picture-btn',
+      say: "The quickest way to fix that is the button Design on the picture. It has a video of the same name, on " +
+           "this route. This lesson changes the numbers one by one, so you can see what each does." },
     { before: all(openSection('App Layout in px'), setParam('bottom_of_status_bar', 0),
         setParam('bottom_of_upper_message_bar', 0), setParam('bottom_of_upper_command_bar', 99)),
       highlight: '.section[data-section="App Layout in px"]',
