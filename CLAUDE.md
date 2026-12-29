@@ -307,6 +307,18 @@ folder and no settings — expect to open the project again.
   names (`my_screen_openings`, `my_case_openings`), and so do the code's `og…` names and
   element ids, and the website page's address (`…/custom-openings/`), which the app links
   to. Past release notes keep the old name; they describe what was true then.
+- **Design on the picture (Ken, 28 Dec 2026, release 149)** is the `pic…` code: the screenshot
+  with the keyguard drawn over it, covering the 3D view and Console. Steps are named Bars, Rows
+  and Columns, Cell Openings (Ken's names). **The Customizer is the only place anything is kept:**
+  settings are read by `picRead`, and each action is written by `picCommit` as one Undo step,
+  changing only the settings it affects; `picSync` (called by `updateDirty`) picks up changes made
+  elsewhere. `doRender` waits until it closes (`picHoldsRender`) unless the screen itself changed.
+  **Ken's grid rules:** the red lines are the outer edges of the outer buttons; the space between
+  buttons is measured from the picture, so the lines between always fall mid-space; padding is
+  worked out from both and **may be negative**. `picSuggest` finds the starting layout, and
+  Suggest is a button, never automatic (Ken: numbers must not appear unasked). `picNames` repeats
+  the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
+  together. Checked against the finished mesh of the ready-to-print designs.
 - **`__KG_DIMS__`** echo magic string in `keyguard.scad` ↔ parsed by `app.html` —
   a working contract; keep the two sides in lockstep.
 - **Names and sums in Custom Shapes (Ken, 9 Dec 2026, keyguard file v108).** The echo

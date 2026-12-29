@@ -22,37 +22,21 @@ quietly waits forever.
 
 ## Open
 
-### Designing on the picture: set the layout, and change cells, with the mouse
-- **Raised:** 2026-12-28 - from the review of the app's features. Ken tried both tools on a
-  page of their own and liked both (`outputs/try-it/designing-on-the-picture.html`, on Ken's
-  computers only; it saves nothing and is not the app).
-- **What's wanted, in the app's own 3D view:**
-  1. *Set the layout*, in three steps. Bars: drag lines onto the app's bars (they catch on
-     edges in the screenshot; a bar the app lacks stays put, so no 0 is ever left behind).
-     Buttons: rows and columns, and red lines on the outer edges of the outer buttons. The page
-     measures the space between buttons from the picture, so the blue lines between must fall in
-     the middle of the spaces, whether the padding is positive or negative (Ken, 28 Dec 2026).
-     Openings: drag any opening's edge to size them all.
-  2. *Change cells*: click or drag across cells, then Cover, Merge or Add ridge.
-- **Padding is worked out, never asked for** (Ken asked how VocoChat and Proloquo2Go would be
-  handled; 140 of the 292 ready-to-print designs have padding). The grid's edge belongs half a
-  gap outside the outer buttons, so the red lines and that measured space give all four paddings. Marked
-  that way, both apps came within 0.6 mm of Ken's own numbers.
-  Padding may be **negative**: Ken's rule (28 Dec 2026) is that it must be when the gap between
-  buttons is more than twice the space left at the edge.
-- **Suggest a layout** (Ken, 28 Dec 2026): one button reads the screenshot and fills in a starting
-  layout (bars, rows and columns, merged cells including a message window, padding, and openings
-  for buttons outside the grid), which the two tools then adjust. Built on the try-it page by
-  Ken's four rules. Rows and columns match Ken's designs on all 53 ready-to-print screenshots that
-  have one, with the grid's edges within 1.3 mm at worst; also right on 26 AAC pages it had never
-  seen. It says so when it finds no clear grid. The code is `outputs/try-it/source/suggest.js`
-  (plain JavaScript, no libraries); `score.js` there checks it against the designs.
-- **Known differences from Ken's designs:** it opens the whole command bar where Ken opens only the
-  buttons at its ends (TouchChat, LAMP), and it never suggests covering a cell (Proloquo). It only
-  tells a message bar from a command bar by where it is and whether it holds an empty box.
-- **Not settled:** which skill levels see them, screenshots with an inset border, portrait,
-  circular openings, and what each does to a design whose layout is in millimeters.
-- **Why not now:** waiting for Ken to try the suggestion and say whether it goes in the app.
+### Design on the picture: the manual, the videos, and what it doesn't do yet
+- **Raised:** 2026-12-28. The tool itself is built and waits for the next app release (Set the
+  layout, Change cells, Suggest a layout; how it works is in `CLAUDE.md`).
+- **At the first "sync docs" and "sync videos" after that release:** a section in the User
+  Manual, a line on the Quick Reference Card, and a how-to video. The lessons that measure bars
+  in pixels and work out padding (Model the App) should show this way first.
+- **Not settled:** the skill level. It is shown at Intermediate and Advanced, following Ken's
+  rule for Custom Shapes (8 Dec 2026).
+- **Where the suggestion differs from Ken's designs:** it opens the whole command bar where Ken
+  opens only the buttons at its ends (TouchChat, LAMP), it never suggests covering a cell
+  (Proloquo), and it tells a message bar from a command bar only by where it is and whether it
+  holds an empty box (Speak for Yourself's two get each other's names).
+- **Not drawn on the picture:** ridges, supports, bumps, rounded corners, text, and openings that
+  are in the openings file (it says so when there are some). They are in the 3D view as always.
+- **Why not now:** the documents and videos follow a release; the rest waits for Ken to use it.
 
 ### Redo and reorganize the website's keyguard design pages
 - **Raised:** 2026-12-12 - Ken: "I will be having you redo and reorganize the keyguard

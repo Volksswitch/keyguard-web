@@ -168,6 +168,56 @@
   .export-group .vp-btn { white-space: nowrap; }
   .vp-sep { width: 1px; background: #bbb; height: 18px; margin: 0 4px; }
 
+  /* ---------- Design on the picture ----------
+     Takes the place of the 3D view and the Console while it is open, so the
+     screenshot is as large as it can be beside the Customizer. */
+  #left { position: relative; }
+  #pic { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+         background: #fafafa; color: #222; color-scheme: light; font-size: 13px; line-height: 1.4; }
+  #pic[hidden], #pic [hidden] { display: none; }
+  #pic button { font: inherit; padding: 4px 10px; border: 1px solid #888; border-radius: 3px;
+                background: #f3f3f3; color: #222; cursor: pointer; }
+  #pic button:hover:not(:disabled) { background: #e4ebf4; }
+  #pic button:disabled { color: #767676; border-color: #ccc; cursor: default; }
+  #pic :focus-visible { outline: 2px solid #0b5fc0; outline-offset: 1px; }
+  #pic button.go { background: #0b5fc0; border-color: #0b5fc0; color: #fff; font-weight: 600; }
+  #pic button.go:hover:not(:disabled) { background: #084a97; }
+  #pic button.go:disabled { background: #f3f3f3; border-color: #ccc; color: #767676; }
+  #pic-head, #pic-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 6px 12px; }
+  #pic-head { background: #e8e8e8; border-bottom: 1px solid #ccc; }
+  #pic-head b { font-size: 14px; }
+  #pic-tools { background: #fff; border-bottom: 1px solid #ddd; }
+  #pic .grow { flex: 1; }
+  #pic-tabs, #pic .steps { display: flex; }
+  #pic-tabs button, #pic .steps button { border-radius: 0; margin-left: -1px; background: #fff; }
+  #pic-tabs button[aria-selected=true], #pic-tabs button[aria-selected=true]:hover { background: #0b5fc0; border-color: #0b5fc0; color: #fff; }
+  #pic .steps button[aria-pressed=true] { background: #dbe8f8; border-color: #0b5fc0; font-weight: 600; }
+  #pic-tools label, #pic .count { display: inline-flex; align-items: center; gap: 5px; }
+  #pic .count button { padding: 2px 9px; }
+  #pic .count b { min-width: 1.6em; text-align: center; font-variant-numeric: tabular-nums; }
+  #pic-tools input[type=range] { width: 90px; }
+  #pic-shots { max-width: 220px; }
+  #pic-hint { padding: 7px 12px; background: #fff6d6; border-bottom: 1px solid #e0c36a; color: #4a3a0d; }
+  #pic-hint.bad, #pic-warn { background: #fde7e4; color: #6b1a10; border-bottom: 1px solid #d99; }
+  #pic-warn { padding: 5px 12px; }
+  #pic-view { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #f8f8f8;
+              touch-action: none; user-select: none; }
+  #pic-plate, #pic-shot { position: absolute; }
+  #pic-plate { background: #333; }
+  #pic-shot { display: block; pointer-events: none; }
+  #pic-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #pic .chip { cursor: ns-resize; }
+  #pic-loupe { position: absolute; width: 190px; background: #fff; border: 2px solid #333; border-radius: 4px;
+               pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  #pic-loupe canvas { display: block; width: 186px; height: 132px; }
+  #pic-loupe div { white-space: pre-line; padding: 3px 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  #pic-pop { position: absolute; display: flex; gap: 4px; padding: 5px; background: #fff; white-space: nowrap;
+             border: 1px solid #777; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,.27); }
+  #pic-none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 30px; }
+  #pic-none p { max-width: 460px; font-size: 14px; }
+  /* A Customizer setting the picture has just changed. */
+  .param.pic-lit input, .param.pic-lit select { background: #d9f5ef; color: #10302a; outline: 1px solid #0a7d6c; }
+
   /* ---------- console pane ---------- */
   #console-wrap { background: var(--kg-console-bg); border-top: 1px solid var(--kg-pane-border);
                   display: flex; flex-direction: column; color: var(--kg-console-text);
@@ -841,6 +891,13 @@
             </svg>
           </button>
           <div class="vp-sep"></div>
+          <button class="vp-btn" id="picture-btn"
+                  title="Design on the picture: set the bars, rows and columns, and cells on your screenshot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M3.5 4.5H20.5V19.5H3.5Z"/>
+              <path d="M3.5 9H20.5M9 9V19.5M14.8 9V19.5M3.5 14.2H20.5"/>
+            </svg>
+          </button>
           <button class="vp-btn" id="openings-btn" title="Custom Shapes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
               <path d="M3.5 4.5H20.5V19.5H3.5Z"/>
@@ -903,6 +960,32 @@
           <button id="clear-btn">Clear</button>
         </div>
         <div id="console"></div>
+      </div>
+
+      <!-- Design on the picture: opened by #picture-btn, over the 3D view and the
+           Console. Everything in it is drawn by picDraw() and picTools(). -->
+      <div id="pic" role="region" aria-label="Design on the picture" hidden>
+        <div id="pic-head">
+          <b>Design on the picture</b>
+          <div id="pic-tabs" role="tablist" aria-label="What to do on the picture">
+            <button type="button" role="tab" data-mode="layout" aria-selected="true">Set the layout</button>
+            <button type="button" role="tab" data-mode="cells" aria-selected="false">Change cells</button>
+          </div>
+          <label id="pic-shots-wrap" hidden>Screenshot <select id="pic-shots"></select></label>
+          <span class="grow"></span>
+          <button type="button" class="go" id="pic-done" title="Close the picture and see the keyguard in 3D">Done</button>
+        </div>
+        <div id="pic-warn" role="status" hidden></div>
+        <div id="pic-hint" role="status"></div>
+        <div id="pic-tools"></div>
+        <div id="pic-view" tabindex="0" aria-label="The screenshot, with the keyguard over it">
+          <div id="pic-plate"></div>
+          <canvas id="pic-shot"></canvas>
+          <svg id="pic-svg"></svg>
+          <div id="pic-loupe" hidden><canvas width="186" height="132"></canvas><div></div></div>
+          <div id="pic-pop" role="toolbar" aria-label="Change what is chosen" hidden></div>
+          <div id="pic-none" hidden><p></p></div>
+        </div>
       </div>
     </div>
 
@@ -2163,6 +2246,10 @@ const RELEASE_NOTES = {
     "The app tells you when the split line misses the keyguard. A split line location beyond the edge of the keyguard leaves one half empty and makes the other half the whole keyguard. The empty half used to say only that the render had failed, and the other gave no hint that nothing had been split. Now you see the whole keyguard in gray with the split line beside it, even when “show split line” is off, and a message says which has happened and gives the range of locations that will split it. Exporting the empty half shows the same message. The halves of a keyguard frame work the same way; for a frame in portrait, you need version 111 of the keyguard file."
   ],
   "149": [
+    "Design on the picture: a new way to lay out your keyguard, with the mouse. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. Your screenshot fills the window with the keyguard drawn over it, and what you do on the picture fills in the Customizer for you, with no pixels to measure. Undo takes back each step, and Done shows the result in 3D.",
+    "Suggest a layout. On the picture, one click reads your screenshot and fills in a starting layout: the bars, the rows and columns, merged buttons, padding, and openings for buttons outside the grid. Check it against the picture and change anything that isn't right. If it finds no clear grid of buttons, it says so and changes nothing.",
+    "Set the layout in three steps. In Bars, drag lines onto the edges of your app's bars, and tick the ones to leave open. In Rows and Columns, choose how many, then drag the red lines onto the outside edges of the outer buttons; the padding is worked out for you. In Cell Openings, drag the edge of one opening to size them all, or drag across a button outside the grid to give it an opening of its own.",
+    "Change cells by clicking on them. On the picture, click a cell or drag across several, then choose Cover, Merge or Add ridge. There are no cell numbers to work out.",
     "The app tells you when the bar heights can't be right. In App Layout in px, a number still at 0, such as the two lower bars before you get to them, could make every opening disappear and leave a solid plate, with nothing to say why. A message in the 3D view now names the numbers and offers to fill them in: the height of the screen for bars your app doesn't have at the bottom. It also tells you when a number is smaller than the one before it, and when App Layout in px and App Layout in mm are both filled in.",
     "Only the chosen mounting method's settings are shown. The Customizer used to list the details of every method your skill level offers, such as Shelf Info and Slide-in Tabs Info, even with no mounting method chosen. Now you see only the section that goes with your choice. The others keep their settings, so switching back is one change. Clip-on Straps Info is also there while you make the clips, and Posts Info when posts hold a keyguard in its frame."
   ]
@@ -3290,6 +3377,7 @@ async function removeRecent(handle) {
 // allow" several times before a different folder could be chosen.
 async function resetToNoProject() {
   stopWatcher();
+  closePicture(false);
   project = null;
   updateScreenshotFitNote();
   updateLayoutNote();
@@ -3755,6 +3843,7 @@ async function openProjectFolder(presetHandle, { pick = false, leaveOk = false }
 
   const jsonFileHandle = jsonName ? (fileHandles[jsonName] || null) : null;
   closeOpenings(false);      // the other project's shapes don't come along
+  closePicture(false);
   project = { dirHandle, scadName, scadText, jsonName, jsonText, jsonFault, jsonFileHandle, oaText, oaMtime, oaHash, files,
               rawPresetNames, presetNames, currentPreset: openingPreset(presetNames), customizer, baselineParams: {},
               screenshotName: null, screenshotBytes: null, screenshotTexture: null,
@@ -4992,6 +5081,7 @@ async function doRender() {
     setStatus('Open a project folder first.', 'error');
     return;
   }
+  if (picHoldsRender()) return;      // drawn when "Design on the picture" is closed
   if (renderInProgress) { pendingRerender = true; return; }
   // Use allParamValues(), not currentFormValues(): the incompatibility check
   // reads preset-only params (e.g. have_a_keyguard_frame) that aren't surfaced
@@ -5136,6 +5226,7 @@ async function doRender() {
         // The by-eye openings canvas is drawn from these numbers, so a panel
         // waiting on the first render can now show itself.
         ogeRefresh();
+        setTimeout(picSync, 0);
       }
       // keyguard.scad also echoes the resolved viewport camera so the web
       // app can match OpenSCAD's keyguard_display_angle (which moves only
@@ -6568,6 +6659,7 @@ function sameValues(a, b) {
 }
 
 function updateHistButtons() {
+  picTools();       // its own Undo and Redo are these two
   const u = document.getElementById('undo-btn');
   const r = document.getElementById('redo-btn');
   if (u) u.disabled = !project || histUndo.length === 0;
@@ -6928,10 +7020,10 @@ function standInInUse() {
 // `buttons`), and `line` for the Console, which doesn't wrap. Only a drawn screenshot
 // counts, so this is asked after a render, when the picture and the tablet's size are both
 // the ones on screen.
-function screenshotFit() {
+function screenshotFit(always = false) {
   const img = project && project.screenshotTexture && project.screenshotTexture.image;
   const cur = img ? currentFormValues() : {};
-  const scr = img && cur.include_screenshot === 'yes' ? selectedScreenPx() : null;
+  const scr = img && (always || cur.include_screenshot === 'yes') ? selectedScreenPx() : null;
   if (!scr) return null;
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   if (!(iw > 0) || !(ih > 0)) return null;
@@ -7251,6 +7343,9 @@ async function preferFittingScreenshot() {
 // include_screenshot flips to "yes", and by the folder watcher when the
 // image changes on disk.
 async function rescanScreenshot() {
+  try { await loadScreenshot(); } finally { picSync(); }
+}
+async function loadScreenshot() {
   if (!project || !project.dirHandle) return;
   const old = project.screenshotTexture;
   project.screenshotName = null;
@@ -7668,6 +7763,7 @@ function updateDirty() {
   document.getElementById('open-json-btn').disabled = false;
   document.getElementById('import-preset-btn').disabled = false;
   document.getElementById('export-preset-btn').disabled = !project.currentPreset || project.currentPreset === 'design default values';
+  picSync();        // "Design on the picture" shows the settings as they are now
 }
 
 // Closing the tab or window, refreshing, or navigating away with unsaved
@@ -9900,6 +9996,9 @@ function updateOpeningsButton() {
   const ok = !!project && meetsSkill('intermediate') && OPENINGS_PARAMS.every(n => !!ogFieldInput(n));
   const disp = ok ? '' : 'none';
   if (ogBtn) ogBtn.style.display = disp;
+  const pb = document.getElementById('picture-btn');
+  if (pb) pb.style.display = disp;
+  if (!ok) closePicture();
   const tools = !!project && meetsSkill('advanced');
   const rb = document.getElementById('ruler-btn');
   if (rb) rb.style.display = tools ? '' : 'none';
@@ -16200,6 +16299,1285 @@ async function rulerSetOn(on) {
 }
 rulerBtn.addEventListener('click', () => rulerSetOn(!rulerOn));
 rulerBooted = true;
+
+// ===== Design on the picture =====
+// (Ken, 28 Dec 2026, after trying it on a page of its own.) The screenshot, flat and as
+// large as it will go, with the keyguard drawn over it. Two tools: "Set the layout", in
+// three steps (Bars, Rows and Columns, Cell Openings), and "Change cells" (cover, merge,
+// add a ridge). "Suggest a layout" reads the screenshot and fills in a starting layout.
+//
+// The Customizer stays in charge. Nothing here is saved anywhere of its own: the settings
+// are read from the form when the picture opens or a setting changes, and each thing done
+// on the picture is written back to the form as one Undo step, touching only the settings
+// it changed. The 3D view is redrawn when the picture is closed.
+//
+// Ken's rules for the grid: it is rows and columns of buttons of one size (or several
+// merged), lined up on their edges; what is left between the bars is outside the grid; and
+// the space at the grid's edge should be half the space between buttons, which is what
+// padding is for. So the red lines go on the outer edges of the outer buttons, the space
+// between buttons is measured from the picture, and the padding follows: from the edge of
+// the region to the outer buttons, less half that space. It is negative when half the space
+// is more than there is.
+//
+// Everything is in the screenshot's pixels, from its top left, as App Layout in px is.
+// State is `var` and functions are declarations, as updateOpeningsButton() and
+// updateDirty() can run before this code has.
+var pic = null;            // the open picture, or null
+var PIC_BARS = ['Status bar', 'Upper message bar', 'Upper command bar', 'Lower message bar', 'Lower command bar'];
+var PIC_STEPS = ['Bars', 'Rows and Columns', 'Cell Openings'];
+var PIC_OPEN = ['expose_status_bar', 'expose_upper_message_bar', 'expose_upper_command_bar',
+  'expose_lower_message_bar', 'expose_lower_command_bar'];
+var PIC_LISTS = { cover: 'cover_these_cells', across: 'merge_cells_horizontally_starting_at',
+  up: 'merge_cells_vertically_starting_at', ridge: 'add_a_ridge_around_these_cells' };
+var PIC_PADS = { t: 'top_padding', b: 'bottom_padding', l: 'left_padding', r: 'right_padding' };
+var PIC_INSET = ['keyguard_inset_mode', 'left_inset_size_in_px', 'bottom_inset_size_in_px',
+  'left_inset_size_in_mm', 'bottom_inset_size_in_mm'];
+// The settings the screen's size depends on: a change of one needs a render even while
+// the picture is open, since the render is what reports the size.
+var PIC_SCREEN = ['type_of_tablet', 'orientation', 'other_tablet_general_sizes', 'other_tablet_pixel_sizes',
+  'unit_of_measure_for_screen', 'starting_corner_for_screen_measurements', 'have_a_case',
+  'height_of_opening_in_case', 'width_of_opening_in_case'].concat(PIC_INSET);
+var PIC_RIM = 10;          // an opening of its own is this many pixels inside the button's edges
+function picEl(id) { return document.getElementById('pic-' + id); }
+function picCopy(o) { return JSON.parse(JSON.stringify(o)); }
+function picNum(v) { return Number(v) || 0; }
+
+// ----- Reading the settings -----
+// The settings the picture shows, as one text, so a change made anywhere else is noticed.
+function picKey() {
+  const v = allParamValues();
+  return JSON.stringify([...LAYOUT_PX, ...LAYOUT_MM, ...PIC_OPEN, ...Object.values(PIC_LISTS), ...Object.values(PIC_PADS),
+    ...PIC_INSET, 'number_of_rows', 'number_of_columns', 'cell_shape', 'cell_height_in_px', 'cell_width_in_px',
+    'cell_height_in_mm', 'cell_width_in_mm', 'cell_diameter', 'cell_corner_radius', 'thickness_of_ridge',
+    'my_screen_openings', 'unit_of_measure_for_screen', 'starting_corner_for_screen_measurements']
+    .map(n => { const t = String(v[n] ?? '').trim(); return t !== '' && Number.isFinite(+t) ? +t : t; }));
+}
+// "3,6,12" as numbers, or null for anything the picture can't show (a list may also hold
+// brackets or names); such a list is left exactly as it is.
+function picList(text) {
+  const t = String(text ?? '').trim();
+  if (!/^[\d\s,]*$/.test(t)) return null;
+  return [...new Set(t.split(',').map(s => s.trim()).filter(Boolean).map(Number))];
+}
+// The cells joined to each other by the two merge lists, as groups, each remembering how
+// the lists had it so that an untouched one is written back the same.
+function picGroups(across, up, rows, cols) {
+  const at = new Map(), n = rows * cols, find = a => { while (at.has(a)) a = at.get(a); return a; };
+  const links = [];
+  for (const a of across) if (a >= 1 && a <= n && a % cols) links.push([a, a + 1, 'h']);
+  for (const a of up) if (a >= 1 && a + cols <= n) links.push([a, a + cols, 'v']);
+  for (const [a, b] of links) { const x = find(a), y = find(b); if (x !== y) at.set(Math.max(x, y), Math.min(x, y)); }
+  const out = new Map();
+  for (const [a, b] of links) { const r = find(a); if (!out.has(r)) out.set(r, new Set()); out.get(r).add(a).add(b); }
+  return [...out.entries()].map(([r, set]) => ({ cells: [...set].sort((a, b) => a - b),
+    h: links.filter(l => l[2] === 'h' && find(l[0]) === r).map(l => l[0]),
+    v: links.filter(l => l[2] === 'v' && find(l[0]) === r).map(l => l[0]) }));
+}
+// Between a screen opening's own numbers (pixels or millimeters, from either corner) and
+// the screenshot's pixels.
+function picUnits() {
+  const v = allParamValues(), A = pic.A, H = pic.H, mm = v.unit_of_measure_for_screen === 'mm', s = mm ? pic.mm : 1;
+  const low = v.starting_corner_for_screen_measurements === 'lower-left', ox = mm ? A.l : 0, oy = mm ? A.t : 0;
+  return { s, mm, low, toX: x => x / s + ox, toY: y => low ? H - oy - y / s : y / s + oy,
+    x: x => (x - ox) * s, y: y => (low ? H - oy - y : y - oy) * s,
+    text: n => String(+n.toFixed(mm ? 2 : 1)) };
+}
+
+// The layout and the cells, from the settings.
+function picRead() {
+  const v = allParamValues(), H = pic.H, W = pic.W;
+  // In keyguard inset mode the app sits inside an equal border on the screen.
+  const inX = picNum(v.left_inset_size_in_mm) ? v.left_inset_size_in_mm / pic.mm : picNum(v.left_inset_size_in_px);
+  const inY = picNum(v.bottom_inset_size_in_mm) ? v.bottom_inset_size_in_mm / pic.mm : picNum(v.bottom_inset_size_in_px);
+  const inset = v.keyguard_inset_mode === 'yes' && (inX > 0 || inY > 0) && inX < W * .4 && inY < H * .4;
+  const A = pic.A = inset ? { l: inX, r: W - inX, t: inY, b: H - inY } : { l: 0, r: W, t: 0, b: H };
+  let p = LAYOUT_PX.map(n => picNum(v[n]));
+  const mm = LAYOUT_MM.map(n => Math.max(0, picNum(v[n])) / pic.mm), inPx = p.some(x => x > 0);
+  if (!inPx) {
+    p = [mm[0], mm[0] + mm[1], mm[0] + mm[1] + mm[2]].map(x => A.t + x).concat([A.b - mm[4] - mm[3], A.b - mm[4]]);
+  } else if (p[0] > H / 2) p = p.map(x => H - x);            // measured up from the bottom
+  else { p[4] = p[4] || H; p[3] = p[3] || p[4]; p[1] = p[1] || p[0]; p[2] = p[2] || p[1]; }
+  p = p.map(x => Math.round(Math.max(A.t, Math.min(A.b, x))));
+  for (let i = 1; i < 5; i++) p[i] = Math.max(p[i], p[i - 1]);
+
+  const rows = Math.max(1, Math.round(picNum(v.number_of_rows)) || 1), cols = Math.max(1, Math.round(picNum(v.number_of_columns)) || 1);
+  // `placed`: the bars' lines that have been put somewhere, for picking up one of several
+  // that still lie on each other.
+  const L = { px: p, inPx, placed: p[2] > A.t || p[3] < A.b ? [0, 1, 2, 3, 4] : [], open: PIC_OPEN.map(n => v[n] === 'yes'), rows, cols, box: null, gap: {}, shapes: [],
+    round: v.cell_shape === 'circular', d: picNum(v.cell_diameter) / pic.mm,
+    cw: picNum(v.cell_width_in_mm) ? v.cell_width_in_mm / pic.mm : picNum(v.cell_width_in_px),
+    ch: picNum(v.cell_height_in_mm) ? v.cell_height_in_mm / pic.mm : picNum(v.cell_height_in_px) };
+  const pad = Object.fromEntries(Object.entries(PIC_PADS).map(([k, n]) => [k, picNum(v[n])]));
+  // A design nobody has laid out yet: its cells take a size that fits once somebody does.
+  const plain = n => +v[n] === +defaultParamValue(n);
+  L.fresh = !Object.values(pad).some(Boolean) && ![...LAYOUT_PX, ...LAYOUT_MM].some(n => picNum(v[n]) > 0)
+    && ['cell_width_in_mm', 'cell_height_in_mm', 'cell_width_in_px', 'cell_height_in_px', 'cell_diameter'].every(plain);
+  // The settings give the grid's own edges; its outer buttons are half a space inside them.
+  const g = { x0: A.l + pad.l / pic.mm, x1: A.r - pad.r / pic.mm, y0: p[2] + pad.t / pic.mm, y1: p[3] - pad.b / pic.mm };
+  if (g.x1 - g.x0 > cols * 8 && g.y1 - g.y0 > rows * 8) {
+    let x = picSpace(true, g.x0, (g.x1 - g.x0) / cols, cols, g.y0, g.y1), y = picSpace(false, g.y0, (g.y1 - g.y0) / rows, rows, g.x0, g.x1);
+    if (x === null) x = cols < 2 && y !== null ? y : 0;
+    if (y === null) y = rows < 2 ? x : 0;
+    if (x || y || Object.values(pad).some(Boolean)) { L.gap = { x, y }; L.box = { x0: g.x0 + x / 2, x1: g.x1 - x / 2, y0: g.y0 + y / 2, y1: g.y1 - y / 2 }; }
+  }
+
+  // Openings of their own. A plain rectangle given in numbers can be changed here. The
+  // rest are shown, if they are a rectangle or a circle cut through, and kept as typed.
+  const U = picUnits(), read = parseOAText(v.my_screen_openings || '');
+  L.fault = !read.ok;
+  pic.L = L;
+  for (const row of read.ok ? read.rows : []) {
+    const e = { raw: row.raw, fixed: true }, shape = row.isList && row[1] ? ogStr(row[1]) : null;
+    if (['r', 'hd', 'c'].includes(shape) && row.length > 6 && (!row[7] || ogNum(row[7]) === 0)) {
+      e.row = { shape, at: row.slice(2, 7), middle: /^c$/i.test((row[8] && ogStr(row[8])) || '') };
+      const s = ogSimplify(row, 'screen', U.low ? 'lower-left' : 'upper-left', U.mm ? 1 : pic.W / project.dims.swm), b = picRowBox(e.row);
+      if (b && s && (s.shape === 'r' || s.shape === 'hd')) {
+        Object.assign(e, { fixed: false, row: null, id: s.id, cr: b.cr,
+          x0: b.x - PIC_RIM, x1: b.x + b.w + PIC_RIM, y0: b.y - PIC_RIM, y1: b.y + b.h + PIC_RIM });
+      }
+    }
+    L.shapes.push(e);
+  }
+
+  const lists = Object.fromEntries(Object.entries(PIC_LISTS).map(([k, n]) => [k, picList(v[n])]));
+  pic.oddLists = Object.values(lists).includes(null);
+  const inGrid = n => n >= 1 && n <= rows * cols;
+  pic.C = pic.oddLists ? { cover: [], ridge: [], groups: [] }
+    : { cover: lists.cover.filter(inGrid), ridge: lists.ridge.filter(inGrid), groups: picGroups(lists.across, lists.up, rows, cols) };
+}
+
+// The names an opening may be typed with ("gl+5"), as the layout on the picture has them now:
+// the last render's, with everything the layout decides worked out as the keyguard file does.
+function picNames() {
+  const L = pic.L, A = pic.A, U = picUnits(), g = picGrid(), z = picSize(), p = picPads(), d = project.dims, e = [A.t, ...L.px, A.b];
+  const known = d.vars && d.varsUnit === (U.mm ? 'mm' : 'px') && d.varsCorner === (U.low ? 'lower-left' : 'upper-left') ? d.vars : {};
+  const high = i => (e[i + 1] - e[i]) * U.s, pad = L.inPx ? 1 / pic.mm : 1;
+  return Object.assign(Object.create(null), known, {
+    sbh: high(0), umbh: high(1), ucbh: high(2), lmbh: high(4), lcbh: high(5),
+    sbb: U.y(L.px[0]), umbb: U.y(L.px[1]), ucbb: U.y(L.px[2]), lmbt: U.y(L.px[3]), lmbb: U.y(L.px[4]), lcbb: U.y(A.b),
+    gt: U.y(L.px[2]), gb: U.y(L.px[3]), gl: U.x(g.x0), gr: U.x(g.x1), gw: (g.x1 - g.x0) * U.s, gh: (g.y1 - g.y0) * U.s,
+    tp: p.t * pad, bp: p.b * pad, lp: p.l * pad, rp: p.r * pad, nr: L.rows, nc: L.cols, mpp: pic.mm, ppm: 1 / pic.mm,
+    cw: z.w * pic.mm, ch: z.h * pic.mm, vrw: (g.pw - z.w) * pic.mm, hrw: (g.ph - z.h) * pic.mm,
+  });
+}
+// Where an opening kept as typed is, or null if that can't be worked out.
+function picRowBox(row) {
+  const U = picUnits(), names = row.at.some(t => t && t.e !== undefined) ? picNames() : null;
+  const [h, w0, cr, x0, y0] = row.at.map(t => { const n = ogNum(t); return n !== null ? n : names && t && typeof t.e === 'string' ? ogEval(t.e, names) : null; });
+  const w = row.shape === 'c' ? h : w0;
+  if (![h, w, x0, y0].every(Number.isFinite) || !(h > 0) || !(w > 0)) return null;
+  const x = U.toX(row.middle ? x0 : x0 + w / 2), y = U.toY(row.middle ? y0 : y0 + (U.low ? h : -h) / 2);
+  return { x: x - w / U.s / 2, y: y - h / U.s / 2, w: w / U.s, h: h / U.s, cr: row.shape === 'r' ? (cr || 0) / U.s : 9999 };
+}
+
+// ----- Writing them back -----
+// What the layout and cells say the settings are, in groups that are written together.
+function picValues() {
+  const L = pic.L, C = pic.C, z = picSize(), p = picPads(), out = { px: L.px.map(String), rows: String(L.rows), cols: String(L.cols) };
+  L.open.forEach((on, i) => { out['open' + i] = on ? 'yes' : 'no'; });
+  if (L.round) out.d = (z.w * pic.mm).toFixed(1); else { out.w = String(Math.round(z.w)); out.h = String(Math.round(z.h)); }
+  for (const k in PIC_PADS) out['pad' + k] = p[k].toFixed(1);
+  const list = a => [...new Set(a)].sort((x, y) => x - y).join(','), h = [], v = [];
+  for (const q of C.groups) {
+    if (q.h) { h.push(...q.h); v.push(...q.v); continue; }
+    for (const n of q.cells) { if (n % L.cols && q.cells.includes(n + 1)) h.push(n); if (q.cells.includes(n + L.cols)) v.push(n); }
+  }
+  Object.assign(out, { cover: list(C.cover), across: list(h), up: list(v), ridge: list(C.ridge) });
+  const U = picUnits();
+  out.shapes = L.shapes.map(e => {
+    if (e.raw) return e.raw + ',';
+    const b = picShapeBox(e), id = typeof e.id === 'string' ? `"${e.id.replace(/"/g, '\\"')}"` : String(e.id ?? 0);
+    const cr = Math.min(e.cr ?? pic.cr, b.w / 2, b.h / 2);
+    return `[${id},"r",${U.text(b.h * U.s)},${U.text(b.w * U.s)},${U.text(cr * U.s)},${U.text(U.x(b.x + b.w / 2))},${U.text(U.y(b.y + b.h / 2))},0,"c","",0,0,[],[]],`;
+  }).join('');
+  return out;
+}
+// Writes what differs from `before` (or, with none, everything) as one Undo step.
+function picCommit(before) {
+  const now = picValues(), v = allParamValues(), set = {}, put = (n, x) => { if (n in v) set[n] = x; };
+  const did = k => !before || String(before[k]) !== String(now[k]);
+  if (did('px')) { LAYOUT_PX.forEach((n, i) => put(n, now.px[i])); LAYOUT_MM.forEach(n => { if (picNum(v[n])) put(n, '0'); }); }
+  PIC_OPEN.forEach((n, i) => { if (did('open' + i)) put(n, now['open' + i]); });
+  if (did('rows')) put('number_of_rows', now.rows);
+  if (did('cols')) put('number_of_columns', now.cols);
+  if (now.d !== undefined) { if (did('d')) put('cell_diameter', now.d); }
+  else for (const [k, n] of [['w', 'width'], ['h', 'height']]) if (did(k)) { put(`cell_${n}_in_px`, now[k]); if (picNum(v[`cell_${n}_in_mm`])) put(`cell_${n}_in_mm`, '0'); }
+  for (const k in PIC_PADS) if (did('pad' + k)) put(PIC_PADS[k], now['pad' + k]);
+  for (const k in PIC_LISTS) if (did(k)) put(PIC_LISTS[k], now[k]);
+  if (!pic.L.fault && did('shapes')) put('my_screen_openings', now.shapes);
+
+  // Values that read the same are left as they are, so "0" never becomes "0.0".
+  for (const n in set) if (String(v[n]) === set[n] || (String(v[n]).trim() !== '' && set[n] !== '' && +v[n] === +set[n])) delete set[n];
+  if (Object.keys(set).length) {
+    pic.busy = true;
+    applyValuesToForm(set);
+    captureHiddenValues(Object.assign(v, set));      // some may be ones this skill level hides
+    updateDirty();
+    commitHistory();
+    pic.busy = false;
+    pic.stale = true;
+    picLight(Object.keys(set));
+  }
+  pic.key = picKey();
+  pic.states.set(pic.key, picCopy([pic.L, pic.C]));
+}
+// Marks the Customizer's settings that the last thing done on the picture changed.
+function picLight(names) {
+  for (const el of container.querySelectorAll('.param.pic-lit')) el.classList.remove('pic-lit');
+  for (const n of names) { const c = paramControl(n); if (c) c.closest('.param').classList.add('pic-lit'); }
+}
+// One thing done on the picture. The layout's first real change gives a design nobody has
+// laid out yet cells that fit; before that it keeps the keyguard file's own size.
+function picChange(fn) {
+  const before = picValues();
+  fn();
+  picFit(before);
+  picCommit(before);
+  picTools();
+  picDraw();
+}
+function picFit(before) {
+  if (!pic.L.fresh) return;
+  const now = picValues();
+  if (['px', 'rows', 'cols', 'padt', 'padb', 'padl', 'padr'].some(k => String(before[k]) !== String(now[k]))) Object.assign(pic.L, { fresh: false, cw: 0, ch: 0, d: 0 });
+}
+
+// ----- The space between buttons -----
+// How much of a stretch has an edge in the picture at each x (or y).
+function picProfile(vert, a, b) {
+  const { W, H, px, profiles } = pic, n = vert ? W : H;
+  a = Math.max(0, Math.round(a)); b = Math.min(vert ? H : W, Math.round(b));
+  const key = `${vert ? 'x' : 'y'}${a},${b}`;
+  if (profiles.has(key)) return profiles.get(key);
+  const o = new Float32Array(n);
+  let t = 0;
+  for (let j = a + 3; j < b - 3; j += 5) {
+    t++;
+    for (let i = 1; i < n; i++) {
+      const p = (vert ? j * W + i : i * W + j) * 4, q = p - (vert ? 4 : W * 4);
+      if (Math.abs(px[p] - px[q]) + Math.abs(px[p + 1] - px[q + 1]) + Math.abs(px[p + 2] - px[q + 2]) > 34) o[i]++;
+    }
+  }
+  if (t) for (let i = 0; i < n; i++) o[i] /= t;
+  if (profiles.size > 40) profiles.clear();
+  profiles.set(key, o);
+  return o;
+}
+// The space that best fits the picture: `lines(w)` gives where, with a space of w, the edges
+// of the buttons between must be. null: the picture doesn't say.
+function picBest(vert, a, b, most, lines) {
+  if (!pic.px) return null;
+  const p = picProfile(vert, a, b);
+  const at = x => { let m = 0; for (let i = Math.round(x) - 2; i <= Math.round(x) + 2; i++) if (p[i] > m) m = p[i]; return m; };
+  let best = null;
+  for (let w = 0; w <= most; w += .5) {
+    const l = lines(w);
+    let sum = 0;
+    for (const x of l) sum += at(x);
+    sum /= l.length;
+    if (!best || sum > best.s + .004) best = { s: sum, w, to: w };
+    else if (sum > best.s - .004 && w - best.to <= .5) best.to = w;
+  }
+  return best && best.s > .3 ? (best.w + best.to) / 2 : null;
+}
+// ... for a grid whose own edges are known (its first one and its pitch),
+function picSpace(vert, x0, pitch, n, a, b) {
+  if (n < 2 || pitch < 20) return null;
+  return picBest(vert, a, b, pitch * .3, w => Array.from({ length: n - 1 }, (_, k) => [x0 + (k + 1) * pitch - w / 2, x0 + (k + 1) * pitch + w / 2]).flat());
+}
+// ... and for one whose outer buttons are known, the red lines.
+function picMeasure(vert) {
+  const L = pic.L, n = vert ? L.cols : L.rows, b = L.box, x0 = vert ? b.x0 : b.y0, S = (vert ? b.x1 : b.y1) - x0;
+  if (n < 2 || S < 40) return null;
+  return picBest(vert, vert ? b.y0 : b.x0, vert ? b.y1 : b.x1, S / n * .3,
+    w => Array.from({ length: n - 1 }, (_, k) => [x0 + (k + 1) * (S + w) / n - w, x0 + (k + 1) * (S + w) / n]).flat());
+}
+// With no red lines set yet there is nothing to measure from, and the grid fills the region.
+function picGaps() {
+  const L = pic.L;
+  if (!L.box) return { x: L.gap.x || 0, y: L.gap.y || 0 };
+  const key = JSON.stringify([L.box, L.rows, L.cols, L.gap]);
+  if (pic.gapKey === key) return pic.gap;
+  let x = L.gap.x ?? picMeasure(true), y = L.gap.y ?? picMeasure(false);
+  if (x === null) x = L.cols < 2 && y !== null ? y : 0;
+  if (y === null) y = L.rows < 2 ? x : 0;
+  pic.gapKey = key;
+  return pic.gap = { x, y };
+}
+// The outer edges of the outer buttons; the padding they call for, in millimeters; the grid
+// that makes; and the size of a cell's opening.
+function picOuter() { const L = pic.L, A = pic.A; return L.box || { x0: A.l, y0: L.px[2], x1: A.r, y1: L.px[3] }; }
+function picPads() {
+  const L = pic.L, A = pic.A, b = picOuter(), q = picGaps(), m = v => Math.round(v * pic.mm * 10) / 10 + 0;
+  return { t: m(b.y0 - q.y / 2 - L.px[2]), b: m(L.px[3] - b.y1 - q.y / 2), l: m(b.x0 - q.x / 2 - A.l), r: m(A.r - b.x1 - q.x / 2) };
+}
+function picGrid() {
+  const L = pic.L, A = pic.A, p = picPads(), k = pic.mm, x0 = A.l + p.l / k, x1 = A.r - p.r / k, y0 = L.px[2] + p.t / k, y1 = L.px[3] - p.b / k;
+  return { x0, x1, y0, y1, pw: (x1 - x0) / L.cols, ph: (y1 - y0) / L.rows };
+}
+function picSize() {
+  const L = pic.L, a = picGrid(), q = picGaps(), fit = (v, p, g) => Math.max(20, !v ? Math.min(p - g - 10, p - 40) : v < p - 2 ? v : p - 10);
+  if (L.round) { const d = L.d ? Math.min(L.d, a.pw - 10, a.ph - 10) : Math.min(fit(0, a.pw, q.x), fit(0, a.ph, q.y)); return { w: Math.max(20, d), h: Math.max(20, d) }; }
+  return { w: fit(L.cw, a.pw, q.x), h: fit(L.ch, a.ph, q.y) };
+}
+
+// ----- Cells: numbered from the bottom left, across and then up, as the keyguard file does -----
+function picCell(r, c) { return r * pic.L.cols + c + 1; }
+function picRC(n) { return [Math.floor((n - 1) / pic.L.cols), (n - 1) % pic.L.cols]; }
+function picGroup(n) { return pic.C.groups.find(q => q.cells.includes(n)); }
+function picMates(n) { const q = picGroup(n); return q ? q.cells : [n]; }
+function picWhole(ns) { return [...new Set(ns.flatMap(picMates))]; }
+function picSquare(ns) {
+  const q = ns.map(picRC), r = q.map(v => v[0]), c = q.map(v => v[1]);
+  return (Math.max(...r) - Math.min(...r) + 1) * (Math.max(...c) - Math.min(...c) + 1) === ns.length;
+}
+// The opening of the cells from one corner to the other.
+function picBox(ns) {
+  const a = picGrid(), z = picSize(), q = ns.map(picRC), r = q.map(v => v[0]), c = q.map(v => v[1]);
+  const x0 = a.x0 + Math.min(...c) * a.pw + (a.pw - z.w) / 2, x1 = a.x0 + (Math.max(...c) + 1) * a.pw - (a.pw - z.w) / 2;
+  const y1 = a.y1 - Math.min(...r) * a.ph - (a.ph - z.h) / 2, y0 = a.y1 - (Math.max(...r) + 1) * a.ph + (a.ph - z.h) / 2;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cr: pic.L.round ? 9999 : pic.cr };
+}
+function picCellAt(p) {
+  const L = pic.L, a = picGrid();
+  if (p.x < a.x0 || p.x >= a.x1 || p.y < a.y0 || p.y >= a.y1) return 0;
+  return picCell(Math.min(L.rows - 1, Math.floor((a.y1 - p.y) / a.ph - 1e-9)), Math.min(L.cols - 1, Math.floor((p.x - a.x0) / a.pw)));
+}
+// An opening of its own, a little inside the edges of its button. One that carries on a cell
+// of the grid reaches into that cell and takes its height, so the two make one opening.
+function picShapeBox(e) {
+  if (e.fixed) return e.row ? picRowBox(e.row) : null;
+  const x0 = e.x0 + (e.join === 'left' ? -45 : PIC_RIM), x1 = e.x1 - (e.join === 'right' ? -45 : PIC_RIM);
+  let y = e.y0 + PIC_RIM, h = e.y1 - e.y0 - 2 * PIC_RIM;
+  if (e.join) {
+    const a = picGrid(), i = Math.floor((a.y1 - (e.y0 + e.y1) / 2) / a.ph);
+    if (i >= 0 && i < pic.L.rows) { const c = picBox([picCell(i, 0)]); y = c.y; h = c.h; }
+  }
+  return { x: x0, y, w: Math.max(10, x1 - x0), h: Math.max(10, h), cr: e.cr ?? pic.cr };
+}
+// Every opening the settings make: bars, cells, and those of their own.
+function picHoles() {
+  const L = pic.L, C = pic.C, A = pic.A, out = [], e = [A.t, ...L.px.slice(0, 3)];
+  const bars = [...L.px.slice(0, 3).map((y, i) => [e[i], y]), [L.px[3], L.px[4]], [L.px[4], A.b]];
+  bars.forEach(([a, b], i) => { if (L.open[i] && b > a) out.push({ x: A.l, y: a, w: A.r - A.l, h: b - a, cr: pic.barCr, bar: true }); });
+  const a = picGrid();
+  if (a.ph >= 30 && a.pw >= 30) for (let n = 1; n <= L.rows * L.cols; n++) {
+    if (C.cover.includes(n)) continue;
+    const q = picGroup(n);
+    if (!q) { out.push({ ...picBox([n]), cell: true }); continue; }
+    if (picSquare(q.cells) && !q.cells.some(m => C.cover.includes(m))) { if (q.cells[0] === n) out.push({ ...picBox(q.cells), cell: true }); continue; }
+    out.push({ ...picBox([n]), cell: true });                 // an L, or one with a covered cell: cell by cell, and joined up
+    for (const m of [n + 1, n + L.cols]) if (q.cells.includes(m) && !C.cover.includes(m) && (m !== n + 1 || n % L.cols)) out.push({ ...picBox([n, m]), cell: true, link: true });
+  }
+  L.shapes.forEach((s, i) => { const b = picShapeBox(s); if (b) out.push({ ...b, shape: i, fixed: !!s.fixed }); });
+  return out;
+}
+
+// ----- Opening, closing, and keeping up with changes made elsewhere -----
+async function openPicture() {
+  if (!project || pic) return;
+  if (rulerBooted) rulerSetOn(false);
+  if (ogPanel.classList.contains('open')) {
+    await ogRequestClose();                          // may ask about unsaved shapes
+    if (ogPanel.classList.contains('open')) return;
+  }
+  closeStyles();
+  const p = project;
+  await preferFittingScreenshot();
+  if (project !== p || pic) return;
+  pic = { mode: 'layout', step: 1, see: { layout: .5, cells: .9 }, numbers: true, sel: [], pick: -1, said: null,
+    drag: null, hover: null, geo: { s: 1, x: 0, y: 0 }, states: new Map(), profiles: new Map(), screenKey: picScreenKey(),
+    stale: false, busy: false, L: null, C: null, texture: null, W: 0, H: 0 };
+  picEl('loupe').hidden = picEl('pop').hidden = true;
+  document.getElementById('pic').hidden = false;
+  document.getElementById('picture-btn').classList.add('active');
+  picSync();
+  picEl('done').focus({ preventScroll: true });
+}
+function closePicture(rerender = true) {
+  if (!pic) return;
+  const stale = pic.stale;
+  pic = null;
+  picLight([]);
+  document.getElementById('pic').hidden = true;
+  const btn = document.getElementById('picture-btn');
+  btn.classList.remove('active');
+  if (rerender && project) { btn.focus({ preventScroll: true }); if (stale) doRender(); }
+}
+function picScreenKey() { const v = allParamValues(); return JSON.stringify(PIC_SCREEN.map(n => v[n])); }
+// Called by doRender: while the picture is open the 3D view is out of sight, so it is drawn
+// once, when the picture closes. Only a change to the screen itself is drawn at once.
+function picHoldsRender() {
+  if (!pic || !project.dims) return false;
+  const key = picScreenKey();
+  if (key !== pic.screenKey) { pic.screenKey = key; return false; }
+  pic.stale = true;
+  return true;
+}
+// Why the picture can't be used, in plain words, or null.
+function picFault() {
+  if (!project.imageNames || !project.imageNames.length) return 'There is no screenshot in your project folder yet. '
+    + 'Take one on the tablet with your app open, and save it in the folder as a PNG or JPG file. It appears here by itself.';
+  if (!project.screenshotTexture) return 'Your screenshot can’t be read yet. If OneDrive or another program is still copying it, it appears here when it is ready.';
+  if (allParamValues().type_of_tablet === 'blank') return 'Choose your type of tablet in the Customizer first. The picture has to be the size of its screen.';
+  if (!project.dims) return 'One moment: the keyguard is being drawn for the first time.';
+  if (!selectedScreenPx()) return 'This needs a newer keyguard file, one that tells the app the size of the tablet’s screen in pixels.';
+  return null;
+}
+// Reads the picture again if it is another one, and the settings if something else changed them.
+function picSync() {
+  if (!pic || pic.busy || pic.drag) return;
+  if (!project) { closePicture(false); return; }
+  const fault = picFault();
+  picEl('none').hidden = !fault;
+  picEl('none').firstElementChild.textContent = fault || '';
+  for (const id of ['hint', 'tools', 'plate', 'shot', 'svg', 'tabs']) picEl(id).style.display = fault ? 'none' : '';
+  picShots();
+  picWarn(fault);
+  if (fault) { pic.key = null; pic.texture = null; picEl('pop').hidden = true; return; }
+  const scr = selectedScreenPx(), tex = project.screenshotTexture;
+  if (tex !== pic.texture || scr.w !== pic.W || scr.h !== pic.H) { picLoad(tex, scr.w, scr.h); pic.key = null; }
+  picRound();
+  const key = picKey();
+  if (key !== pic.key) {
+    const had = pic.states.get(key);
+    if (had) [pic.L, pic.C] = picCopy(had); else { picRead(); pic.states.set(key, picCopy([pic.L, pic.C])); }
+    pic.key = key;
+    pic.sel = []; pic.pick = -1; pic.said = null; pic.hover = null;
+    picEl('loupe').hidden = true;
+  }
+  picTools();
+  picDraw();
+}
+// The roundness of corners and the ridge, from the settings, in pixels.
+function picRound() {
+  const v = allParamValues();
+  pic.cr = picNum(v.cell_corner_radius) / pic.mm;
+  pic.barCr = picNum(v.bar_corner_radius) / pic.mm;
+  pic.ridge = Math.max(4, picNum(v.thickness_of_ridge) / pic.mm);
+  // The keyguard's outline as last rendered, or, from a file too old to say, a rim around the screen.
+  const vars = project.dims.vars || {}, size = (k, px) => k / pic.mm > px / 2 ? k / pic.mm : px + 60, w = size(vars.kw, pic.W), h = size(vars.kh, pic.H);
+  pic.plate = { x: (pic.W - w) / 2, y: (pic.H - h) / 2, w, h, cr: 52 };
+}
+// The picture's pixels, at the size of the tablet's screen as in the 3D view, and the lines
+// in it that run far enough across or down for a dragged line to catch on.
+function picLoad(tex, W, H) {
+  const c = picEl('shot'), g = c.getContext('2d', { willReadFrequently: true }), d = project.dims;
+  c.width = W; c.height = H;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(tex.image, 0, 0, W, H);
+  const px = g.getImageData(0, 0, W, H).data, rowEdge = [], colEdge = [];
+  const edge = (a, b) => Math.abs(px[a] - px[b]) + Math.abs(px[a + 1] - px[b + 1]) + Math.abs(px[a + 2] - px[b + 2]) > 40;
+  for (let y = 1; y < H; y++) { let n = 0, t = 0; for (let x = 3; x < W; x += 6) { const a = (y * W + x) * 4; t++; if (edge(a, a - W * 4)) n++; } if (n / t > .45) rowEdge.push(y); }
+  for (let x = 1; x < W; x++) { let n = 0, t = 0; for (let y = 3; y < H; y += 6) { const a = (y * W + x) * 4; t++; if (edge(a, a - 4)) n++; } if (n / t > .4) colEdge.push(x); }
+  const mm = d.vars && d.vars.mpp > 0 ? d.vars.mpp : d.swm / W;
+  Object.assign(pic, { texture: tex, W, H, px, rowEdge, colEdge, mm, found: null, gapKey: null, states: new Map(), profiles: new Map() });
+}
+function picShots() {
+  const names = project.imageNames || [], sel = picEl('shots');
+  picEl('shots-wrap').hidden = names.length < 2;
+  if (sel.dataset.names !== names.join('\n')) { sel.dataset.names = names.join('\n'); sel.replaceChildren(...names.map(n => new Option(n, n))); }
+  sel.value = project.selectedScreenshot || '';
+}
+// What to know about the picture before trusting it.
+function picWarn(fault) {
+  const out = [], fit = fault ? null : screenshotFit(true);
+  if (fit) out.push(fit.line);
+  if (!fault && !out.length && picHasFileOpenings()) out.push('Your openings file has screen openings too. They aren’t shown here.');
+  picEl('warn').textContent = out.join(' ');
+  picEl('warn').hidden = !out.length;
+}
+function picHasFileOpenings() {
+  const t = String(project.oaText || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const m = /screen_openings\s*=\s*\[([\s\S]*?)\]\s*;/.exec(t);
+  if (!m) return false;
+  // The file a project starts with has one empty row, of no height and no width.
+  return m[1].split('\n').some(l => { const c = l.split(','); return c.length > 6 && !(+c[2] === 0 && +c[3] === 0); });
+}
+
+// ----- Suggest a layout -----
+// Sure enough to offer: most of what it found really has lines on all four sides, and the
+// grid takes up most of the screen's width.
+function picFound() { return pic.found || (pic.found = { q: picSuggest(pic.px, pic.W, pic.H, 4) }); }
+function picSuggestLayout() {
+  const q = picFound().q, g = q && q.grid;
+  if (!g || q.sure < .75 || g.cols * g.px / (pic.A.r - pic.A.l) < .55) {
+    pic.said = { bad: true, text: '<b>No clear grid of buttons in this picture.</b> Is it the app’s main page, with nothing open on top of it? If so, you can still set the layout by hand: drag the lines onto the edges of the app’s bars, starting at the top.' };
+    pic.mode = 'layout'; pic.step = 1;
+    picTools(); picDraw();
+    return;
+  }
+  const { L, A } = pic, b = q.bars, o = q.open, t = v => Math.round(v * 10) / 10;
+  L.px = [b.status, b.message, b.command, b.lowerMessage, b.lowerCommand].map(v => Math.round(Math.max(A.t, Math.min(A.b, v))));
+  L.open = [o.status, o.message, o.command, o.lowerMessage, o.lowerCommand].map(Boolean);
+  Object.assign(L, { fresh: false, cw: 0, ch: 0, d: 0, placed: [0, 1, 2, 3, 4], inPx: true, rows: g.rows, cols: g.cols, gap: { x: t(g.gx), y: t(g.gy) },
+    box: { x0: t(g.x0), y0: t(g.y0), x1: t(g.x0 + (g.cols - 1) * g.px + g.w), y1: t(g.y0 + (g.rows - 1) * g.py + g.h) } });
+  // Openings already in the design stay, and one of them is never suggested again.
+  L.shapes = L.shapes.filter(e => e.raw);
+  const there = L.shapes.map(picShapeBox).filter(Boolean);
+  const extra = L.fault ? [] : q.extra.filter(e => !there.some(b => Math.min(e.x1, b.x + b.w) - Math.max(e.x0, b.x) > 15 && Math.min(e.y1, b.y + b.h) - Math.max(e.y0, b.y) > 15));
+  for (const e of extra) L.shapes.push({ x0: t(e.x0), y0: t(e.y0), x1: t(e.x1), y1: t(e.y1), join: e.from || '' });
+  pic.C = { cover: [], ridge: [], groups: q.groups.map(k => {
+    const cells = [];
+    for (let i = k.i0; i <= k.i1; i++) for (let c = k.c0; c <= k.c1; c++) cells.push(picCell(g.rows - 1 - i, c));
+    return { cells: cells.sort((x, y) => x - y) };
+  }) };
+  pic.oddLists = false;
+  picCommit(null);
+
+  const p = [`${g.rows} rows by ${g.cols} columns`], n = extra.length;
+  const wide = q.groups.filter(k => k.i0 === 0 && k.i1 === 0 && k.c1 > k.c0), rest = q.groups.length - wide.length;
+  if (wide.length === 1) p.push(`${wide[0].c1 - wide[0].c0 + 1} cells merged for the message window`);
+  const m = wide.length === 1 ? rest : q.groups.length;
+  if (m) p.push(`${m} ${wide.length === 1 ? 'other ' : ''}merged button${m > 1 ? 's' : ''}`);
+  if (n) p.push(`${n} extra opening${n > 1 ? 's' : ''} outside the grid`);
+  pic.said = { text: `<b>A starting layout:</b> ${p.length > 1 ? p.slice(0, -1).join(', ') + ' and ' + p[p.length - 1] : p[0]}. Check it against the picture, and change anything that isn’t right. Undo puts back what you had.` };
+  pic.mode = 'layout'; pic.step = 1; pic.sel = []; pic.pick = -1;
+  picTools(); picDraw();
+}
+// An empty layout. Openings that were in the design before this visit stay.
+function picStartOver() {
+  picChange(() => {
+    const L = pic.L, A = pic.A;
+    pic.said = null; pic.sel = []; pic.pick = -1;
+    if (pic.mode === 'layout') {
+      Object.assign(L, { px: [A.t, A.t, A.t, A.b, A.b], placed: [], inPx: true, open: L.open.map(() => false), rows: +defaultParamValue('number_of_rows') || 3,
+        cols: +defaultParamValue('number_of_columns') || 4, box: null, gap: {}, cw: 0, ch: 0, d: 0, fresh: false, shapes: L.shapes.filter(e => e.raw) });
+      pic.step = 1;
+    }
+    pic.C = { cover: [], ridge: [], groups: [] };
+  });
+}
+
+// ----- Drawing -----
+function picPath(b, more = 0) {
+  const x = b.x - more, y = b.y - more, w = b.w + 2 * more, h = b.h + 2 * more, r = Math.max(0, Math.min((b.cr || 0) + more, w / 2, h / 2));
+  return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+}
+// Where the bars' labels go, down the left side: level with their lines, but never on each other.
+function picChips() {
+  const h = picEl('view').clientHeight, gap = 34, p = pic.L.px.map(y => Math.max(20, Math.min(h - 20, pic.geo.y + y * pic.geo.s)));
+  for (let i = 1; i < 5; i++) p[i] = Math.max(p[i], p[i - 1] + gap);
+  p[4] = Math.min(p[4], h - 20);
+  for (let i = 3; i >= 0; i--) p[i] = Math.min(p[i], p[i + 1] - gap);
+  return p;
+}
+function picTall(i) { const p = pic.L.px; return i < 3 ? p[i] - (i ? p[i - 1] : pic.A.t) : i === 3 ? p[4] - p[3] : pic.A.b - p[4]; }
+function picDraw() {
+  if (!pic || !pic.L || !pic.px || picEl('svg').style.display === 'none') return;
+  const { L, C, W, H, plate, mode, step, drag, hover } = pic, view = picEl('view'), svg = picEl('svg');
+  const vw = view.clientWidth, vh = view.clientHeight, gut = mode === 'layout' && step === 1 ? 196 : 14, pad = 14;
+  if (vw < 60 || vh < 60) return;
+  const s = Math.max(.02, Math.min((vw - gut - pad) / plate.w, (vh - 2 * pad) / plate.h));
+  const geo = pic.geo = { s, x: gut - plate.x * s + Math.max(0, (vw - gut - pad - plate.w * s) / 2), y: (vh - plate.h * s) / 2 - plate.y * s };
+  Object.assign(picEl('plate').style, { left: geo.x + plate.x * s + 'px', top: geo.y + plate.y * s + 'px', width: plate.w * s + 'px', height: plate.h * s + 'px', borderRadius: plate.cr * s + 'px' });
+  Object.assign(picEl('shot').style, { left: geo.x + 'px', top: geo.y + 'px', width: W * s + 'px', height: H * s + 'px' });
+  const focus = document.activeElement && document.activeElement.id, hs = picHoles(), all = hs.map(b => picPath(b)).join('');
+  const color = new THREE.Color(keyguardColorName()).getStyle(), out = [];
+  const line = (d, c, w, more = '') => out.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w / s}" ${more}/>`);
+  out.push(`<defs><pattern id="pic-hatch" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V26" stroke="#0a6e60" stroke-width="5" opacity=".45"/></pattern>
+    <mask id="pic-cut" maskUnits="userSpaceOnUse" x="${plate.x}" y="${plate.y}" width="${plate.w}" height="${plate.h}"><path d="${picPath(plate)}" fill="#fff"/><path d="${all}" fill="#000"/></mask></defs>
+    <g transform="translate(${geo.x} ${geo.y}) scale(${s})">`);
+  if (!(mode === 'layout' && step === 2)) {
+    out.push(`<path d="${picPath(plate)}" fill="${color}" opacity="${pic.see[mode]}" mask="url(#pic-cut)"/>`);
+    line(hs.filter(b => !b.link).map(b => picPath(b)).join(''), '#04584c', 1.6);
+  }
+  const a = picGrid();
+  if (mode === 'layout' && step === 2) {
+    const b = picOuter(), k = drag || hover || {}, on = k.box || {};
+    let d = '';
+    for (let i = 0; i < L.rows; i++) for (let c = 0; c < L.cols; c++) {
+      const n = picCell(L.rows - 1 - i, c), q = picMates(n), x = a.x0 + c * a.pw, y = a.y0 + i * a.ph;
+      if (c && !q.includes(n - 1)) d += `M${x} ${i ? y : b.y0}V${i < L.rows - 1 ? y + a.ph : b.y1}`;
+      if (i && !q.includes(n + L.cols)) d += `M${c ? x : b.x0} ${y}H${c < L.cols - 1 ? x + a.pw : b.x1}`;
+    }
+    const rim = `M${b.x0} ${b.y0}H${b.x1}V${b.y1}H${b.x0}z`;
+    out.push(`<path fill-rule="evenodd" d="${picPath(plate)}M${a.x0} ${a.y0}H${a.x1}V${a.y1}H${a.x0}z" fill="#20304a" opacity=".38"/>`);
+    line(d, '#fff', 3.8, 'opacity=".85"'); line(d, '#1a3d8f', 1.6);
+    if (k.col) line(`M${a.x0 + k.col * a.pw} ${b.y0}V${b.y1}`, '#1a3d8f', 4);
+    if (k.row) line(`M${b.x0} ${a.y0 + k.row * a.ph}H${b.x1}`, '#1a3d8f', 4);
+    line(rim, '#fff', 5, 'opacity=".85"'); line(rim, '#c2006b', 2.6);
+    line((on.l ? `M${b.x0} ${b.y0}V${b.y1}` : '') + (on.r ? `M${b.x1} ${b.y0}V${b.y1}` : '') + (on.t ? `M${b.x0} ${b.y0}H${b.x1}` : '') + (on.b ? `M${b.x0} ${b.y1}H${b.x1}` : ''), '#c2006b', 5);
+    const q = 5.5 / s, mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+    for (const [x, y] of [[b.x0, b.y0], [mx, b.y0], [b.x1, b.y0], [b.x0, my], [b.x1, my], [b.x0, b.y1], [mx, b.y1], [b.x1, b.y1]])
+      out.push(`<rect x="${x - q}" y="${y - q}" width="${2 * q}" height="${2 * q}" fill="#fff" stroke="#c2006b" stroke-width="${2 / s}"/>`);
+  }
+  if (mode === 'layout' && step === 3) {
+    const k = drag && drag.shape !== undefined ? drag.shape : hover && hover.shape !== undefined ? hover.shape : pic.pick, e = hs.find(b => b.shape === k);
+    if (e) out.push(`<path d="${picPath(e)}" fill="#0b5fc0" fill-opacity=".16" stroke="#0b5fc0" stroke-width="${3.5 / s}"/>`);
+    if ((hover && hover.size) || (drag && drag.size)) line(hs.filter(b => b.cell && !b.link).map(b => picPath(b)).join(''), '#c2006b', 2.5);
+  }
+  if (mode === 'cells') {
+    const t = pic.ridge;
+    for (const n of C.ridge) {
+      const q = picMates(n);
+      if (C.cover.includes(n) || (q[0] !== n && C.ridge.includes(q[0]))) continue;
+      const b = picBox(q);
+      out.push(`<path d="${picPath(b, t / 2)}" fill="none" stroke="#0a6e60" stroke-width="${t}"/><path d="${picPath(b, t * .75)}" fill="none" stroke="#a9fff3" stroke-width="${t / 4}"/>`);
+    }
+    for (const n of C.cover) out.push(`<path d="${picPath(picBox([n]))}" fill="url(#pic-hatch)" stroke="#0a6e60" stroke-width="3" stroke-dasharray="14 10"/>`);
+    if (pic.numbers && a.pw > 60 && a.ph > 60) for (let n = 1; n <= L.rows * L.cols; n++) {
+      const b = picBox([n]), w = n > 99 ? 74 : n > 9 ? 56 : 38;
+      out.push(`<g><rect x="${b.x + 8}" y="${b.y + b.h - 46}" width="${w}" height="38" rx="6" fill="#fff" opacity=".9"/><text x="${b.x + 8 + w / 2}" y="${b.y + b.h - 17}" font-size="30" text-anchor="middle" fill="#222">${n}</text></g>`);
+    }
+    const seen = new Set();
+    for (const n of pic.sel) {
+      const q = picMates(n);
+      if (seen.has(q[0])) continue;
+      seen.add(q[0]);
+      for (const g of picSquare(q) ? [q] : q.map(m => [m])) out.push(`<path d="${picPath(picBox(g))}" fill="#0b5fc0" fill-opacity=".22" stroke="#0b5fc0" stroke-width="${3.5 / s}"/>`);
+    }
+  }
+  out.push('</g>');
+  if (mode === 'layout' && step === 1) {
+    const p = picChips(), x0 = geo.x, x1 = geo.x + W * s;
+    L.px.forEach((y, i) => {
+      const yy = geo.y + y * s, on = drag ? drag.line === i : !!hover && hover.line === i, none = picTall(i) <= 0, c = on ? '#c2006b' : '#1a3d8f', d = `M184 ${p[i]}L${x0 - 6} ${yy}H${x1}`;
+      out.push(`<path d="${d}" fill="none" stroke="#fff" stroke-width="${on ? 5 : 3.5}" opacity=".75"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${on ? 2.6 : 1.6}" ${none ? 'stroke-dasharray="3 4"' : ''}/>
+        <g class="chip" id="pic-chip${i}" data-line="${i}" tabindex="0" role="slider" aria-label="${LAYOUT_PX[i].replace(/_/g, ' ')}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${H}" aria-valuenow="${y}">
+        <rect x="6" y="${p[i] - 15}" width="178" height="30" rx="4" fill="${on ? '#fbe3f0' : '#fff'}" stroke="${c}"/>
+        <text x="14" y="${p[i] + 4}" font-size="12" fill="#222">${PIC_BARS[i]}</text><text x="176" y="${p[i] + 4}" font-size="12" text-anchor="end" fill="${none ? '#666' : '#222'}" font-weight="600">${none ? 'none' : y}</text></g>`);
+    });
+  }
+  svg.innerHTML = out.join('');
+  if (/^pic-chip/.test(focus || '')) { const e = document.getElementById(focus); if (e) e.focus({ preventScroll: true }); }
+  picPopup();
+}
+// The step's controls and what to do with them.
+function picTools() {
+  if (!pic || !pic.L) return;
+  const { L, mode, step } = pic, t = picEl('tools'), keep = document.activeElement && t.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  const count = (k, l) => `<span class="count">${l} <button type="button" data-f="${k}-" data-k="${k}" data-d="-1" aria-label="Fewer ${l.toLowerCase()}">−</button><b>${L[k]}</b><button type="button" data-f="${k}+" data-k="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></span>`;
+  const see = `<label>See-through <input type="range" data-f="see" id="pic-see" min="0" max="100" value="${Math.round(100 - pic.see[mode] * 100)}"></label>`;
+  const steps = `<span class="steps" role="group" aria-label="Steps">${PIC_STEPS.map((n, i) => `<button type="button" data-f="s${i}" data-step="${i + 1}" aria-pressed="${step === i + 1}">${i + 1}. ${n}</button>`).join('')}</span>`;
+  const bars = PIC_BARS.map((n, i) => picTall(i) > 12 ? `<label><input type="checkbox" data-f="b${i}" data-bar="${i}" ${L.open[i] ? 'checked' : ''}> ${n}</label>` : '').join('');
+  t.innerHTML = (mode === 'cells' ? `<label><input type="checkbox" data-f="nums" id="pic-nums" ${pic.numbers ? 'checked' : ''}> Cell numbers</label>` + see
+    : steps + (step === 1 ? (bars ? '<span>Leave open:</span>' + bars : '') + see : step === 2 ? count('rows', 'Rows') + count('cols', 'Columns') : see))
+    + '<span class="grow"></span>' + (mode === 'layout' ? '<button type="button" class="go" data-f="sug" id="pic-sug">Suggest a layout</button>' : '')
+    + '<button type="button" data-f="undo" id="pic-undo">Undo</button><button type="button" data-f="redo" id="pic-redo">Redo</button><button type="button" data-f="over" id="pic-over">Start over</button>';
+  if (keep) { const e = t.querySelector(`[data-f="${keep}"]`); if (e) e.focus({ preventScroll: true }); }
+  document.getElementById('pic-undo').disabled = !histUndo.length;
+  document.getElementById('pic-redo').disabled = !histRedo.length;
+  for (const b of picEl('tabs').children) b.setAttribute('aria-selected', b.dataset.mode === mode);
+  const hint = picEl('hint'), said = mode === 'layout' && step === 1 ? pic.said : null;
+  hint.classList.toggle('bad', !!(said && said.bad));
+  hint.innerHTML = said ? said.text : mode === 'cells'
+    ? (pic.oddLists ? 'This design’s lists of cells hold something that can’t be shown here. Change them in the Customizer, under Grid Special Settings.'
+      : 'Click a cell, or drag across several, then choose what to do with it. Shift-click adds a cell to the ones you’ve chosen.')
+    : ['Click <b>Suggest a layout</b> to start from what’s in the picture, or do it by hand: drag the lines onto the edges of the app’s bars, starting at the top. Leave a line where it is if your app doesn’t have that bar.',
+      'Set the rows and columns. Then drag the <b>red lines</b> onto the outside edges of the outer buttons, leaving out any that aren’t part of the grid. The <b>blue lines</b> should then run down the middle of the spaces between the buttons. If they don’t, check the count, or drag one.',
+      'Drag the edge of any cell opening to size them all. For a button outside the grid, drag across it to give it an opening of its own, or click one to change or remove it.'][step - 1];
+}
+// The buttons beside the chosen cells, or the chosen opening of its own.
+function picPopup() {
+  const pop = picEl('pop'), { geo, sel, C } = pic, view = picEl('view');
+  const place = (x0, x1, y0, y1) => {
+    pop.hidden = false;
+    let t = geo.y + y0 * geo.s - pop.offsetHeight - 8;
+    if (t < 4) t = Math.min(view.clientHeight - pop.offsetHeight - 4, geo.y + y1 * geo.s + 8);
+    pop.style.top = t + 'px';
+    pop.style.left = Math.max(4, Math.min(view.clientWidth - pop.offsetWidth - 4, geo.x + (x0 + x1) / 2 * geo.s - pop.offsetWidth / 2)) + 'px';
+  };
+  if (!pic.drag && pic.mode === 'layout' && pic.step === 3 && pic.L.shapes[pic.pick]) {
+    const b = picShapeBox(pic.L.shapes[pic.pick]);
+    pop.innerHTML = '<button type="button" data-act="drop">Remove this opening</button>';
+    place(b.x, b.x + b.w, b.y, b.y + b.h);
+    return;
+  }
+  if (pic.mode !== 'cells' || !sel.length || pic.drag) { pop.hidden = true; return; }
+  const every = a => sel.every(n => a.includes(n)), covered = sel.some(n => C.cover.includes(n)), q = picGroup(sel[0]);
+  const merged = !!q && q.cells.length === sel.length && every(q.cells), can = sel.length > 1 && picSquare(sel) && !covered;
+  const focus = pop.contains(document.activeElement) ? document.activeElement.dataset.act : null;
+  pop.innerHTML = `<button type="button" data-act="cover">${every(C.cover) ? 'Uncover' : 'Cover'}</button>`
+    + `<button type="button" data-act="${merged ? 'split' : 'merge'}" ${!merged && !can ? 'disabled title="Choose two or more open cells that make a rectangle"' : ''}>${merged ? 'Unmerge' : 'Merge'}</button>`
+    + `<button type="button" data-act="ridge" ${covered ? 'disabled title="A covered cell has no opening to put a ridge around"' : ''}>${every(C.ridge) ? 'Remove ridge' : 'Add ridge'}</button>`;
+  const bs = sel.map(n => picBox([n]));
+  place(Math.min(...bs.map(b => b.x)), Math.max(...bs.map(b => b.x + b.w)), Math.min(...bs.map(b => b.y)), Math.max(...bs.map(b => b.y + b.h)));
+  if (focus) { const b = pop.querySelector(`[data-act="${focus}"]`); if (b) b.focus(); }
+}
+
+// ----- Reading a layout out of a screenshot -----
+// Reads a screenshot of an AAC app and suggests a keyguard layout for it, by Ken's rules:
+// a grid is buttons of one size (or several merged), lined up in rows and columns; what is
+// left between the bars is outside the grid; padding balances the grid's edges.
+// px: RGB or RGBA bytes, `ch` bytes a pixel. Everything it returns is in pixels.
+function picSuggest(px, W, H, ch) {
+  const EDGE = 34, dbg = {};
+  const off = (x, y) => (y * W + x) * ch;
+  const dif = (a, b) => Math.abs(px[a] - px[b]) + Math.abs(px[a + 1] - px[b + 1]) + Math.abs(px[a + 2] - px[b + 2]);
+  // Edge maps. An edge at x lies between pixels x-1 and x; compared one pixel further
+  // apart as well, for the soft edges of a JPEG.
+  const V = new Uint8Array(W * H), R = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 2; x < W - 1; x++) { const a = off(x, y); if (dif(a, a - ch) > EDGE || dif(a + ch, a - 2 * ch) > EDGE * 1.6) V[y * W + x] = 1; }
+  for (let y = 2; y < H - 1; y++) for (let x = 0; x < W; x++) { const a = off(x, y), r = W * ch; if (dif(a, a - r) > EDGE || dif(a + r, a - 2 * r) > EDGE * 1.6) R[y * W + x] = 1; }
+  // How much of a stretch has an edge at x (or y), looking `t` pixels either side.
+  const vCover = (x, y0, y1, t = 3) => { let n = 0, m = 0; x = Math.round(x); for (let y = Math.round(y0); y < y1; y += 2) { m++; for (let k = Math.max(0, x - t); k <= Math.min(W - 1, x + t); k++) if (V[y * W + k]) { n++; break; } } return m ? n / m : 0; };
+  const hCover = (y, x0, x1, t = 3) => { let n = 0, m = 0; y = Math.round(y); for (let x = Math.round(x0); x < x1; x += 2) { m++; for (let k = Math.max(0, y - t); k <= Math.min(H - 1, y + t); k++) if (R[k * W + x]) { n++; break; } } return m ? n / m : 0; };
+  const profile = (vert, a0, a1, b0, b1) => { const p = new Float32Array(vert ? W : H); a0 = Math.round(a0); a1 = Math.round(a1);
+    for (let i = Math.round(b0); i < b1; i++) { let n = 0; for (let j = a0; j < a1; j += 2) if (vert ? V[j * W + i] : R[i * W + j]) n++; p[i] = n / Math.max(1, (a1 - a0) / 2); } return p; };
+  const peaks = (p, min) => { const o = []; for (let i = 0; i < p.length; i++) if (p[i] >= min) { let j = i, b = i, sw = 0, sx = 0; while (j < p.length && p[j] >= min) { if (p[j] > p[b]) b = j; j++; }
+      for (let k = i; k < j; k++) if (p[k] > p[b] * .8) { sw += p[k]; sx += p[k] * k; } o.push({ x: sx / sw, s: p[b] }); i = j; }
+    const q = []; for (const k of o) { const l = q[q.length - 1]; if (l && k.x - l.x < 3) { if (k.s > l.s) q[q.length - 1] = k; } else q.push(k); } return q; };
+
+  // The repeating button along one direction: pitch, first left (or top) edge, size, count.
+  function rhythm(pk, size, minP, maxP, tol) {
+    const cand = new Set();
+    for (let i = 0; i < pk.length; i++) for (let j = i + 1; j < pk.length; j++) for (let m = 1; m <= 16; m++) { const p = (pk[j].x - pk[i].x) / m; if (p >= minP && p <= maxP) cand.add(Math.round(p * 5) / 5); }
+    const all = [];
+    for (const p of cand) {
+      const tracks = [];
+      for (const s of pk) {                       // every line of edges with this pitch through this one
+        const hit = new Map(); let sum = 0;
+        for (const q of pk) { const k = Math.round((q.x - s.x) / p), d = Math.abs(q.x - s.x - k * p); if (d <= tol && (!hit.has(k) || hit.get(k).s < q.s)) hit.set(k, q); }
+        const ks = [...hit.keys()].sort((a, b) => a - b);
+        // the best unbroken stretch of it, one missing edge forgiven at a time
+        let best = null;
+        for (let a = 0; a < ks.length; a++) { let mass = 0, miss = 0; for (let b = a; b < ks.length; b++) { if (b > a) { const g = ks[b] - ks[b - 1] - 1; if (g > 1) break; miss += g; } mass += hit.get(ks[b]).s; const sc = mass - miss * .7; if (!best || sc > best.sc) best = { sc, a: ks[a], b: ks[b], miss, hits: ks.slice(a, b + 1).map(k => [k, hit.get(k).x]) }; } }
+        if (best && best.hits.length >= 2) tracks.push({ ...best, x0: s.x + best.a * p, n: best.b - best.a + 1 });
+      }
+      const uniq = []; tracks.sort((a, b) => b.sc - a.sc);
+      for (const t of tracks) if (!uniq.some(u => { const d = Math.abs(((t.x0 - u.x0) % p + p) % p); return Math.min(d, p - d) < tol; })) uniq.push(t);
+      if (!uniq.length) continue;
+      // Two lines of edges make a button: its left and right. Buttons are bigger than gaps.
+      for (const A of uniq.slice(0, 4)) for (const B of uniq.slice(0, 6)) {
+        let w = A === B ? p : ((B.x0 - A.x0) % p + p) % p; if (w < p * .6) continue;
+        const firstA = Math.round((B.x0 - w - A.x0) / p);
+        // Every button needs both its edges, but for one lying along the edge of the screen.
+        const ha = new Map(A.hits.map(([k, x]) => [k - A.a, x])), hb = new Map(B.hits.map(([k, x]) => [k - B.a + firstA, x]));
+        const okA = k => ha.has(k) || Math.abs(A.x0 + k * p) < 8, okB = k => hb.has(k) || Math.abs(A.x0 + k * p + w - size) < 8;
+        let lo = Math.min(0, firstA), hi = Math.max(A.n - 1, firstA + B.n - 1);
+        while (lo <= hi && !(okA(lo) && okB(lo))) lo++; while (hi >= lo && !(okA(hi) && okB(hi))) hi--;
+        const n = hi - lo + 1, x0 = A.x0 + lo * p; if (n < 1) continue;
+        if (x0 < -tol * 3 || x0 + (n - 1) * p + w > size + tol * 3) continue;
+        let sc = 0; const str = x => { const q = pk.find(z => z.x === x); return q ? q.s : 0; };
+        for (let k = lo; k <= hi; k++) { sc += ha.has(k) ? str(ha.get(k)) : okA(k) ? .5 : -.7; if (A !== B) sc += hb.has(k) ? str(hb.get(k)) : okB(k) ? .5 : -.7; }
+        if (A === B) sc *= 1.6;
+        all.push({ p, x0, w, n, sc, A, B });
+      }
+    }
+    all.sort((a, b) => b.sc - a.sc);
+    for (const r of all.slice(0, 1)) {            // straighten the winner through all its edges
+      const pts = [...r.A.hits.map(([k, x]) => [Math.round((x - r.x0) / r.p), x]), ...(r.A === r.B ? [] : r.B.hits.map(([k, x]) => [Math.round((x - r.w - r.x0) / r.p), x - r.w]))];
+      const n = pts.length, mk = pts.reduce((s, q) => s + q[0], 0) / n, mx = pts.reduce((s, q) => s + q[1], 0) / n, v = pts.reduce((s, q) => s + (q[0] - mk) ** 2, 0);
+      if (v) { const p = pts.reduce((s, q) => s + (q[0] - mk) * (q[1] - mx), 0) / v; if (Math.abs(p - r.p) < 2) { r.p = p; r.x0 = mx - mk * p; } }
+    }
+    return all;
+  }
+
+  // ---- 1, 2: the grid of buttons ----
+  // Columns first, from the lower part of the screen, where there is nothing but grid.
+  const cp = peaks(profile(true, H * .4, H * .93, 0, W), .3); dbg.cp = cp.map(q => [Math.round(q.x), +q.s.toFixed(2)]);
+  const cAll = rhythm(cp, W, W / 21, W / 1.9, 3.2); const C = cAll[0]; if (!C) return null;
+  const X0 = C.x0, X1 = C.x0 + (C.n - 1) * C.p + C.w;
+  const rp = peaks(profile(false, Math.max(0, X0), Math.min(W, X1), 0, H), .3); dbg.rp = rp.map(q => [Math.round(q.x), +q.s.toFixed(2)]);
+  const Rr = rhythm(rp, H, H / 18, H / 1.9, 3.2)[0]; if (!Rr) return null;
+  dbg.C = { p: C.p, x0: C.x0, w: C.w, n: C.n }; dbg.R = { p: Rr.p, x0: Rr.x0, w: Rr.w, n: Rr.n };
+  const g = { x0: C.x0, px: C.p, w: C.w, cols: C.n, y0: Rr.x0, py: Rr.p, h: Rr.w, rows: Rr.n };
+  // A row belongs to the grid if, between each two columns, there is either the edge of a
+  // button or a button running on across (rule 2), and some of them really are edges.
+  const rowOK = y => { let edges = 0, on = 0, m = 0;
+    for (let c = 0; c < g.cols - 1; c++) { m++; const a = g.x0 + c * g.px + g.w, b = g.x0 + (c + 1) * g.px, y0 = y + g.h * .15, y1 = y + g.h * .85, p = Math.max(4, (8 - (b - a)) / 2);
+      if (vCover(a, y0, y1) > .5 || vCover(b, y0, y1) > .5) edges++; else if (Math.min(hCover(y, a - p, b + p), hCover(y + g.h, a - p, b + p)) > .7) on++; }
+    return m ? (edges / m > .2 && edges ? (edges + on) / m : 0) : 1; };
+  while (g.rows > 1 && rowOK(g.y0) < .6) { g.y0 += g.py; g.rows--; }
+  while (g.rows > 1 && rowOK(g.y0 + (g.rows - 1) * g.py) < .6) g.rows--;
+  while (g.y0 - g.py > -3 && rowOK(g.y0 - g.py) >= .6 && hCover(g.y0 - g.py, X0, X1) > .3) { g.y0 -= g.py; g.rows++; }
+  while (g.y0 + g.rows * g.py + g.h < H + 3 && rowOK(g.y0 + g.rows * g.py) >= .6) g.rows++;
+  // Buttons with thick borders have two lines at each edge: settle on the outer one.
+  const settle = (prof, a0, p, w, n, size) => { const gap = p - w, out = Math.min(8, Math.max(1, gap * .5)), L = [], T = [];
+    const pick = (at, dir) => { let m = 0; const lo = Math.round(at - (dir < 0 ? out : 8)), hi = Math.round(at + (dir < 0 ? 8 : out)); for (let x = Math.max(0, lo); x <= Math.min(size - 1, hi); x++) m = Math.max(m, prof[x]); if (m < .25) return null;
+      for (let x = dir < 0 ? lo : hi; dir < 0 ? x <= hi : x >= lo; x -= dir) if (x >= 0 && x < size && prof[x] >= m * .65) return x; return null; };
+    for (let k = 0; k < n; k++) { const l = pick(a0 + k * p, -1), t = pick(a0 + k * p + w, 1); if (l !== null) L.push([k, l]); if (t !== null) T.push([k, t]); }
+    const fit = P => { if (P.length < 2) return null; const q = []; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) q.push((P[j][1] - P[i][1]) / (P[j][0] - P[i][0])); q.sort((a, b) => a - b); const sl = q[q.length >> 1], c = P.map(z => z[1] - sl * z[0]).sort((a, b) => a - b); return [sl, c[c.length >> 1]]; };
+    const A = fit(L), B = fit(T); if (!A || !B) return null; const np = (A[0] + B[0]) / 2, m = (n - 1) / 2, l = A[1] + (A[0] - np) * m, t = B[1] + (B[0] - np) * m; if (Math.abs(np - p) > 2 || Math.abs(t - l - w) > 14 || t - l > np) return null; return { a0: l, p: np, w: t - l }; };
+  // Columns the other way about: the rows' edges run through them.
+  const colOK = x => { if (x < -6 || x + g.w > W + 6) return 0; let n = 0, m = 0; for (let i = 0; i < g.rows; i++) for (const y of [g.y0 + i * g.py, g.y0 + i * g.py + g.h]) { if (y < 4 || y > H - 4) continue; m++; if (hCover(y, x + g.w * .15, x + g.w * .85) > .5) n++; } return m ? n / m : 1; };
+  const sides = x => (vCover(x, g.y0, g.y0 + g.rows * g.py) + vCover(x + g.w, g.y0, g.y0 + g.rows * g.py)) / 2;
+  while (colOK(g.x0 + g.cols * g.px) > .45 && sides(g.x0 + g.cols * g.px) > .15) g.cols++;
+  while (colOK(g.x0 - g.px) > .45 && sides(g.x0 - g.px) > .28) { g.x0 -= g.px; g.cols--; g.cols += 2; }
+  { const q = settle(profile(true, g.y0, Math.min(H, g.y0 + g.rows * g.py), 0, W), g.x0, g.px, g.w, g.cols, W); if (q) { g.x0 = q.a0; g.px = q.p; g.w = q.w; }
+    const u = settle(profile(false, Math.max(0, g.x0), Math.min(W, g.x0 + g.cols * g.px), 0, H), g.y0, g.py, g.h, g.rows, H); if (u) { g.y0 = u.a0; g.py = u.p; g.h = u.w; } }
+  // Rule 1: the base button is the smallest. If some column is split across the middle of
+  // its rows, the base is half a row high and the taller buttons are two of them merged.
+  let half = false;
+  { const gap = g.py - g.h, h2 = (g.h - gap) / 2; let best = 0;
+    if (h2 > 40) for (let c = 0; c < g.cols; c++) { let n = 0; const x = g.x0 + c * g.px; for (let i = 0; i < g.rows; i++) { const y = g.y0 + i * g.py; if (hCover(y + h2, x + g.w * .2, x + g.w * .8, 2) > .8 && hCover(y + h2 + gap, x + g.w * .2, x + g.w * .8, 2) > .8) n++; } best = Math.max(best, n / g.rows); }
+    if (best > .45) { g.rows *= 2; g.py /= 2; g.h = h2; half = true; } }
+  // A column that is empty but for a few pale buttons is still a column of the grid.
+  { const softV = (x, y0, y1) => { let n = 0, m = 0; x = Math.round(x); if (x < 6 || x > W - 7) return 0; for (let y = Math.round(y0); y < y1; y += 2) { m++; if (dif(off(x - 6, y), off(x + 6, y)) > 9) n++; } return n / m; };
+    const softH = (y, x0, x1) => { let n = 0, m = 0; y = Math.round(y); if (y < 6 || y > H - 7) return 0; for (let x = Math.round(x0); x < x1; x += 2) { m++; if (dif(off(x, y - 6), off(x, y + 6)) > 9) n++; } return n / m; };
+    const pale = x => { let n = 0; for (let i = 0; i < g.rows; i++) { const y = g.y0 + i * g.py, a = g.h * .25, b = g.w * .2; if (softV(x, y + a, y + g.h - a) > .8 && softV(x + g.w, y + a, y + g.h - a) > .8 && softH(y, x + b, x + g.w - b) > .8 && softH(y + g.h, x + b, x + g.w - b) > .8) n++; } return n; };
+    while (g.x0 + g.cols * g.px + g.w < W + 4 && pale(g.x0 + g.cols * g.px) >= 2) g.cols++;
+    while (g.x0 - g.px > -4 && pale(g.x0 - g.px) >= 2) { g.x0 -= g.px; g.cols++; } }
+  g.gx = g.px - g.w; g.gy = g.py - g.h;
+  const box = { x0: Math.max(0, g.x0), y0: Math.max(0, g.y0), x1: Math.min(W, g.x0 + (g.cols - 1) * g.px + g.w), y1: Math.min(H, g.y0 + (g.rows - 1) * g.py + g.h) };
+
+  // ---- merged buttons: no line between two cells, and their top and bottom run on across it ----
+  const cx = c => g.x0 + c * g.px, cy = i => g.y0 + i * g.py;          // i counts down from the top here
+  const openV = (c, i) => vCover(cx(c) + g.w, cy(i) + g.h * .2, cy(i) + g.h * .8) < .3 && vCover(cx(c + 1), cy(i) + g.h * .2, cy(i) + g.h * .8) < .3;
+  const openH = (c, i) => hCover(cy(i) + g.h, cx(c) + g.w * .2, cx(c) + g.w * .8) < .3 && hCover(cy(i + 1), cx(c) + g.w * .2, cx(c) + g.w * .8) < .3;
+  const runX = (a, b, i) => { const p = Math.max(4, (8 - (b - a)) / 2); return Math.min(hCover(cy(i), a - p, b + p, 2), hCover(cy(i) + g.h, a - p, b + p, 2)) > .7; };
+  const runY = (a, b, c) => { const p = Math.max(4, (8 - (b - a)) / 2); return Math.min(vCover(cx(c), a - p, b + p, 2), vCover(cx(c) + g.w, a - p, b + p, 2)) > .7; };
+  const mh = [], mv = [], seen = new Set(), groups = [];
+  for (let i = 0; i < g.rows; i++) for (let c = 0; c < g.cols; c++) {
+    if (c < g.cols - 1 && openV(c, i) && runX(cx(c) + g.w, cx(c + 1), i)) mh.push([c, i]);
+    if (half) {                                                        // whole buttons in a grid of halves: merged unless split
+      if (i % 2 === 0) { const a = hCover(cy(i) + g.h, cx(c) + g.w * .2, cx(c) + g.w * .8, 2), b = hCover(cy(i + 1), cx(c) + g.w * .2, cx(c) + g.w * .8, 2);
+        if (!(a > .7 && b > .7) && vCover(cx(c), cy(i) + g.h * .4, cy(i + 1) + g.h * .6) > .8 && vCover(cx(c) + g.w, cy(i) + g.h * .4, cy(i + 1) + g.h * .6) > .8) mv.push([c, i]); }
+    } else if (i < g.rows - 1 && openH(c, i) && runY(cy(i) + g.h, cy(i + 1), c)) mv.push([c, i]);
+  }
+  const has = (l, c, i) => l.some(q => q[0] === c && q[1] === i);
+  for (let i = 0; i < g.rows; i++) for (let c = 0; c < g.cols; c++) { if (seen.has(c + ',' + i)) continue; let c1 = c, i1 = i;
+    while (has(mh, c1, i)) c1++; const full = k => { for (let q = c; q <= c1; q++) if (!has(mv, q, k)) return false; return true; }; while (full(i1)) i1++;
+    if (c1 > c || i1 > i) groups.push({ c0: c, c1, i0: i, i1 }); for (let q = c; q <= c1; q++) for (let k = i; k <= i1; k++) seen.add(q + ',' + k); }
+
+  // How sure: the share of buttons with a line on all four sides (a merged one counts as one).
+  let sure = 0, whole = 0; { const inG = (c, i) => groups.find(q => c >= q.c0 && c <= q.c1 && i >= q.i0 && i <= q.i1);
+    for (let i = 0; i < g.rows; i++) for (let c = 0; c < g.cols; c++) { const q = inG(c, i) || { c0: c, c1: c, i0: i, i1: i }; if (q.c0 !== c || q.i0 !== i) continue; whole++;
+      const a = cx(q.c0), b = cx(q.c1) + g.w, u = cy(q.i0), v = cy(q.i1) + g.h, e = [a < 5 ? 1 : vCover(a, u + 12, v - 12, 5), b > W - 5 ? 1 : vCover(b, u + 12, v - 12, 5), u < 5 ? 1 : hCover(u, a + 12, b - 12, 5), v > H - 5 ? 1 : hCover(v, a + 12, b - 12, 5)]; if (Math.min(...e) > .6) sure++; }
+    sure /= whole; }
+
+  // ---- 3: what is beside the grid, between the bars ----
+  const extra = [];
+  for (const [a, b] of [[box.x1, W], [0, box.x0]]) {
+    if (b - a < g.gx + 60) continue;
+    for (let i = 0; i < g.rows; i++) {                                 // a button that runs on past the grid
+      const c = a === box.x1 ? g.cols - 1 : 0, edge = a === box.x1 ? box.x1 : box.x0, y0 = cy(i), y1 = y0 + g.h;
+      if (vCover(edge, y0 + g.h * .2, y1 - g.h * .2) > .3 || Math.min(hCover(y0, edge - 12, edge + 12, 2), hCover(y1, edge - 12, edge + 12, 2)) < .7) continue;
+      const p = peaks(profile(true, y0 + g.h * .2, y1 - g.h * .2, a, b), .6).filter(q => q.x > a + 8 && q.x < b - 2); if (!p.length) continue;
+      const x = a === box.x1 ? p[0].x : p[p.length - 1].x; extra.push({ name: 'Runs past the grid', x0: Math.min(edge, x), x1: Math.max(edge, x), y0, y1, from: a === box.x1 ? 'left' : 'right' });
+    }
+    // Buttons beside the grid usually keep to its rows, whatever their width.
+    for (let i = 0; i < g.rows; i++) { const y0 = cy(i), y1 = y0 + g.h, p = peaks(profile(true, y0 + g.h * .15, y1 - g.h * .15, a, b), .85).filter(q => q.x > a + (a ? 4 : 0) && q.x < b - (b < W ? 4 : 0)); if (p.length < 2) continue;
+      const l = p[0].x, t = p[p.length - 1].x; if (t - l < 60 || extra.some(e => e.y0 === y0 && e.x0 < t && e.x1 > l)) continue;
+      if (Math.min(hCover(y0, l + 15, t - 15), hCover(y1, l + 15, t - 15)) > .7) extra.push({ name: 'Outside the grid', x0: l, x1: t, y0, y1 }); }
+    const vp = peaks(profile(true, box.y0, box.y1, a, b), .28).filter(q => q.x > a + 4 || a === 0);
+    for (let k = 0; k < vp.length; k++) for (let m = k + 1; m < vp.length; m++) { const l = vp[k].x, t = vp[m].x; if (t - l < 60) continue;
+      const hp = peaks(profile(false, l + (t - l) * .15, t - (t - l) * .15, box.y0 - 5, box.y1 + 6), .7);
+      for (let u = 0; u < hp.length - 1; u++) for (let v = hp.length - 1; v > u; v--) { const y0 = hp[u].x, y1 = hp[v].x; if (y1 - y0 < 50) continue;
+        if ([l, t].every(z => vCover(z, y0 + 14, y1 - 14) > .93 && vCover(z, y0 + 14, y0 + 34) > .6 && vCover(z, y1 - 34, y1 - 14) > .6)) {
+          const q = { name: 'Outside the grid', x0: l, x1: t, y0, y1 }; if (!extra.some(e => Math.min(e.x1, q.x1) - Math.max(e.x0, q.x0) > 10 && Math.min(e.y1, q.y1) - Math.max(e.y0, q.y0) > 10)) extra.push(q); break; } } }
+  }
+
+  // ---- the bars ----
+  // The commonest color of each row of pixels, and where it changes for good.
+  const mode = y => { const m = new Map(); for (let x = 0; x < W; x += 5) { const a = off(x, y), k = (px[a] >> 3) << 10 | (px[a + 1] >> 3) << 5 | px[a + 2] >> 3; m.set(k, (m.get(k) || 0) + 1); } let b = 0, n = 0; for (const [k, v] of m) if (v > n) { n = v; b = k; } return b; };
+  const far = (a, b) => Math.abs((a >> 10) - (b >> 10)) + Math.abs((a >> 5 & 31) - (b >> 5 & 31)) + Math.abs((a & 31) - (b & 31)) > 2;
+  function lines(a, b) {
+    const o = [], md = []; for (let y = a; y < b; y++) md.push(mode(y));
+    for (let y = a + 3; y < b - 3; y++) { const full = hCover(y, 0, W, 0), i = y - a, turn = i >= 6 && i + 6 < md.length && far(md[i - 6], md[i + 6]) && !far(md[i - 6], md[i - 3]) && !far(md[i + 3], md[i + 6]);
+      if (full > .72 || turn) o.push({ y, s: Math.max(full, turn ? .6 + hCover(y, 0, W, 1) * .4 : 0) }); }
+    const q = []; for (const k of o) { const l = q[q.length - 1]; if (l && k.y - l.end < 8) { l.end = k.y; if (k.s > l.s) { l.y = k.y; l.s = k.s; } } else q.push({ ...k, end: k.y }); } return q; }
+  const hg = Math.max(0, g.gy / 2), near = Math.max(40, 1.6 * g.gy);
+  const bars = { status: 0, message: 0, command: 0, lowerMessage: H, lowerCommand: H }, open = { status: false, message: false, command: false, lowerMessage: false, lowerCommand: false }, seenEdge = {};
+  { const top = box.y0, L = lines(0, Math.min(H, Math.round(top) + 5)).filter(q => q.y > 5); dbg.top = L.map(q => [q.y, +q.s.toFixed(2)]);
+    // The bar ends at a line close above the grid, or, if nothing shows, half a gap above it.
+    const last = L.filter(q => q.y >= top - near && q.y <= top + (g.gy > 8 ? -4 : 4)).sort((a, b) => Math.abs(a.y - (top - hg)) - Math.abs(b.y - (top - hg)))[0];
+    const end = Math.max(0, last ? Math.min(last.y, top) : Math.round(top - hg)); seenEdge.gridTop = !!last;
+    // The status bar is a line of small print at the very top, on the left and on the right.
+    const ink = (x0, x1) => { let a = -1, b = -1; for (let y = 2; y < 70; y++) { let n = 0; for (let x = Math.round(x0); x < x1; x++) if (V[y * W + x]) n++; if (n > 2) { if (a < 0) a = y; b = y; } else if (a >= 0 && y - b > 3) break; } return [a, b]; };
+    const l = ink(6, W * .14), t = ink(W * .9, W - 6); dbg.ink = [l, t];
+    if (l[0] >= 0 && l[0] < 26 && l[1] < 42 && l[1] - l[0] < 24 && t[0] >= 0 && t[0] < 26 && end > 60) { const e = L.find(q => q.y > l[1] && q.y < l[1] + 32); bars.status = e ? e.y : l[1] + 6; }
+    const mid = L.filter(q => q.y > bars.status + 40 && q.y < end - 40).sort((a, b) => b.s - a.s);
+    if (end - bars.status > 25) {
+      if (mid.length) { bars.message = mid[0].y; bars.command = end; open.message = open.command = true; }
+      else {                                                            // one bar: a message bar if it holds a wide empty box
+        const a = bars.status, h = end - a, hp = peaks(profile(false, W * .3, W * .55, a + 3, end - 3), .9); let win = false;
+        for (let i = 0; i < hp.length; i++) for (let j = i + 1; j < hp.length; j++) if (hp[j].x - hp[i].x > h * .5) win = true;
+        if (win) { bars.message = bars.command = end; open.message = true; } else { bars.message = bars.status; bars.command = end; open.command = true; } }
+    } else bars.message = bars.command = Math.max(bars.status, end);
+  }
+  { const bot = box.y1; let pill = -1; for (let y = Math.max(Math.round(bot) - 30, H - 60); y < H - 3; y++) if (hCover(y, W * .42, W * .58, 0) > .9 && hCover(y, W * .02, W * .3, 0) < .3 && hCover(y, W * .7, W * .98, 0) < .3) { pill = y; break; }
+    const L = lines(Math.max(0, Math.round(bot) - 4), H).filter(q => q.y < H - 5 && !(pill > 0 && Math.abs(q.y - pill) < 14)); dbg.bot = L.map(q => [q.y, +q.s.toFixed(2)]); dbg.pill = pill;
+    const first = L.filter(q => q.y >= bot + (g.gy > 8 ? 4 : -3) && q.y <= bot + near).sort((a, b) => Math.abs(a.y - (bot + hg)) - Math.abs(b.y - (bot + hg)))[0];
+    let from = first ? Math.max(first.y, bot) : Math.round(bot + hg); seenEdge.gridBottom = !!first; if (from > H - (pill > 0 || first ? 10 : 26)) from = H;
+    if ((first ? H - from >= 60 : H - from >= 100) && !(pill > 0 && pill - from < 40)) { if (pill > 0) { bars.lowerMessage = from; bars.lowerCommand = pill - 10; open.lowerMessage = true; } else { bars.lowerMessage = bars.lowerCommand = from; open.lowerCommand = true; } }
+    else { bars.lowerMessage = Math.round(from); bars.lowerCommand = H; }
+  }
+
+  // ---- 4: padding that puts the grid's edges half a gap outside its outer buttons ----
+  const gridBox = { x0: g.x0 - g.gx / 2, x1: g.x0 + (g.cols - .5) * g.px + g.w / 2 , y0: g.y0 - g.gy / 2, y1: g.y0 + (g.rows - .5) * g.py + g.h / 2 };
+  gridBox.x1 = g.x0 + (g.cols - 1) * g.px + g.w + g.gx / 2; gridBox.y1 = g.y0 + (g.rows - 1) * g.py + g.h + g.gy / 2;
+  const pad = { t: gridBox.y0 - bars.command, b: bars.lowerMessage - gridBox.y1, l: gridBox.x0, r: W - gridBox.x1 };
+  return { W, H, sure, grid: g, box, groups, extra, bars, open, seenEdge, pad, dbg };
+}
+
+// ----- The mouse and the keyboard -----
+function picPos(e) {
+  const b = picEl('view').getBoundingClientRect(), vx = e.clientX - b.left, vy = e.clientY - b.top;
+  return { vx, vy, x: (vx - pic.geo.x) / pic.geo.s, y: (vy - pic.geo.y) / pic.geo.s };
+}
+// What is under the pointer while setting the layout.
+function picHit(p) {
+  const { L, W, H, step, geo } = pic, t = 8 / geo.s;
+  if (step === 1) {
+    if (p.vx < 188) { const i = picChips().findIndex(y => Math.abs(y - p.vy) < 16); return i < 0 ? null : { line: i }; }
+    if (p.x < -20 || p.x > W + 20) return null;
+    const near = L.px.map((y, i) => [i, Math.abs(y - p.y)]).filter(a => a[1] < t).sort((a, b) => a[1] - b[1]);
+    if (!near.length) return null;
+    // Of lines lying on each other, take the next one that hasn't been put anywhere yet.
+    const same = near.filter(a => a[1] === near[0][1]).map(a => a[0]);
+    if (same.some(i => i > 2)) same.reverse();
+    return { line: same.find(i => !L.placed.includes(i)) ?? same[same.length - 1] };
+  }
+  if (step === 2) {
+    const b = picOuter(), a = picGrid(), nx = v => Math.abs(p.x - v) < t, ny = v => Math.abs(p.y - v) < t;
+    const inx = p.x > b.x0 - t && p.x < b.x1 + t, iny = p.y > b.y0 - t && p.y < b.y1 + t;
+    const e = { l: iny && nx(b.x0), r: iny && nx(b.x1), t: inx && ny(b.y0), b: inx && ny(b.y1) };
+    if (e.l || e.r || e.t || e.b) return { box: e };
+    if (!inx || !iny) return null;
+    // A line between can be moved too, but the one in the very middle is always right.
+    for (let k = 1; k < L.cols; k++) if (2 * k !== L.cols && nx(a.x0 + k * a.pw)) return { col: k };
+    for (let k = 1; k < L.rows; k++) if (2 * k !== L.rows && ny(a.y0 + k * a.ph)) return { row: k };
+    return null;
+  }
+  let on = null, best = null;
+  const hs = picHoles(), inside = b => [p.x > b.x - t && p.x < b.x + b.w + t, p.y > b.y - t && p.y < b.y + b.h + t];
+  for (const b of hs) {
+    if (b.shape === undefined) continue;
+    const [inx, iny] = inside(b);
+    if (!inx || !iny) continue;
+    if (b.fixed) { on = on || { fixed: true }; continue; }
+    const k = { l: Math.abs(p.x - b.x) < t, r: Math.abs(p.x - b.x - b.w) < t, t: Math.abs(p.y - b.y) < t, b: Math.abs(p.y - b.y - b.h) < t }, j = L.shapes[b.shape].join;
+    if (j) k[j[0]] = false;
+    if (k.l || k.r || k.t || k.b) return { shape: b.shape, box: k };
+    on = { shape: b.shape, box: {} };
+  }
+  if (on) return on;
+  for (const b of hs) {
+    if (!b.cell || b.link) continue;
+    const [inx, iny] = inside(b), dx = Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w)), dy = Math.min(Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h));
+    if (iny && dx < t && (!best || dx < best.d)) best = { d: dx, o: { size: 'w', mid: b.x + b.w / 2, at: b.w } };
+    if (inx && dy < t && (!best || dy < best.d)) best = { d: dy, o: { size: 'h', mid: b.y + b.h / 2, at: b.h } };
+  }
+  if (best) return best.o;
+  return !L.fault && !picCellAt(p) && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? { add: true } : null;
+}
+function picCursor(h) {
+  if (!h || h.fixed) return 'default';
+  if (h.add) return 'crosshair';
+  if (h.box) {
+    const k = h.box;
+    if (!(k.l || k.r || k.t || k.b)) return 'pointer';
+    return (k.l && k.t) || (k.r && k.b) ? 'nwse-resize' : (k.r && k.t) || (k.l && k.b) ? 'nesw-resize' : k.l || k.r ? 'ew-resize' : 'ns-resize';
+  }
+  return h.size === 'w' || h.col ? 'ew-resize' : 'ns-resize';
+}
+// The nearest long line in the picture, unless Alt is held.
+function picCatch(list, end, v, e, moved) {
+  if (!e.altKey && moved * pic.geo.s > .5) {
+    let d = 8 / pic.geo.s, at = null;
+    for (const x of [...list, 0, end]) if (Math.abs(x - v) < d) { d = Math.abs(x - v); at = x; }
+    if (at !== null) return { v: at, on: true };
+  }
+  return { v: Math.round(v), on: false };
+}
+// The nearest edge in the picture close to where the pointer is, for an opening of its own.
+function picCatchNear(vert, v, other, e) {
+  const { W, H, px, geo } = pic, n = vert ? W : H, m = vert ? H : W, r = Math.round(8 / geo.s);
+  if (e.altKey) return Math.round(v);
+  let best = null;
+  for (let i = Math.max(3, Math.round(v) - r); i <= Math.min(n - 4, Math.round(v) + r); i++) {
+    let c = 0, t = 0;
+    for (let j = Math.max(0, Math.round(other) - 30); j < Math.min(m, other + 30); j += 3) {
+      t++;
+      const a = (vert ? j * W + i : i * W + j) * 4, b = a - (vert ? 4 : W * 4);
+      if (Math.abs(px[a] - px[b]) + Math.abs(px[a + 1] - px[b + 1]) + Math.abs(px[a + 2] - px[b + 2]) > 34) c++;
+    }
+    if (c / t > .7 && (!best || Math.abs(i - v) < best.d)) best = { d: Math.abs(i - v), i };
+  }
+  return best ? best.i : Math.round(v);
+}
+// A bar's line pushes its neighbors along, so the numbers can never be out of order or left at 0.
+function picMoveLine(i, y, from = pic.L.px) {
+  const { L, A } = pic;
+  y = Math.max(A.t, Math.min(A.b, Math.round(y)));
+  y = Math.round(i < 3 ? Math.min(y, from[3] - 60) : Math.max(y, from[2] + 60));
+  const p = L.px = from.slice();
+  p[i] = y;
+  if (i < 3) { for (let k = i + 1; k < 3; k++) p[k] = Math.max(p[k], y); for (let k = 0; k < i; k++) p[k] = Math.min(p[k], y); }
+  else if (i === 4) p[3] = Math.min(p[3], y); else p[4] = Math.max(p[4], y);
+  L.placed = [...L.placed, i];
+  L.inPx = true;
+  const b = L.box;                                   // the buttons can't be under the bars
+  if (b) { b.y0 = Math.max(b.y0, p[2]); b.y1 = Math.min(b.y1, p[3]); if (b.y1 - b.y0 < 40) { L.box = null; L.gap = {}; } }
+}
+// A new number of rows or columns starts the space and the cells' size in that direction
+// afresh, and cells keep what was done to them by where they are.
+function picSetCount(k, v) {
+  const { L, C } = pic, at = a => a.map(picRC), was = { cover: at(C.cover), ridge: at(C.ridge), groups: C.groups.map(q => at(q.cells)) };
+  L[k] = Math.max(1, Math.min(20, v));
+  if (L.box) L.gap = { ...L.gap, [k === 'cols' ? 'x' : 'y']: undefined }; else L.gap = {};
+  L[k === 'cols' ? 'cw' : 'ch'] = 0;
+  L.d = 0;
+  const inn = q => q[0] < L.rows && q[1] < L.cols, no = q => picCell(q[0], q[1]);
+  pic.C = { cover: was.cover.filter(inn).map(no), ridge: was.ridge.filter(inn).map(no),
+    groups: was.groups.filter(q => q.every(inn)).map(q => ({ cells: q.map(no).sort((a, b) => a - b) })) };
+  pic.sel = [];
+}
+function picDown(e) {
+  if (!pic || !pic.L || !pic.px || e.button || e.target.closest('#pic-pop') || !picEl('none').hidden) return;
+  const p = picPos(e), view = picEl('view');
+  if (document.activeElement && document.activeElement !== view && document.activeElement.blur) document.activeElement.blur();
+  if (pic.busy || (pic.mode === 'cells' && pic.oddLists)) return;
+  const start = { x0: p.x, y0: p.y, before: picValues(), undo: picCopy([pic.L, pic.C]) };
+  if (pic.mode === 'layout') {
+    const h = picHit(p);
+    if (!h || h.fixed) { if (pic.pick >= 0) { pic.pick = -1; picDraw(); } return; }
+    pic.drag = { ...h, ...start, b0: { ...picOuter() }, g0: picGrid(), px: pic.L.px.slice() };
+    if (h.shape !== undefined) pic.drag.e0 = { ...pic.L.shapes[h.shape] };
+    pic.pick = -1;
+    if (h.line !== undefined || h.box && h.shape === undefined) pic.said = null;
+  } else {
+    const n = picCellAt(p);
+    if (!n) { pic.sel = []; picDraw(); return; }
+    pic.drag = { ...start, from: n, keep: e.shiftKey ? pic.sel.slice() : [], was: pic.sel.slice(), moved: false };
+    pic.sel = picWhole([...pic.drag.keep, n]);
+  }
+  try { view.setPointerCapture(e.pointerId); } catch {}
+  picMove(e);
+  picDraw();
+}
+function picMove(e) {
+  if (!pic || !pic.L || !pic.px || !picEl('none').hidden) return;
+  const p = picPos(e), { L, A, drag, geo, W, H } = pic, view = picEl('view');
+  if (!drag) {
+    if (e.target.closest && e.target.closest('#pic-pop')) return;
+    if (pic.mode === 'cells') { view.style.cursor = picCellAt(p) && !pic.oddLists ? 'pointer' : 'default'; return; }
+    const h = picHit(p);
+    if (JSON.stringify(h) !== JSON.stringify(pic.hover)) { pic.hover = h; view.style.cursor = picCursor(h); picDraw(); }
+    return;
+  }
+  const dx = p.x - drag.x0, dy = p.y - drag.y0;
+  if (drag.from !== undefined) {
+    const n = picCellAt(p);
+    if (!n) return;
+    const [a, b] = picRC(drag.from), [c, d] = picRC(n), q = [];
+    if (n !== drag.from) drag.moved = true;
+    for (let r = Math.min(a, c); r <= Math.max(a, c); r++) for (let k = Math.min(b, d); k <= Math.max(b, d); k++) q.push(picCell(r, k));
+    pic.sel = picWhole([...drag.keep, ...q]);
+    picDraw();
+    return;
+  }
+  if (drag.line !== undefined) {
+    const q = picCatch(pic.rowEdge, H, drag.px[drag.line] + dy, e, Math.abs(dy));
+    picMoveLine(drag.line, q.v, drag.px);
+    picDraw();
+    picMagnify(p, p.vx < 188 ? W / 2 - 140 : p.x, L.px[drag.line], false, true, `${PIC_BARS[drag.line]}: ${L.px[drag.line]}`, q.on);
+    return;
+  }
+  if (drag.add && drag.shape === undefined) {
+    if (Math.hypot(dx, dy) * geo.s < 6) return;
+    const x = picCatchNear(true, drag.x0, p.y, e), y = picCatchNear(false, drag.y0, p.x, e);
+    drag.shape = L.shapes.length; drag.isNew = true;
+    drag.e0 = { x0: x, y0: y, x1: x, y1: y };
+    L.shapes.push({ ...drag.e0 });
+  }
+  if (drag.add && drag.shape === undefined) return;
+  if (drag.shape !== undefined) {
+    const q = drag.e0, n = { ...q, raw: undefined }, least = drag.isNew ? 0 : 40;
+    let k = drag.box || {};
+    if (drag.isNew) {
+      Object.assign(n, { x0: Math.min(q.x0, p.x), x1: Math.max(q.x0, p.x), y0: Math.min(q.y0, p.y), y1: Math.max(q.y0, p.y) });
+      k = { l: p.x < q.x0, r: p.x >= q.x0, t: p.y < q.y0, b: p.y >= q.y0 };
+    } else {
+      if (!(k.l || k.r || k.t || k.b) || (Math.hypot(dx, dy) * geo.s < 1 && !drag.going)) return;
+      drag.going = true;
+      if (k.l) n.x0 += dx; if (k.r) n.x1 += dx; if (k.t) n.y0 += dy; if (k.b) n.y1 += dy;
+    }
+    const my = (n.y0 + n.y1) / 2, mx = (n.x0 + n.x1) / 2;
+    if (k.l) n.x0 = Math.max(0, Math.min(n.x1 - least, picCatchNear(true, n.x0, my, e)));
+    if (k.r) n.x1 = Math.min(W, Math.max(n.x0 + least, picCatchNear(true, n.x1, my, e)));
+    if (k.t) n.y0 = Math.max(0, Math.min(n.y1 - least, picCatchNear(false, n.y0, mx, e)));
+    if (k.b) n.y1 = Math.min(H, Math.max(n.y0 + least, picCatchNear(false, n.y1, mx, e)));
+    L.shapes[drag.shape] = n;
+    picDraw();
+    picMagnify(p, k.l ? n.x0 : k.r ? n.x1 : p.x, k.t ? n.y0 : k.b ? n.y1 : p.y, k.l || k.r, k.t || k.b, `Button ${Math.round(n.x1 - n.x0)} × ${Math.round(n.y1 - n.y0)} px`, false);
+    return;
+  }
+  if (drag.box) {
+    const b = drag.b0, n = { ...b }, k = drag.box;
+    let on = false, q;
+    if (k.l) { q = picCatch(pic.colEdge, W, b.x0 + dx, e, Math.abs(dx)); n.x0 = Math.max(A.l, Math.min(n.x1 - L.cols * 20, q.v)); on = on || q.on; }
+    if (k.r) { q = picCatch(pic.colEdge, W, b.x1 + dx, e, Math.abs(dx)); n.x1 = Math.min(A.r, Math.max(n.x0 + L.cols * 20, q.v)); on = on || q.on; }
+    if (k.t) { q = picCatch(pic.rowEdge, H, b.y0 + dy, e, Math.abs(dy)); n.y0 = Math.max(L.px[2], Math.min(n.y1 - L.rows * 20, q.v)); on = on || q.on; }
+    if (k.b) { q = picCatch(pic.rowEdge, H, b.y1 + dy, e, Math.abs(dy)); n.y1 = Math.min(L.px[3], Math.max(n.y0 + L.rows * 20, q.v)); on = on || q.on; }
+    if (!drag.going) {                               // the space is measured again from the new edges
+      drag.going = true;
+      L.gap = L.box ? { x: k.l || k.r ? undefined : L.gap.x, y: k.t || k.b ? undefined : L.gap.y } : {};
+    }
+    L.box = n;
+    picDraw();
+    const pad = picPads(), names = { l: 'Left', r: 'Right', t: 'Top', b: 'Bottom' };
+    picMagnify(p, k.l ? n.x0 : k.r ? n.x1 : p.x, k.t ? n.y0 : k.b ? n.y1 : p.y, k.l || k.r, k.t || k.b,
+      ['l', 'r', 't', 'b'].filter(z => k[z]).map(z => `${names[z]} padding ${pad[z].toFixed(1)} mm`).join('\n'), on);
+    return;
+  }
+  if (drag.col || drag.row) {                        // changes the space, and so every other line with it
+    const X = !!drag.col, k = drag.col || drag.row, n = X ? L.cols : L.rows, b = drag.b0, x0 = X ? b.x0 : b.y0, S = (X ? b.x1 : b.y1) - x0;
+    const v = (X ? drag.g0.x0 + k * drag.g0.pw + dx : drag.g0.y0 + k * drag.g0.ph + dy), w = Math.max(0, Math.min(S / n * .4, (v - x0 - k * S / n) / (k / n - .5)));
+    const was = picGaps();
+    L.box = { ...b };
+    L.gap = { ...was, [X ? 'x' : 'y']: Math.round(w * 2) / 2 };
+    picDraw();
+    const g = picGrid();
+    picMagnify(p, X ? g.x0 + k * g.pw : p.x, X ? p.y : g.y0 + k * g.ph, X, !X, `Space between buttons ${Math.round(w)} px`, false);
+    return;
+  }
+  // The edge of a cell's opening, which sizes them all: it moves as far as the pointer does.
+  if (Math.hypot(dx, dy) * geo.s < 1 && !drag.going) return;
+  drag.going = true;
+  const g = picGrid(), across = drag.size === 'w', far = v => (across ? v - drag.mid : v - drag.mid), z = picSize();
+  const side = Math.sign(far(across ? drag.x0 : drag.y0)) || 1, pitch = across ? g.pw : g.ph;
+  if (drag.z0 === undefined) drag.z0 = across ? z.w : z.h;
+  const size = Math.round(Math.max(40, Math.min(pitch - 10, drag.z0 + 2 * side * (across ? dx : dy))));
+  if (L.round) L.d = size; else if (across) L.cw = size; else L.ch = size;
+  picDraw();
+  picSizeTip(p);
+}
+function picUp() {
+  if (!pic || !pic.drag) return;
+  const d = pic.drag;
+  pic.drag = null;
+  picEl('loupe').hidden = true;
+  if (d.from !== undefined) {
+    // A click on what is already chosen lets go of it.
+    if (!d.moved && !d.keep.length && d.was.length && picWhole([d.from]).join() === d.was.join()) pic.sel = [];
+  } else {
+    if (d.isNew) {
+      const e = pic.L.shapes[d.shape];
+      if (e.x1 - e.x0 < 40 || e.y1 - e.y0 < 40) pic.L.shapes.pop(); else pic.pick = d.shape;
+    } else if (d.shape !== undefined) pic.pick = d.shape;
+    picFit(d.before);
+    picCommit(d.before);
+  }
+  picTools();
+  picDraw();
+}
+function picCancelDrag() {
+  if (!pic || !pic.drag) return;
+  [pic.L, pic.C] = pic.drag.undo;
+  pic.drag = null;
+  picEl('loupe').hidden = true;
+  picDraw();
+}
+function picPlace(p) {
+  const l = picEl('loupe'), v = picEl('view');
+  l.hidden = false;
+  l.style.left = (p.vx + 220 > v.clientWidth ? Math.max(4, p.vx - 220) : Math.max(200, p.vx + 30)) + 'px';
+  l.style.top = Math.max(4, Math.min(v.clientHeight - 170, p.vy - 75)) + 'px';
+}
+function picMagnify(p, cx, cy, vert, horz, text, on) {
+  picPlace(p);
+  const c = picEl('loupe').firstElementChild, g = c.getContext('2d'), z = 5, w = 186 / z, h = 132 / z;
+  c.style.display = '';
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#444';
+  g.fillRect(0, 0, 186, 132);
+  g.drawImage(picEl('shot'), cx - w / 2, cy - h / 2, w, h, 0, 0, 186, 132);
+  g.fillStyle = '#c2006b';
+  if (horz) g.fillRect(0, 65, 186, 2);
+  if (vert) g.fillRect(92, 0, 2, 132);
+  picEl('loupe').lastElementChild.textContent = text + (on ? '  · on an edge' : '');
+}
+function picSizeTip(p) {
+  picPlace(p);
+  picEl('loupe').firstElementChild.style.display = 'none';
+  const z = picSize(), g = picGrid(), m = v => (v * pic.mm).toFixed(1);
+  picEl('loupe').lastElementChild.textContent = `Opening ${Math.round(z.w)} × ${Math.round(z.h)} px\n${m(z.w)} × ${m(z.h)} mm\nRails ${m(g.pw - z.w)} mm across, ${m(g.ph - z.h)} mm down`;
+}
+function picDrop() {
+  if (!pic.L.shapes[pic.pick]) return;
+  picChange(() => { pic.L.shapes.splice(pic.pick, 1); pic.pick = -1; });
+}
+function picAct(what) {
+  if (what === 'drop') { picDrop(); return; }
+  const s = pic.sel.slice(), q = picGroup(s[0]);
+  picChange(() => {
+    const C = pic.C, every = a => s.every(n => a.includes(n)), without = a => a.filter(n => !s.includes(n));
+    if (what === 'split') C.groups = C.groups.filter(g => g !== q);
+    else if (what === 'merge') {
+      C.groups = C.groups.filter(g => !g.cells.some(n => s.includes(n)));
+      C.groups.push({ cells: s.slice().sort((a, b) => a - b) });
+      if (s.some(n => C.ridge.includes(n))) C.ridge = [...without(C.ridge), ...s];
+    } else {
+      const all = every(C[what]);
+      C[what] = without(C[what]);
+      if (!all) C[what].push(...s);
+      if (what === 'cover' && !all) C.ridge = without(C.ridge);
+    }
+  });
+}
+function picMode(mode) {
+  if (!pic || !pic.L) return;
+  Object.assign(pic, { mode, hover: null, sel: [], pick: -1, said: null });
+  picTools();
+  picDraw();
+}
+
+document.getElementById('picture-btn').addEventListener('click', () => { if (pic) closePicture(); else openPicture(); });
+picEl('done').addEventListener('click', () => closePicture());
+picEl('tabs').addEventListener('click', e => { if (e.target.dataset.mode) picMode(e.target.dataset.mode); });
+picEl('tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const b = e.target === picEl('tabs').firstElementChild ? picEl('tabs').lastElementChild : picEl('tabs').firstElementChild;
+  b.focus(); picMode(b.dataset.mode);
+});
+picEl('shots').addEventListener('change', e => {
+  const main = document.getElementById('screenshot-picker');
+  if (![...main.options].some(o => o.value === e.target.value)) main.add(new Option(e.target.value, e.target.value));
+  main.value = e.target.value;
+  main.dispatchEvent(new Event('change'));           // the 3D view's own picker does the rest
+});
+picEl('tools').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !pic || !pic.L) return;
+  if (b.dataset.step) { Object.assign(pic, { step: +b.dataset.step, hover: null, pick: -1, said: null }); picTools(); picDraw(); }
+  else if (b.dataset.k) picChange(() => picSetCount(b.dataset.k, pic.L[b.dataset.k] + +b.dataset.d));
+  else if (b.id === 'pic-undo') undo();
+  else if (b.id === 'pic-redo') redo();
+  else if (b.id === 'pic-over') picStartOver();
+  else if (b.id === 'pic-sug') {
+    b.disabled = true;
+    picEl('hint').classList.remove('bad');
+    picEl('hint').textContent = 'Looking at the picture…';
+    const p = pic;
+    setTimeout(() => { if (pic === p && pic.px && picEl('none').hidden) picSuggestLayout(); }, 30);
+  }
+});
+picEl('tools').addEventListener('input', e => {
+  if (!pic || !pic.L) return;
+  if (e.target.id === 'pic-see') { pic.see[pic.mode] = 1 - e.target.value / 100; picDraw(); }
+  else if (e.target.id === 'pic-nums') { pic.numbers = e.target.checked; picDraw(); }
+  else if (e.target.dataset.bar) picChange(() => { pic.L.open[+e.target.dataset.bar] = e.target.checked; });
+});
+picEl('pop').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) picAct(b.dataset.act); });
+picEl('view').addEventListener('pointerdown', picDown);
+picEl('view').addEventListener('pointermove', picMove);
+picEl('view').addEventListener('pointerup', picUp);
+picEl('view').addEventListener('pointercancel', picCancelDrag);
+picEl('view').addEventListener('pointerleave', () => { if (pic && !pic.drag && pic.hover) { pic.hover = null; picDraw(); } });
+new ResizeObserver(() => picDraw()).observe(picEl('view'));
+// Only for keys pressed in the picture itself, so typing in the Customizer is never touched.
+document.getElementById('pic').addEventListener('keydown', e => {
+  if (!pic || !pic.L || !pic.px) return;
+  if (e.key === 'Escape') { if (pic.drag) picCancelDrag(); else { pic.sel = []; pic.pick = -1; picDraw(); } return; }
+  if (e.key === 'Delete' && pic.mode === 'layout' && pic.pick >= 0) { e.preventDefault(); picDrop(); return; }
+  const arrow = /^Arrow(Up|Down|Left|Right)$/.exec(e.key), chip = e.target.closest && e.target.closest('.chip');
+  if (!arrow || pic.drag) return;
+  if (chip && /Up|Down/.test(arrow[1])) {
+    e.preventDefault();
+    const i = +chip.dataset.line, d = (arrow[1] === 'Up' ? -1 : 1) * (e.shiftKey ? 10 : 1);
+    pic.said = null;
+    picChange(() => picMoveLine(i, pic.L.px[i] + d));
+  } else if (pic.mode === 'cells' && !pic.oddLists && e.target === picEl('view')) {
+    e.preventDefault();
+    let [r, c] = pic.sel.length ? picRC(pic.sel[0]) : [pic.L.rows - 1, 0];
+    if (pic.sel.length) { r += { Up: 1, Down: -1 }[arrow[1]] || 0; c += { Right: 1, Left: -1 }[arrow[1]] || 0; }
+    pic.sel = picWhole([picCell(Math.max(0, Math.min(pic.L.rows - 1, r)), Math.max(0, Math.min(pic.L.cols - 1, c)))]);
+    picDraw();
+  }
+});
 
 updateOpeningsButton();
 
