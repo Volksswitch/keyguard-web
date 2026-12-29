@@ -339,7 +339,9 @@ folder and no settings — expect to open the project again.
   `photo N` in `my_case_additions`, replaced on each fill: blocks and triangles that follow the
   cut-out's slanted, rounded sides (`phoLevels`), added for "Cover it", taken away (`-9`) for
   "Notch the keyguard". A cut-out drawn by hand takes its shape from the photo too (`phoTrace`).
-  A store's picture gives no phone distance, which can put the size out by about 3 mm. The
+  **Store pictures (Ken, 29 Dec 2026: often given a link to where the case was bought)** may be
+  squeezed; laying the photo flat stretches the screen to the tablet's shape, and the hint says by
+  how much. They give no camera distance (60 inches is advised; 12 made one 3 mm smaller). The
   photo must stay out of the project folder, or the app takes it for a screenshot.
   **iPhone photos (HEIC)** are opened by `heic-worker.js` with `vendor/libheif/` (libheif-js 1.23.7,
   LGPL-3.0, downloaded with Ken's OK): keep it in its own unchanged file with its notice, which
