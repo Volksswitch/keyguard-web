@@ -67,14 +67,14 @@ export default {
       say: "Here, it found six rows and seven columns. It's a starting point, so check it against the " +
            "picture. Four steps let you change it." },
     { before: openSection('App Layout in px'), ringBox: around(row('bottom_of_status_bar'), row('bottom_of_upper_command_bar')),
-      page: "Click Suggest a layout, and check it against the picture. The settings it changed turn blue in the Customizer.",
+      page: "Click Suggest a layout, and check it. The settings it changed turn blue.",
       say: "Look at the Customizer, too. The settings you just changed are marked in blue, so you can see where your work " +
            "went. When they're in a closed section, its heading turns blue." },
     { ringBox: around('#pic-chip0', '#pic-chip2'),
       say: "In Bars, each line sits on the edge of one of the app's bars. Drag a line, or the handle with its number, " +
            "to move it." },
     { before: click('#pic [data-bar="2"]'), ringBox: around('#pic-bar0', '#pic-bar2'),
-      page: "In Bars, drag each line onto the edge of its bar, and tick Leave open on the cards of the bars to leave open.",
+      page: "In Bars, drag each line onto the edge of its bar. Tick Leave open where needed.",
       say: "Each bar has a card, with its name. Tick Leave open on the bars that should have an opening. Here, the message " +
            "bar stays open, so it can be tapped, and the command bar is closed. If your app doesn't have a bar, its card " +
            "says none." },
@@ -90,7 +90,7 @@ export default {
       say: "In Cell Openings, drag the edge of one opening, and they all change together. For a button outside " +
            "the grid, drag across it, to give it an opening of its own." },
     { before: all(step(4), dragOn([770, 1500], [1080, 1500])), highlight: '#pic-pop',
-      page: "In Change Cells, click a cell or drag across several. Cover, merge or add a ridge. Then click Done.",
+      page: "In Change Cells, click or drag across cells. Cover, merge or add a ridge. Click Done.",
       say: "To change single cells, use Change Cells. Click a cell, or drag across several, and choose to cover " +
            "them, merge them into one opening, or put a ridge around them." },
     { before: click('#pic-pop [data-act="merge"]'), ringBox: around('#pic-undo', '#pic-over'),

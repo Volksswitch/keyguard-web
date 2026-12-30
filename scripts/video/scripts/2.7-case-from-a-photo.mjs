@@ -40,8 +40,7 @@ export default {
   id: '2.7-case-from-a-photo',
   project: { dir: 'Documents/video-samples/case', preset: 'design default values' },
   trouble: [
-    "If a message with a red border says the picture was stretched, check your type of tablet in the Customizer before " +
-    "you go on. A wrong tablet makes every measurement wrong.",
+    "If a red box says the picture was stretched, check your type of tablet in the Customizer.",
     "If you don't see the camera button, set the skill level to Intermediate.",
     "If the rectangle doesn't start on the edges of the screen, click Fix the screen, and drag the red dots to the " +
     "screen's corners.",
@@ -73,7 +72,7 @@ export default {
     { before: click(tool('box')), ringBox: rectangle,
       say: "Check all four. Roll the mouse wheel to zoom in on what you point at. If a side isn't right, slide it." },
     { ringBox: around(row('height_of_opening_in_case'), row('width_of_opening_in_case')),
-      page: "Click Suggest the case opening, and check all four sides, or slide them yourself. The settings that change turn blue.",
+      page: "Click Suggest the case opening, and check all four sides. The settings it changed turn blue.",
       say: "The Customizer is filled in as you go, and the settings your last change touched are marked in blue. Here, the opening is 163 millimeters high, and 239 wide." },
     { before: all(click('#pho-nav [data-go="next"]'), ok), ringBox: around('#pho-tools [data-f="r-"]', '#pho-tools [data-f="r+"]'),
       say: "Click Next. The app suggests how round the corners are, and marks any cut-outs in the case, for a camera or " +
@@ -87,7 +86,7 @@ export default {
       say: "Before you print the whole keyguard, save a case opening test. It's a thin frame that prints quickly. If it " +
            "drops into the case without bending, and leaves no gap, the size is right." },
     { before: async (page) => { await page.click('#pho-done'); await sleep(500); await settled(page, 2500); }, highlight: '#viewport',
-      page: "Click Done, and save the design as a preset. Cancel puts the settings back as they were.",
+      page: "Click Done, and save the design. Cancel puts your settings back.",
       say: "If you change your mind, Cancel puts every setting back as it was. Otherwise, click Done to see the keyguard in 3D, and save the design as a preset. {next}" },
   ],
 };
