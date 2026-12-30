@@ -13,6 +13,15 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **Each bar has its own card in Design on the picture.** The card sits beside the bar, with its name and a Leave open box to tick, in place of the row of boxes at the top. The lines on the bars' edges now have their own handles, on the right, with their numbers.
+- **The Customizer shows what you just changed, in blue.** In Design on the picture and Case opening from a photo, the settings your last change touched are marked in blue, Undo and Redo included. If a setting is in a closed section, the section's heading turns blue. The photo opens the case's section for you at your first change.
+- **Suggest is easier to find.** It's now the big blue button in both picture tools, and the photo's first instructions offer it too.
+- **Cancel on the photo of a case.** It closes the photo and puts every setting back as it was before you opened it.
+- **Move the sides of the case opening at any time.** You can slide them on the last step too, while you work on tabs and notches. The cut-outs you've set stay where they are on the case.
+- **A warning you can't miss when the picture doesn't match your tablet.** The message that the picture was stretched now has a red border and comes first, because the right tablet matters to every measurement.
+- **The suggested corner radius is 1 mm larger.** The app's suggestions were coming out too small.
+- **The camera button now comes before Design on the picture** on the toolbar, in the order you make those decisions.
+
 ## Release 150
 
 - **Case opening from a photo: measure the opening in the case without a ruler.** Put a light page on the tablet, in its case, and take a photo from about a foot above it. Its button is on the toolbar under the 3D view, beside Custom Shapes, at the Intermediate and Advanced skill levels. The app knows the size of the tablet's screen, so it can measure everything around it. It straightens the photo and puts a rectangle on the edges of the screen. You slide the four sides out to the edges of the case opening, or choose Suggest and check them. Photos from an iPhone or iPad (HEIC) open as they are, with nothing to convert. A picture from a store's website works too: if it was squeezed or widened, the app stretches it until the screen has the right shape for your tablet, and tells you by how much. If a store's picture shows more of the tablet on one side of the opening than on the other, the app asks whether the real case is like that, and sets the unequal side of the case opening only if you say yes.

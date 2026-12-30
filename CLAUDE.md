@@ -324,7 +324,13 @@ folder and no settings — expect to open the project again.
   worked out from both and **may be negative**. `picSuggest` finds the starting layout, and
   Suggest is a button, never automatic (Ken: numbers must not appear unasked). `picNames` repeats
   the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
-  together. Checked against the finished mesh of the ready-to-print designs.
+  together. Checked against the finished mesh of the ready-to-print designs. **Bars (Ken, 30 Dec 2026):** a bar's name and Leave open box are on a card beside the bar itself
+  (`picCards`), never on the line at its edge, which has its own handle and number (`picGrips`).
+- **Both picture tools (Ken, 30 Dec 2026):** `picLight` marks in blue the settings the last action
+  changed, Undo and Redo included, and the headings of closed sections holding them. Suggest is the
+  big blue button. In the photo, the "picture was stretched" pop-up is red and comes before every
+  other question, `phoCancel` puts back the settings (`phoWas`) as one Undo step, the sides of the
+  opening slide on the last step too, and 1 mm is added to the suggested corner radius.
 - **Case opening from a photo (Ken, 29 Dec 2026, release 150)** is the `pho…` code: the
   tablet's screen is the ruler, and the photo is stretched until its screen is a true rectangle.
   **Ken's rules:** the user works with **one plain rectangle**, starting on the screen's edges, and

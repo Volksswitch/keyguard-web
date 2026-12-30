@@ -6,7 +6,7 @@
 //
 // Nothing here is a typed position on the screen: `spot` turns a point on the screenshot, in
 // its own pixels, into a place in the window from the drawing the app itself made.
-import { all, around, click, closeSections, settled, sleep, view, wait } from '../helpers.mjs';
+import { all, around, click, closeSections, openSection, row, settled, sleep, view, wait } from '../helpers.mjs';
 
 // Where a point on the screenshot (in its pixels) is in the window.
 const spot = (page, x, y) => page.evaluate(([x, y]) => {
@@ -58,7 +58,6 @@ export default {
       say: "Your screenshot fills the window, with the keyguard drawn over it. What you do here fills in " +
            "the Customizer for you, so there are no pixels to measure." },
     { highlight: '#pic-sug',
-      page: "Click Suggest a layout. It's a starting point: check it against the picture.",
       say: "Start with Suggest a layout. The app looks for the bars, and for the rows and columns of buttons." },
     { before: async (page) => {
         await page.click('#pic-sug');
@@ -67,13 +66,18 @@ export default {
       }, highlight: '#pic-hint',
       say: "Here, it found six rows and seven columns. It's a starting point, so check it against the " +
            "picture. There are three steps for changing it." },
+    { before: openSection('App Layout in px'), ringBox: around(row('bottom_of_status_bar'), row('bottom_of_upper_command_bar')),
+      page: "Click Suggest a layout, and check it against the picture. The settings it changed turn blue in the Customizer.",
+      say: "Look at the Customizer, too. The settings you just changed are marked in blue, so you can see where your work " +
+           "went. When they're in a closed section, its heading turns blue." },
     { ringBox: around('#pic-chip0', '#pic-chip2'),
-      page: "In Bars, drag each line onto the edge of its bar, and tick the bars to leave open.",
-      say: "In Bars, each line sits on the edge of one of the app's bars. Drag a line to move it. If your app " +
-           "doesn't have a bar, its line says none." },
-    { before: click('#pic [data-bar="2"]'), ringBox: around('#pic label:has([data-bar="0"])', '#pic label:has([data-bar="2"])'),
-      say: "Tick the bars you want to leave open. Here, the message bar stays open, so it can be tapped, and the " +
-           "command bar is closed." },
+      say: "In Bars, each line sits on the edge of one of the app's bars. Drag a line, or the handle with its number, " +
+           "to move it." },
+    { before: click('#pic [data-bar="2"]'), ringBox: around('#pic-bar0', '#pic-bar2'),
+      page: "In Bars, drag each line onto the edge of its bar, and tick Leave open on the cards of the bars to leave open.",
+      say: "Each bar has a card, with its name. Tick Leave open on the bars that should have an opening. Here, the message " +
+           "bar stays open, so it can be tapped, and the command bar is closed. If your app doesn't have a bar, its card " +
+           "says none." },
     { before: step(2), ringBox: onPicture(-45, 135, 2205, 1665),
       page: "In Rows and Columns, put the red lines on the outside edges of the outer buttons.",
       say: "In Rows and Columns, set how many there are. The red lines belong on the outside edges of the outer " +

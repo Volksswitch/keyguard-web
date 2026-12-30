@@ -342,16 +342,21 @@ d.p("Design on the picture is a quick way to fill in the app's layout. Your scre
     "window with the keyguard drawn over it, and what you do there with the mouse fills in the "
     "Customizer for you, with no pixels to measure. It needs a screenshot in the project folder, "
     "and your type of tablet chosen in the Customizer.")
-d.p("At the Intermediate and Advanced skill levels, click the **Design on the picture** button in "
-    "the toolbar, just left of the camera button. The picture covers the 3D view and the Console, and "
-    "the Customizer stays beside it. Click **Done** to close the picture and see the keyguard in "
-    "3D. Roll the mouse wheel to zoom in on what you point at, and drag with the right mouse button to "
-    "move around.")
+d.p("At the Intermediate and Advanced skill levels, click the **Design on the picture** "
+    "button in the toolbar, just right of the camera button. The picture covers the 3D view "
+    "and the Console, and the Customizer stays beside it. Click **Done** to close the picture "
+    "and see the keyguard in 3D. Roll the mouse wheel to zoom in on what you point at, and "
+    "drag with the right mouse button to move around.")
+d.p("Each time you do something on the picture, the settings it changed turn **blue** in the "
+    "Customizer, so you can see where your work went. They stay blue until your next change; "
+    "Undo and Redo mark what they changed in the same way. If a setting is in a closed "
+    "section, the section's heading turns blue instead: click it to see the setting.")
 d.h3('Suggesting a layout')
-d.p("Click **Suggest a layout**. The app reads your screenshot and fills in a starting layout: "
-    "the bars, the rows and columns, merged buttons, padding, and openings for buttons outside "
-    "the grid. Check it against the picture and change anything that isn't right. If it finds no "
-    "clear grid of buttons, it says so and changes nothing.")
+d.p("Click **Suggest a layout**, the big blue button. It's the best place to start. The app "
+    "reads your screenshot and fills in a starting layout: the bars, the rows and columns, "
+    "merged buttons, padding, and openings for buttons outside the grid. Check it against the "
+    "picture and change anything that isn't right. If it finds no clear grid of buttons, it "
+    "says so and changes nothing.")
 d.p("Two things are left to you. It opens the whole of a command bar, even if you want only the "
     "buttons at its ends, and it never suggests covering a cell.")
 d.h3('Setting the layout by hand')
@@ -359,8 +364,10 @@ d.p("**Set the layout** has three steps. Use them to correct a suggested layout 
     "own.")
 fig('um-picture.png', 'Figure 3. Design on the picture, at its second step. The red lines sit on '
     'the outside edges of the outer buttons.', 5.5)
-d.n("**Bars.** Drag the lines onto the edges of your app's bars, starting at the top. Leave a "
-    "line where it is if your app doesn't have that bar. Then tick the bars to leave open.")
+d.n("**Bars.** Drag the lines onto the edges of your app's bars, starting at the top; each "
+    "line has a handle on the right, with its number. Leave a line where it is if your app "
+    "doesn't have that bar. On the left, each bar has a card with its name, level with the "
+    "bar. Tick **Leave open** on the card of each bar that should have an opening.")
 d.n("**Rows and Columns.** Choose how many of each. Then drag the red lines onto the outside "
     "edges of the outer buttons, leaving out any buttons that aren't part of the grid. The blue "
     "lines should run down the middle of the spaces between the buttons; if they don't, check the "
@@ -388,9 +395,15 @@ d.p("The app can measure the opening in the case, with its corners and cut-outs,
     " of the tablet in its case. It knows the size of the tablet's screen, so the screen is "
     "its ruler. Choose your type of tablet in the Customizer first.")
 d.p("At the Intermediate and Advanced skill levels, click the **Case opening from a photo** "
-    "button in the toolbar, the camera just left of Custom Shapes. Each change you make on "
-    "the photo goes straight into the Customizer. Click **Done** to close the photo and see "
-    "the keyguard in 3D.")
+    "button in the toolbar, the camera just left of Design on the picture. Each change you "
+    "make on the photo goes straight into the Customizer. Click **Done** to close the photo "
+    "and see the keyguard in 3D. **Cancel** closes it too, but puts every setting back as it "
+    "was before you opened the photo.")
+d.p("Each time you do something on the photo, the settings it changed turn **blue** in the "
+    "Customizer, so you can see where your work went. They stay blue until your next change; "
+    "Undo and Redo mark what they changed in the same way. If a setting is in a closed "
+    "section, the section's heading turns blue instead: click it to see the setting. A tab or "
+    "a notch goes into my case additions, which only the Advanced skill level shows.")
 d.h3('Taking the photo')
 d.n("Put the tablet in its case, and show a bright, light page on it.")
 d.n("Hold your phone flat, about a foot above the middle of the screen. Leave the flash off, "
@@ -398,16 +411,17 @@ d.n("Hold your phone flat, about a foot above the middle of the screen. Leave th
 d.n("Bring the photo to this computer. Photos from an iPhone or iPad (HEIC) open as they are.")
 d.p("The photo is read on your computer. It isn't sent anywhere, and the app doesn't keep it.")
 d.p("A picture of the case from a store's website works too. If it was squeezed or widened, "
-    "the app stretches it until the screen has the right shape for your tablet, and tells you"
-    " by how much. A store's picture may not match the real case exactly, so print a case "
-    "opening test before you print the keyguard.")
+    "the app stretches it until the screen has the right shape for your tablet, and tells you "
+    "by how much in a message with a red border. Stop and check your type of tablet when you "
+    "see it, because a wrong tablet makes every measurement wrong. A store's picture may not "
+    "match the real case exactly, so print a case opening test before you print the keyguard.")
 d.h3('Marking the case opening')
 d.p("Click **Choose a photo…** and pick the photo. If the app asks where the picture came "
     "from, click the answer that fits. The app straightens the photo and puts a yellow "
     "rectangle on the edges of the screen.")
-d.n("Slide each side of the rectangle out to the edge of the case opening, where you stop "
-    "seeing the tablet and start seeing the case. Leave out any cut-outs. Or click "
-    "**Suggest**, then check all four sides.")
+d.n("Click **Suggest the case opening**, then check all four sides. Or slide each side of the "
+    "rectangle out yourself, to the edge of the case opening, where you stop seeing the "
+    "tablet and start seeing the case. Leave out any cut-outs.")
 d.n("If the case has a built-in screen protector with a stiff plastic border, tick the box "
     "that says so. That border is thinner than the edge of a molded case, and the app allows "
     "for the difference.")
@@ -431,7 +445,8 @@ d.b("**Notch:** the keyguard's edge is cut back, so a camera or light sensor can
 d.b("**Neither:** the keyguard's edge stays straight.")
 d.p("Drag its lines or white dots to change its shape, and click a dot to curve that corner. "
     "Both sides change together unless you untick **Mirror changes**. If a cut-out isn't "
-    "marked, drag across it, from the yellow line outward.")
+    "marked, drag across it, starting just outside the yellow line. You can still slide the "
+    "sides of the case opening here; the cut-outs you've set stay where they are on the case.")
 d.p("**Undo** takes back one change at a time, in the photo and in the Customizer. The design"
     " isn't saved until you click Save preset.")
 d.h3('Trying the size in the case')
@@ -627,10 +642,10 @@ d.table(['Button', 'What it does'], [
     ['Show Axes', 'Shows a small marker of the x, y and z directions in the lower-left corner.'],
     ['Show grid', "Shows a grid the size of your printer's build plate beneath the keyguard. Set "
      'its size in Settings > Grid.'],
-    ['Design on the picture', 'Sets the bars, the grid and the cells on your screenshot (Section '
-     '5.5). Shown at Intermediate and Advanced.'],
     ['Case opening from a photo (camera)', 'Measures the opening in the case from a picture of it '
      '(Section 5.6). Shown at Intermediate and Advanced.'],
+    ['Design on the picture', 'Sets the bars, the grid and the cells on your screenshot (Section '
+     '5.5). Shown at Intermediate and Advanced.'],
     ['Custom Shapes', 'Opens Custom Shapes (Section 7). Shown at Intermediate and Advanced.'],
     ['Ruler', 'Measures distances and radii on the keyguard (Section 9.3). Shown at Advanced.'],
     ['Styles', 'Applies a saved style to the design (Section 5.4). Shown at Advanced.'],

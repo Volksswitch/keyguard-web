@@ -22,6 +22,16 @@ quietly waits forever.
 
 ## Open
 
+### Publish the manual and videos for the picture tools' changes, once the app is released
+- **Raised:** 2026-12-30, with Ken's changes to Design on the picture and Case opening from a photo
+  (blue marks in the Customizer, bar cards, Cancel, and more; `CHANGELOG.md`, Unreleased).
+- **Done already:** the wording in the User Manual (.docx and its generator) and in videos 1.3, 2.6
+  and 2.7, which the training course plays too. The manual's "Last updated" date is NOT moved, so
+  nothing publishes it by accident.
+- **Wanted:** after "bump keyguard web app", "sync docs" (new pictures for Figures 3, 4 and 8, and
+  the date) and "sync videos".
+- **Why not now:** the published ones describe the app clinicians have, release 150.
+
 ### Case opening from a photo: what it doesn't do yet
 - **Raised:** 2026-12-29. Released the same day in release 150; how it works is in `CLAUDE.md`.
 - **iPhone photos (HEIC):** they open (29 Dec 2026), but were tested with files made to be laid out

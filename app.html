@@ -196,6 +196,7 @@
   #pic .count button, #pho .count button { padding: 2px 9px; }
   #pic .count b, #pho .count b { min-width: 1.6em; text-align: center; font-variant-numeric: tabular-nums; }
   #pic-tools input[type=range], #pho-tools input[type=range] { width: 90px; }
+  #pic button.suggest, #pho button.suggest { font-size: 15px; padding: 8px 18px; border-radius: 5px; }
   #pic-shots { max-width: 220px; }
   #pic-hint { padding: 7px 12px; background: #fff6d6; border-bottom: 1px solid #e0c36a; color: #4a3a0d; }
   #pic-hint.bad, #pic-warn { background: #fde7e4; color: #6b1a10; border-bottom: 1px solid #d99; }
@@ -207,6 +208,7 @@
   #pic-shot, #pho-shot { display: block; pointer-events: none; }
   #pic-svg, #pho-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #pic .chip { cursor: ns-resize; }
+  #pic .bar[role=checkbox] { cursor: pointer; }
   #pic-loupe, #pho-loupe { position: absolute; width: 190px; background: #fff; border: 2px solid #333; border-radius: 4px;
                pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
   #pic-loupe canvas, #pho-loupe canvas { display: block; width: 186px; height: 132px; }
@@ -219,6 +221,9 @@
   #pho-cover { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 60px 20px 20px; background: rgba(30,40,55,.35); }
   #pho-card { max-width: 470px; max-height: 100%; overflow: auto; padding: 18px 22px; background: #fff; border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,.35); font-size: 14px; line-height: 1.5; }
   #pho-card:focus { outline: none; }
+  #pho-card.alert { border: 5px solid #c62828; }
+  #pho-card.alert button.go { background: #c62828; border-color: #c62828; }
+  #pho-card.alert button.go:hover { background: #a01f1f; }
   #pho-card h3 { margin: 0 0 8px; font-size: 17px; }
   #pho-card p { margin: 0 0 10px; }
   #pho-card label { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; }
@@ -235,8 +240,10 @@
   #pho-pop label { display: flex; align-items: center; gap: 5px; margin-left: auto; padding: 0 6px 0 14px; }
   #pho-none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px; }
   #pho-none p { max-width: 480px; margin: 0; font-size: 14px; }
-  /* A Customizer setting the picture has just changed. */
-  .param.pic-lit input, .param.pic-lit select { background: #d9f5ef; color: #10302a; outline: 1px solid #0a7d6c; }
+  /* A Customizer setting that a picture tool has just changed, and the heading of a closed
+     section with one in it. */
+  .param.pic-lit input, .param.pic-lit select, .section.pic-lit:not(.open) > .section-header { background: #cfe3ff; color: #0b2f5c; outline: 1px solid #0b5fc0; }
+  .section.pic-lit:not(.open) > .section-header { outline-offset: -1px; }
 
   /* ---------- console pane ---------- */
   #console-wrap { background: var(--kg-console-bg); border-top: 1px solid var(--kg-pane-border);
@@ -911,18 +918,18 @@
             </svg>
           </button>
           <div class="vp-sep"></div>
-          <button class="vp-btn" id="picture-btn"
-                  title="Design on the picture: set the bars, rows and columns, and cells on your screenshot">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-              <path d="M3.5 4.5H20.5V19.5H3.5Z"/>
-              <path d="M3.5 9H20.5M9 9V19.5M14.8 9V19.5M3.5 14.2H20.5"/>
-            </svg>
-          </button>
           <button class="vp-btn" id="photo-btn"
                   title="Case opening from a photo: measure the opening in the case from a picture of it">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
               <path d="M3.5 7.5H7.5L9.3 5H14.7L16.5 7.5H20.5V19H3.5Z"/>
               <circle cx="12" cy="13" r="3.6"/>
+            </svg>
+          </button>
+          <button class="vp-btn" id="picture-btn"
+                  title="Design on the picture: set the bars, rows and columns, and cells on your screenshot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M3.5 4.5H20.5V19.5H3.5Z"/>
+              <path d="M3.5 9H20.5M9 9V19.5M14.8 9V19.5M3.5 14.2H20.5"/>
             </svg>
           </button>
           <button class="vp-btn" id="openings-btn" title="Custom Shapes">
@@ -1023,6 +1030,7 @@
           <span id="pho-tablet"></span>
           <span class="grow"></span>
           <button type="button" id="pho-other">Choose a photo…</button>
+          <button type="button" id="pho-cancel" title="Close the photo and put the settings back as they were before you opened it">Cancel</button>
           <button type="button" class="go" id="pho-done" title="Close the photo and see the keyguard in 3D">Done</button>
         </div>
         <div id="pho-tools" style="display:none"></div>
@@ -2348,6 +2356,16 @@ const RELEASE_NOTES = {
     "Print a case opening test first. From the photo, save a thin frame, 1 mm thick and 15 mm wide, and try it in the case before you print the whole keyguard.",
     "Creation order now puts your newest designs first. If Preset List Order, in Settings, is set to Creation order, the design you added last is at the top of the list, and it is the one that opens with the project.",
     "The mouse wheel zooms in on what you point at. Roll forward to zoom in and back to zoom out, and the spot under the pointer stays where it is. It works in the 3D view, with Custom Shapes too, in Design on the picture, and on the photo of a case. Zoomed in on a picture, drag with the right mouse button to move around it. The 3D view also no longer cuts the keyguard away when you zoom in close."
+  ],
+  "151": [
+    "Each bar has its own card in Design on the picture. The card sits beside the bar, with its name and a Leave open box to tick, in place of the row of boxes at the top. The lines on the bars' edges now have their own handles, on the right, with their numbers.",
+    "The Customizer shows what you just changed, in blue. In Design on the picture and Case opening from a photo, the settings your last change touched are marked in blue, Undo and Redo included. If a setting is in a closed section, the section's heading turns blue. The photo opens the case's section for you at your first change.",
+    "Suggest is easier to find. It's now the big blue button in both picture tools, and the photo's first instructions offer it too.",
+    "Cancel on the photo of a case. It closes the photo and puts every setting back as it was before you opened it.",
+    "Move the sides of the case opening at any time. You can slide them on the last step too, while you work on tabs and notches. The cut-outs you've set stay where they are on the case.",
+    "A warning you can't miss when the picture doesn't match your tablet. The message that the picture was stretched now has a red border and comes first, because the right tablet matters to every measurement.",
+    "The suggested corner radius is 1 mm larger. The app's suggestions were coming out too small.",
+    "The camera button now comes before Design on the picture on the toolbar, in the order you make those decisions."
   ]
 };
 const RELEASE_DATES = {
@@ -2401,6 +2419,13 @@ const RELEASE_DATES = {
   "150": "2026-12-29"
 };
 const DESIGNER_NOTES = [
+  {
+    "version": 112,
+    "date": "2026-12-29",
+    "notes": [
+      "**You can now print a case opening test before you print a keyguard.** Set \"generate\" to \"case opening test\" for a thin frame, 1 mm thick and 15 mm wide, the size and shape of your case opening, with its rounded corners and any tabs or notches you added to its edge. It prints quickly. Lay it in the case: if it drops in without bending and leaves no gap, your case measurements are right. It needs \"have a case\" set to \"yes\"."
+    ]
+  },
   {
     "version": 111,
     "date": "2026-12-28",
@@ -3123,7 +3148,9 @@ function onSettingsChanged(key) {
       applyValuesToForm(values);       // restore everything still on screen…
       captureHiddenValues(values);     // …and park what this level hides
       updateDirty();
+      const was = phoWas && phoWas.values;
       resetHistory();   // form rebuilt (params shown/hidden) → reset the stack
+      if (was) phoWas.values = was;       // the same design, so Cancel on the photo still goes back to it
     }
   }
 }
@@ -6780,6 +6807,7 @@ function resetHistory() {
   histUndo.length = 0;
   histRedo.length = 0;
   histBase = project ? currentFormValues() : null;
+  if (phoOpen && phoWas && project) phoWas.values = histBase;
   updateHistButtons();
 }
 
@@ -6799,12 +6827,14 @@ function commitHistory() {
 // Move the current state onto `from` and restore the top of `to` into the form.
 async function applyHistory(from, to) {
   if (!project || !to.length) return;
+  const was = histBase;
   from.push(histBase);
   histBase = to.pop();
   const shapesTouched = ogTouched();
   isApplyingHistory = true;
   applyValuesToForm(histBase);   // sets .value without dispatching → no re-commit
   captureHiddenValues(histBase); // settings this skill level hides go back too
+  if (pic || phoOpen) picLight(Object.keys(histBase).filter(n => histBase[n] !== was[n]));
   updateDirty();
   isApplyingHistory = false;
   // An open Custom Shapes panel follows. Untouched, it is read again from the
@@ -16460,6 +16490,7 @@ rulerBooted = true;
 // updateDirty() can run before this code has.
 var pic = null;            // the open picture, or null
 var PIC_BARS = ['Status bar', 'Upper message bar', 'Upper command bar', 'Lower message bar', 'Lower command bar'];
+var PIC_EDGES = ['Bottom of the status bar', 'Bottom of the upper message bar', 'Bottom of the upper command bar', 'Top of the lower message bar', 'Top of the lower command bar'];
 var PIC_STEPS = ['Bars', 'Rows and Columns', 'Cell Openings'];
 var PIC_OPEN = ['expose_status_bar', 'expose_upper_message_bar', 'expose_upper_command_bar',
   'expose_lower_message_bar', 'expose_lower_command_bar'];
@@ -16657,10 +16688,20 @@ function picCommit(before) {
   pic.key = picKey();
   pic.states.set(pic.key, picCopy([pic.L, pic.C]));
 }
-// Marks the Customizer's settings that the last thing done on the picture changed.
-function picLight(names) {
-  for (const el of container.querySelectorAll('.param.pic-lit')) el.classList.remove('pic-lit');
-  for (const n of names) { const c = paramControl(n); if (c) c.closest('.param').classList.add('pic-lit'); }
+// Marks the Customizer's settings that the last thing done on a picture changed, Undo and Redo
+// included, and the headings of the closed sections they are in. With `open`, and none of them
+// in sight, the first one's section is opened.
+function picLight(names, open = false) {
+  for (const el of container.querySelectorAll('.pic-lit')) el.classList.remove('pic-lit');
+  const secs = new Set();
+  for (const n of names) {
+    const c = paramControl(n), sec = c && c.closest('.section');
+    if (!c) continue;
+    c.closest('.param').classList.add('pic-lit');
+    if (sec) { sec.classList.add('pic-lit'); secs.add(sec); }
+  }
+  const [first] = secs;
+  if (open && first && ![...secs].some(e => e.classList.contains('open'))) { first.classList.add('open'); first.scrollIntoView({ block: 'nearest' }); }
 }
 // One thing done on the picture. The layout's first real change gives a design nobody has
 // laid out yet cells that fit; before that it keeps the keyguard file's own size.
@@ -17031,21 +17072,28 @@ function picPath(b, more = 0) {
   const x = b.x - more, y = b.y - more, w = b.w + 2 * more, h = b.h + 2 * more, r = Math.max(0, Math.min((b.cr || 0) + more, w / 2, h / 2));
   return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 }
-// Where the bars' labels go, down the left side: level with their lines, but never on each other.
-function picChips() {
-  const h = picEl('view').clientHeight, gap = 34, p = pic.L.px.map(y => Math.max(20, Math.min(h - 20, pic.geo.y + y * pic.geo.s)));
-  for (let i = 1; i < 5; i++) p[i] = Math.max(p[i], p[i - 1] + gap);
-  p[4] = Math.min(p[4], h - 20);
-  for (let i = 3; i >= 0; i--) p[i] = Math.min(p[i], p[i + 1] - gap);
+// In Bars, each bar has a card on the left, level with the bar itself, since its name and
+// whether it is left open belong to the bar and not to one of its edges (Ken, 30 Dec 2026).
+// Each line has a handle of its own on the right, with its number. None is ever on another.
+var PIC_CARD = 164, PIC_GRIP = 66;       // the room they take at the left and the right
+function picSpread(p, gap, edge) {
+  const h = picEl('view').clientHeight, n = p.length;
+  p = p.map(y => Math.max(edge, Math.min(h - edge, pic.geo.y + y * pic.geo.s)));
+  for (let i = 1; i < n; i++) p[i] = Math.max(p[i], p[i - 1] + gap);
+  p[n - 1] = Math.min(p[n - 1], h - edge);
+  for (let i = n - 2; i >= 0; i--) p[i] = Math.min(p[i], p[i + 1] - gap);
   return p;
 }
-function picTall(i) { const p = pic.L.px; return i < 3 ? p[i] - (i ? p[i - 1] : pic.A.t) : i === 3 ? p[4] - p[3] : pic.A.b - p[4]; }
+function picBar(i) { const p = pic.L.px; return i < 3 ? [i ? p[i - 1] : pic.A.t, p[i]] : i === 3 ? [p[3], p[4]] : [p[4], pic.A.b]; }
+function picCards() { return picSpread([0, 1, 2, 3, 4].map(i => { const [a, b] = picBar(i); return (a + b) / 2; }), 48, 24); }
+function picGrips() { return picSpread(pic.L.px.slice(), 24, 13); }
+function picTall(i) { const [a, b] = picBar(i); return b - a; }
 function picDraw() {
   if (!pic || !pic.L || !pic.px || picEl('svg').style.display === 'none') return;
   const { L, C, W, H, plate, mode, step, drag, hover } = pic, view = picEl('view'), svg = picEl('svg');
-  const vw = view.clientWidth, vh = view.clientHeight, gut = mode === 'layout' && step === 1 ? 196 : 14, pad = 14;
+  const vw = view.clientWidth, vh = view.clientHeight, bars = mode === 'layout' && step === 1, pad = 14;
   if (vw < 60 || vh < 60) return;
-  const geo = zoomGeo(pic, plate, { l: gut, r: vw - pad, t: pad, b: vh - pad }), s = geo.s;
+  const geo = zoomGeo(pic, plate, { l: bars ? PIC_CARD + 22 : pad, r: vw - (bars ? PIC_GRIP + 12 : pad), t: pad, b: vh - pad }), s = geo.s;
   Object.assign(picEl('plate').style, { left: geo.x + plate.x * s + 'px', top: geo.y + plate.y * s + 'px', width: plate.w * s + 'px', height: plate.h * s + 'px', borderRadius: plate.cr * s + 'px' });
   Object.assign(picEl('shot').style, { left: geo.x + 'px', top: geo.y + 'px', width: W * s + 'px', height: H * s + 'px' });
   const focus = document.activeElement && document.activeElement.id, hs = picHoles(), all = hs.map(b => picPath(b)).join('');
@@ -17105,18 +17153,28 @@ function picDraw() {
     }
   }
   out.push('</g>');
-  if (mode === 'layout' && step === 1) {
-    const p = picChips(), x0 = Math.max(190, geo.x), x1 = geo.x + W * s;
+  if (bars) {
+    const cards = picCards(), grips = picGrips(), left = Math.max(PIC_CARD + 8, geo.x), right = Math.min(vw - PIC_GRIP - 8, geo.x + W * s);
+    PIC_BARS.forEach((name, i) => {
+      const [a, b] = picBar(i).map(y => geo.y + y * s), none = b <= a, y = cards[i], on = !drag && !!hover && hover.card === i, c = on ? '#0b5fc0' : '#667';
+      if (on) out.push(`<rect x="${geo.x}" y="${a}" width="${W * s}" height="${b - a}" fill="#0b5fc0" opacity=".2"/>`);
+      if (!none) out.push(`<path d="M${PIC_CARD} ${y}L${left - 9} ${(a + b) / 2}M${left - 3} ${a + 1}H${left - 9}V${b - 1}H${left - 3}" fill="none" stroke="${c}" stroke-width="${on ? 2.6 : 1.6}"/>`);
+      out.push(`<g class="bar" id="pic-bar${i}" data-bar="${i}" ${none ? '' : `tabindex="0" role="checkbox" aria-checked="${!!L.open[i]}" aria-label="Leave the ${name.toLowerCase()} open"`}>
+        <rect x="6" y="${y - 21}" width="${PIC_CARD - 6}" height="42" rx="4" fill="${on ? '#e4ebf4' : '#fff'}" stroke="${c}"/>
+        <text x="14" y="${y - 5}" font-size="12.5" font-weight="600" fill="${none ? '#666' : '#222'}">${name}</text>`
+        + (none ? `<text x="14" y="${y + 13}" font-size="12" fill="#666">none</text>`
+          : `<rect x="14" y="${y + 2}" width="13" height="13" rx="2" fill="${L.open[i] ? '#0b5fc0' : '#fff'}" stroke="${L.open[i] ? '#0b5fc0' : '#555'}"/>${L.open[i] ? `<path d="M17 ${y + 8.5}l2.8 3l4.6 -5.6" fill="none" stroke="#fff" stroke-width="2"/>` : ''}<text x="33" y="${y + 13}" font-size="12" fill="#222">Leave open</text>`) + '</g>');
+    });
     L.px.forEach((y, i) => {
-      const yy = geo.y + y * s, on = drag ? drag.line === i : !!hover && hover.line === i, none = picTall(i) <= 0, c = on ? '#c2006b' : '#1a3d8f', d = `M184 ${p[i]}L${x0 - 6} ${yy}H${x1}`;
-      out.push(`<path d="${d}" fill="none" stroke="#fff" stroke-width="${on ? 5 : 3.5}" opacity=".75"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${on ? 2.6 : 1.6}" ${none ? 'stroke-dasharray="3 4"' : ''}/>
-        <g class="chip" id="pic-chip${i}" data-line="${i}" tabindex="0" role="slider" aria-label="${LAYOUT_PX[i].replace(/_/g, ' ')}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${H}" aria-valuenow="${y}">
-        <rect x="6" y="${p[i] - 15}" width="178" height="30" rx="4" fill="${on ? '#fbe3f0' : '#fff'}" stroke="${c}"/>
-        <text x="14" y="${p[i] + 4}" font-size="12" fill="#222">${PIC_BARS[i]}</text><text x="176" y="${p[i] + 4}" font-size="12" text-anchor="end" fill="${none ? '#666' : '#222'}" font-weight="600">${none ? 'none' : y}</text></g>`);
+      const yy = geo.y + y * s, on = drag ? drag.line === i : !!hover && hover.line === i, c = on ? '#c2006b' : '#1a3d8f', x = vw - PIC_GRIP, d = `M${geo.x} ${yy}H${right + 2}L${x} ${grips[i]}`;
+      out.push(`<path d="${d}" fill="none" stroke="#fff" stroke-width="${on ? 5 : 3.5}" opacity=".75"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${on ? 2.6 : 1.6}"/>
+        <g class="chip" id="pic-chip${i}" data-line="${i}" tabindex="0" role="slider" aria-label="${PIC_EDGES[i]}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${H}" aria-valuenow="${y}"><title>${PIC_EDGES[i]}</title>
+        <rect x="${x}" y="${grips[i] - 10}" width="${PIC_GRIP - 6}" height="20" rx="10" fill="${on ? '#fbe3f0' : '#fff'}" stroke="${c}"/>
+        <text x="${x + (PIC_GRIP - 6) / 2}" y="${grips[i] + 4}" font-size="12" text-anchor="middle" fill="#222" font-weight="600">↕ ${y}</text></g>`);
     });
   }
   svg.innerHTML = out.join('');
-  if (/^pic-chip/.test(focus || '')) { const e = document.getElementById(focus); if (e) e.focus({ preventScroll: true }); }
+  if (/^pic-(chip|bar)/.test(focus || '')) { const e = document.getElementById(focus); if (e) e.focus({ preventScroll: true }); }
   picPopup();
 }
 // The step's controls and what to do with them.
@@ -17126,11 +17184,10 @@ function picTools() {
   const count = (k, l) => `<span class="count">${l} <button type="button" data-f="${k}-" data-k="${k}" data-d="-1" aria-label="Fewer ${l.toLowerCase()}">−</button><b>${L[k]}</b><button type="button" data-f="${k}+" data-k="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></span>`;
   const see = `<label>See-through <input type="range" data-f="see" id="pic-see" min="0" max="100" value="${Math.round(100 - pic.see[mode] * 100)}"></label>`;
   const steps = `<span class="steps" role="group" aria-label="Steps">${PIC_STEPS.map((n, i) => `<button type="button" data-f="s${i}" data-step="${i + 1}" aria-pressed="${step === i + 1}">${i + 1}. ${n}</button>`).join('')}</span>`;
-  const bars = PIC_BARS.map((n, i) => picTall(i) > 12 ? `<label><input type="checkbox" data-f="b${i}" data-bar="${i}" ${L.open[i] ? 'checked' : ''}> ${n}</label>` : '').join('');
-  t.innerHTML = (mode === 'cells' ? `<label><input type="checkbox" data-f="nums" id="pic-nums" ${pic.numbers ? 'checked' : ''}> Cell numbers</label>` + see
-    : steps + (step === 1 ? (bars ? '<span>Leave open:</span>' + bars : '') + see : step === 2 ? count('rows', 'Rows') + count('cols', 'Columns') : see))
-    + '<span class="grow"></span>' + (mode === 'layout' ? '<button type="button" class="go" data-f="sug" id="pic-sug">Suggest a layout</button>' : '')
-    + '<button type="button" data-f="undo" id="pic-undo">Undo</button><button type="button" data-f="redo" id="pic-redo">Redo</button><button type="button" data-f="over" id="pic-over">Start over</button>';
+  t.innerHTML = (mode === 'layout' ? '<button type="button" class="go suggest" data-f="sug" id="pic-sug" title="Read the screenshot and fill in a starting layout, for you to check">Suggest a layout</button>' : '')
+    + (mode === 'cells' ? `<label><input type="checkbox" data-f="nums" id="pic-nums" ${pic.numbers ? 'checked' : ''}> Cell numbers</label>` + see
+    : steps + (step === 1 ? see : step === 2 ? count('rows', 'Rows') + count('cols', 'Columns') : see))
+    + '<span class="grow"></span><button type="button" data-f="undo" id="pic-undo">Undo</button><button type="button" data-f="redo" id="pic-redo">Redo</button><button type="button" data-f="over" id="pic-over">Start over</button>';
   if (keep) { const e = t.querySelector(`[data-f="${keep}"]`); if (e) e.focus({ preventScroll: true }); }
   document.getElementById('pic-undo').disabled = !histUndo.length;
   document.getElementById('pic-redo').disabled = !histRedo.length;
@@ -17140,7 +17197,7 @@ function picTools() {
   hint.innerHTML = said ? said.text : mode === 'cells'
     ? (pic.oddLists ? 'This design’s lists of cells hold something that can’t be shown here. Change them in the Customizer, under Grid Special Settings.'
       : 'Click a cell, or drag across several, then choose what to do with it. Shift-click adds a cell to the ones you’ve chosen.')
-    : ['Click <b>Suggest a layout</b> to start from what’s in the picture, or do it by hand: drag the lines onto the edges of the app’s bars, starting at the top. Leave a line where it is if your app doesn’t have that bar.',
+    : ['Click <b>Suggest a layout</b> to start from what’s in the picture, or do it by hand: drag the lines onto the edges of the app’s bars, starting at the top. Leave a line where it is if your app doesn’t have that bar. Then tick <b>Leave open</b> on the card of each bar that should have an opening.',
       'Set the rows and columns. Then drag the <b>red lines</b> onto the outside edges of the outer buttons, leaving out any that aren’t part of the grid. The <b>blue lines</b> should then run down the middle of the spaces between the buttons. If they don’t, check the count, or drag one.',
       'Drag the edge of any cell opening to size them all. For a button outside the grid, drag across it to give it an opening of its own, or click one to change or remove it.'][step - 1];
 }
@@ -17388,7 +17445,9 @@ function picPos(e) {
 function picHit(p) {
   const { L, W, H, step, geo } = pic, t = 8 / geo.s;
   if (step === 1) {
-    if (p.vx < 188) { const i = picChips().findIndex(y => Math.abs(y - p.vy) < 16); return i < 0 ? null : { line: i }; }
+    // A bar's card opens or closes it. The card of a bar the app doesn't have yet pulls out its line.
+    if (p.vx < PIC_CARD) { const i = picCards().findIndex(y => Math.abs(y - p.vy) < 22); return i < 0 ? null : picTall(i) > 0 ? { card: i } : { line: i }; }
+    if (p.vx > picEl('view').clientWidth - PIC_GRIP - 4) { const i = picGrips().findIndex(y => Math.abs(y - p.vy) < 12); return i < 0 ? null : { line: i }; }
     if (p.x < -20 || p.x > W + 20) return null;
     const near = L.px.map((y, i) => [i, Math.abs(y - p.y)]).filter(a => a[1] < t).sort((a, b) => a[1] - b[1]);
     if (!near.length) return null;
@@ -17432,6 +17491,7 @@ function picHit(p) {
 }
 function picCursor(h) {
   if (!h || h.fixed) return pic.zoom ? 'grab' : 'default';
+  if (h.card !== undefined) return 'pointer';
   if (h.add) return 'crosshair';
   if (h.box) {
     const k = h.box;
@@ -17492,6 +17552,7 @@ function picSetCount(k, v) {
     groups: was.groups.filter(q => q.every(inn)).map(q => ({ cells: q.map(no).sort((a, b) => a - b) })) };
   pic.sel = [];
 }
+function picOpen(i) { picChange(() => { pic.L.open[i] = !pic.L.open[i]; }); }
 function picDown(e) {
   if (e.button === 2) { zoomPan(pic, e, picEl('view')); return; }
   if (!pic || !pic.L || !pic.px || e.button || e.target.closest('#pic-pop') || !picEl('none').hidden) return;
@@ -17502,6 +17563,7 @@ function picDown(e) {
   if (pic.mode === 'layout') {
     const h = picHit(p);
     if (!h || h.fixed) { if (pic.pick >= 0) { pic.pick = -1; picDraw(); } zoomPan(pic, e, view); return; }
+    if (h.card !== undefined) { picOpen(h.card); return; }
     pic.drag = { ...h, ...start, b0: { ...picOuter() }, g0: picGrid(), px: pic.L.px.slice() };
     if (h.shape !== undefined) pic.drag.e0 = { ...pic.L.shapes[h.shape] };
     pic.pick = -1;
@@ -17542,7 +17604,7 @@ function picMove(e) {
     const q = picCatch(pic.rowEdge, H, drag.px[drag.line] + dy, e, Math.abs(dy));
     picMoveLine(drag.line, q.v, drag.px);
     picDraw();
-    picMagnify(p, p.vx < 188 ? W / 2 - 140 : p.x, L.px[drag.line], false, true, `${PIC_BARS[drag.line]}: ${L.px[drag.line]}`, q.on);
+    picMagnify(p, p.vx < PIC_CARD || p.vx > view.clientWidth - PIC_GRIP - 4 ? W / 2 - 140 : p.x, L.px[drag.line], false, true, `${PIC_EDGES[drag.line]}: ${L.px[drag.line]}`, q.on);
     return;
   }
   if (drag.add && drag.shape === undefined) {
@@ -17730,7 +17792,6 @@ picEl('tools').addEventListener('input', e => {
   if (!pic || !pic.L) return;
   if (e.target.id === 'pic-see') { pic.see[pic.mode] = 1 - e.target.value / 100; picDraw(); }
   else if (e.target.id === 'pic-nums') { pic.numbers = e.target.checked; picDraw(); }
-  else if (e.target.dataset.bar) picChange(() => { pic.L.open[+e.target.dataset.bar] = e.target.checked; });
 });
 picEl('pop').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) picAct(b.dataset.act); });
 picEl('view').addEventListener('pointerdown', picDown);
@@ -17746,6 +17807,8 @@ document.getElementById('pic').addEventListener('keydown', e => {
   if (!pic || !pic.L || !pic.px) return;
   if (e.key === 'Escape') { if (pic.drag) picCancelDrag(); else { pic.sel = []; pic.pick = -1; picDraw(); } return; }
   if (e.key === 'Delete' && pic.mode === 'layout' && pic.pick >= 0) { e.preventDefault(); picDrop(); return; }
+  const bar = e.target.closest && e.target.closest('.bar[role=checkbox]');
+  if (bar && (e.key === ' ' || e.key === 'Enter') && !pic.drag) { e.preventDefault(); picOpen(+bar.dataset.bar); return; }
   const arrow = /^Arrow(Up|Down|Left|Right)$/.exec(e.key), chip = e.target.closest && e.target.closest('.chip');
   if (!arrow || pic.drag) return;
   if (chip && /Up|Down/.test(arrow[1])) {
@@ -18167,7 +18230,8 @@ function phoEdges() {
 // Suggest: the sides that can be told are moved out to the case, and the others stay put.
 function phoFindBox() {
   const { found, miss } = phoEdges(), at = { L: -found.L, R: pho.sw + found.R, T: -found.T, B: pho.sh + found.B };
-  for (const s of 'LRTB') if (!miss.includes(s)) pho.box[s] = at[s];
+  const box = { ...pho.box };
+  for (const s of 'LRTB') if (!miss.includes(s)) { const notches = pho.notches && JSON.parse(JSON.stringify(pho.notches)); pho.box[s] = at[s]; phoKeepCutOuts(s, box, notches); }
   if (miss.length < 4) pho.set = true;
   pho.byHand.box = false; pho.pick = null;
   if (!pho.byHand.radius) pho.radius = null;
@@ -18181,7 +18245,8 @@ function phoIsCase(c, base, past, share) {
   return k >= share && Math.sqrt(Math.max(0, d.reduce((s, v) => s + v * v, 0) / n - k * k)) < .35;
 }
 // Each corner's roundness, from rays that leave a spot inside it; the middle of those that
-// really are round. In true mm, or null.
+// really are round. In true mm, or null. It comes out about 1 mm too small on real cases, so 1 mm
+// is added (Ken, 30 Dec 2026).
 function phoFindRadius() {
   const b = pho.box, e = pho.edge, got = [];
   if (!e) return null;
@@ -18204,7 +18269,7 @@ function phoFindRadius() {
     }
     if (Math.sqrt(best.m) < 1) got.push(best.R);
   }
-  return got.length ? got.reduce((s, r) => s + r, 0) / got.length * (1 - phoLift()) : null;
+  return got.length ? got.reduce((s, r) => s + r, 0) / got.length * (1 - phoLift()) + 1 : null;
 }
 // A cut-out: `a0`-`a1` along the side where it leaves the opening, `b0`-`b1` at its far end, `d` deep.
 function phoFindNotches() {
@@ -18383,7 +18448,8 @@ function phoWrite() {
     captureHiddenValues(Object.assign(v, set));
     updateDirty();
     commitHistory();
-    picLight(names);
+    picLight(names, !pho.lit);
+    pho.lit = true;
     doRender();
   }
   if (bad.length && res.notches.length && !pho.badTold) { pho.badTold = true; phoSay(`<b>The tabs and notches can’t be added yet.</b> ${bad.map(n => n.replace(/_/g, ' ')).join(' and ')} can’t be read: check what is typed there.`); }
@@ -18394,8 +18460,8 @@ function phoWrite() {
 // back. The Customizer's own Undo list does its half; anything typed there meanwhile is on top
 // of that list, and is undone first.
 function phoSnap() {
-  const { photo, flat, edge, sw, sh, at, set, radius, from, inches, hard, noted, step } = pho, copy = x => x && JSON.parse(JSON.stringify(x));
-  return { photo, flat, edge, sw, sh, at, set, radius, from, inches, hard, noted, step, ...copy({ corners: pho.corners, box: pho.box, notches: pho.notches, byHand: pho.byHand, even: pho.even, shut: pho.shut }) };
+  const { photo, flat, edge, sw, sh, at, set, radius, from, inches, hard, step } = pho, copy = x => x && JSON.parse(JSON.stringify(x));
+  return { photo, flat, edge, sw, sh, at, set, radius, from, inches, hard, step, ...copy({ corners: pho.corners, box: pho.box, notches: pho.notches, byHand: pho.byHand, even: pho.even, shut: pho.shut }) };
 }
 function phoSame(a, b) { const k = o => JSON.stringify([o.corners, o.box, o.set, o.radius, o.notches, o.even, o.from, o.hard]); return a.photo === b.photo && k(a) === k(b); }
 function phoRebase() { if (pho) { pho.past = [{ st: phoSnap(), wrote: false, depth: histUndo.length }]; pho.future = []; } }
@@ -18510,11 +18576,31 @@ async function openPhoto() {
   if (pho && pho.project !== project) pho = null;
   // Undo may have been used while this was closed.
   if (pho && pho.past && histUndo.length !== pho.past[pho.past.length - 1].depth) phoRebase();
+  phoWas = { values: currentFormValues(), pho, st: pho && phoSnap() };
+  if (pho) pho.lit = false;
   document.getElementById('pho').hidden = false;
   document.getElementById('photo-btn').classList.add('active');
   phoEl('loupe').hidden = phoEl('pop').hidden = true;
   phoSync();
   phoEl('done').focus({ preventScroll: true });
+}
+// Cancel: the settings, and what is known about the photo, as they were when it was opened. It
+// is one Undo step, so even this can be taken back. Another design chosen meanwhile, or another
+// file of them, starts afresh: Cancel never puts one design's settings into another.
+var phoWas = null;
+function phoCancel() {
+  const was = phoWas;
+  clearTimeout(phoKeyTimer); phoKeyTimer = 0;
+  if (pho) pho.drag = null;
+  if (was && project) {
+    applyValuesToForm(was.values);
+    captureHiddenValues(was.values);
+    updateDirty();
+    commitHistory();
+    pho = was.pho;
+    if (pho) { Object.assign(pho, was.st, { pick: null, hover: null, drag: null }); phoRebase(); }
+  }
+  closePhoto();
 }
 function closePhoto(forget = false) {
   if (phoKeyTimer) { if (forget || !pho) clearTimeout(phoKeyTimer); else phoCommit(); phoKeyTimer = 0; }
@@ -18576,7 +18662,7 @@ function phoTools() {
   const button = (f, label, title = '', more = '') => `<button type="button" data-f="${f}" data-do="${f}" ${title ? `title="${title}"` : ''} ${more}>${label}</button>`;
   t.innerHTML = `<b class="where">${PHO_STEPS[s]}</b>`
     + (s === 1 ? button('turn', 'Turn the photo') + button('find', 'Find the screen')
-      : s === 2 ? button('box', 'Suggest', 'Move the sides to where the case seems to begin, for you to check')
+      : s === 2 ? button('box', 'Suggest the case opening', 'Move the sides to where the case seems to begin, for you to check', 'class="go suggest"')
         + `<label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label>`
         + button('upend', 'Turn the photo', 'Turn the photo the other way up') + button('fix', 'Fix the screen…', 'Mark the corners of the screen yourself, if the rectangle didn’t start on its edges')
       : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span>` + button('test', 'Save a case opening test…', 'A thin frame to print and try in the case'))
@@ -18592,21 +18678,22 @@ function phoTools() {
 // how to do this step. A step's instructions can be turned off; the rest always come.
 var PHO_TIPS = {
   1: ['Mark the screen', 'Drag each <b>red dot</b> to a corner of the tablet’s screen, so that the red lines lie along its sides. The screen’s own corners are rounded, so a dot goes just outside the curve. Then choose <b>Next</b>.'],
-  2: ['Mark the case opening', 'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.</p><p>Or choose <b>Suggest</b>, then check all four sides. Roll the mouse wheel to zoom in. When it looks right, choose <b>Next</b>.</p><p>The Customizer is filled in as you go.'],
-  3: ['Tabs and notches', 'If the case has a <b>cut-out</b>, for a camera or a home button, click it and choose what the keyguard has there:</p><p><b>Tab</b>: part of the keyguard fills the cut-out.<br><b>Notch</b>: the keyguard’s edge is cut back, so a camera or light sensor can see out.<br><b>Neither</b>: the keyguard’s edge stays straight.</p><p>Drag its lines or its white dots to change it. Click a dot to curve that corner. Both sides change together unless you untick <b>Mirror changes</b>. If a cut-out isn’t marked, drag across it, from the yellow line outward.</p><p>Then <b>Save a case opening test</b>, print it, and try it in the case before you print the whole keyguard.'],
+  2: ['Mark the case opening', 'The <b>yellow rectangle</b> starts on the edges of the screen. Slide each side out to the edge of the case opening, where you stop seeing the tablet and start seeing the case. Leave out any cut-outs.</p><p>The quickest way is to choose <b>Suggest the case opening</b>, then check all four sides. Roll the mouse wheel to zoom in. When it looks right, choose <b>Next</b>.</p><p>The Customizer is filled in as you go.'],
+  3: ['Tabs and notches', 'If the case has a <b>cut-out</b>, for a camera or a home button, click it and choose what the keyguard has there:</p><p><b>Tab</b>: part of the keyguard fills the cut-out.<br><b>Notch</b>: the keyguard’s edge is cut back, so a camera or light sensor can see out.<br><b>Neither</b>: the keyguard’s edge stays straight.</p><p>Drag its lines or its white dots to change it. Click a dot to curve that corner. Both sides change together unless you untick <b>Mirror changes</b>. If a cut-out isn’t marked, drag across it, starting just outside the yellow line.</p><p>You can still slide the sides of the yellow rectangle here.</p><p>Then <b>Save a case opening test</b>, print it, and try it in the case before you print the whole keyguard.'],
 };
 // How far the picture was from the tablet's shape. A store may have squeezed it to fit its page.
 // Laying the photo flat stretches it back, but the wrong type of tablet looks just the same.
 function phoOdd() {
   const shape = phoShape(pho.corners), odd = Math.max(shape, 1 / shape) - 1;
-  return odd > .03 ? `The screen in this picture is ${Math.round(odd * 100)}% too ${shape > 1 ? 'wide' : 'tall'} for the ${tsEsc(allParamValues().type_of_tablet)}, so the picture has been stretched to fit. If that isn’t the right tablet, change it in the Customizer.` : '';
+  return odd > .03 ? `The screen in this picture is ${Math.round(odd * 100)}% too ${shape > 1 ? 'wide' : 'tall'} for the ${tsEsc(allParamValues().type_of_tablet)}, so the picture has been stretched to fit. <b>If that isn’t the right tablet, change it in the Customizer before you go on.</b> Everything is measured from its screen.` : '';
 }
 function phoCardNow() {
   const said = phoMsg || (pho && pho.said);
   if (said) return { is: 'said', text: said.text, ok: !said.busy };
   if (!pho || phoFault() || pho.drag) return null;
-  if (pho.step === 2 && !pho.focal && !pho.from) return { is: 'from', title: 'Where did this picture come from?', text: phoOdd(), ask: [['photo', 'A photo taken from about a foot away'], ['store', 'A store’s website']] };
+  // First of all, as every measurement hangs on the right tablet.
   if (pho.step === 2 && !pho.noted && phoOdd()) return { is: 'odd', title: 'The picture was stretched', text: phoOdd(), ok: true };
+  if (pho.step === 2 && !pho.focal && !pho.from) return { is: 'from', title: 'Where did this picture come from?', ask: [['photo', 'A photo taken from about a foot away'], ['store', 'A store’s website']] };
   if (pho.step === 3) {
     const res = phoResult();
     for (const [way, off, state, near, total, a, b] of [['x', res.offX, res.askX, (res.W - pho.sw) / 2 + res.offX, res.W - pho.sw, 'left', 'right'], ['y', res.offY, res.askY, (res.H - pho.sh) / 2 + res.offY, res.H - pho.sh, 'bottom', 'top']]) {
@@ -18616,20 +18703,21 @@ function phoCardNow() {
     }
   }
   const off = (settings.photoTipsOff || []).includes(pho.step);
-  if (pho.help || (!off && !pho.seen[pho.step])) return { is: 'tip', title: PHO_TIPS[pho.step][0], text: PHO_TIPS[pho.step][1], ok: true, tip: true, off };
+  if (pho.help || (!off && !pho.seen[pho.step])) return { is: 'tip', title: PHO_TIPS[pho.step][0], text: PHO_TIPS[pho.step][1], ok: true, tip: true, off, suggest: pho.step === 2 && !pho.set };
   return null;
 }
 var phoCardHtml = '';
 function phoCard() {
   const c = phoCardNow(), html = !c ? '' : (c.title ? `<h3 id="pho-card-title">${c.title}</h3>` : '') + (c.text ? `<p>${c.text}</p>` : '')
     + (c.tip ? `<label><input type="checkbox" id="pho-tip-off" ${c.off ? 'checked' : ''}> Don’t show this again</label>` : '')
-    + `<div class="row">${(c.ask || []).map(([v, label]) => `<button type="button" data-q="${c.is}" data-v="${v}">${label}</button>`).join('')}${c.ok ? '<button type="button" class="go" data-ok>OK</button>' : ''}</div>`;
+    + `<div class="row">${(c.ask || []).map(([v, label]) => `<button type="button" data-q="${c.is}" data-v="${v}">${label}</button>`).join('')}${c.suggest ? '<button type="button" data-ok>I’ll slide the sides myself</button><button type="button" class="go suggest" data-ok data-suggest>Suggest the case opening</button>' : c.ok ? '<button type="button" class="go" data-ok>OK</button>' : ''}</div>`;
   for (const id of ['tools', 'view', 'none']) phoEl(id).inert = !!c;
   if (html === phoCardHtml) return;
   phoCardHtml = html;
   phoEl('card').innerHTML = html;
+  phoEl('card').classList.toggle('alert', !!c && c.is === 'odd');
   phoEl('cover').hidden = !c;
-  if (c) (phoEl('card').querySelector('[data-ok]') || phoEl('card')).focus({ preventScroll: true });
+  if (c) (phoEl('card').querySelector('.go[data-ok]') || phoEl('card')).focus({ preventScroll: true });
   else if (pho) phoEl('view').focus({ preventScroll: true });
 }
 function phoCardOk() {
@@ -18645,7 +18733,7 @@ function phoCardOk() {
   phoTools(); phoDraw();
 }
 function phoAnswer(name, say) {
-  if (name === 'from') { pho.from = say; pho.noted = true; pho.inches = say === 'store' ? 60 : 12; if (pho.flat) phoCamera(); }
+  if (name === 'from') { pho.from = say; pho.inches = say === 'store' ? 60 : 12; if (pho.flat) phoCamera(); }
   else { const r = phoResult(); pho.even[name] = { say, off: name === 'x' ? r.offX : r.offY }; }
   phoCommit();
   phoTools(); phoDraw();
@@ -18694,6 +18782,7 @@ function phoDraw() {
     } else {
       const res = phoResult(), r = Math.min(res.R / (1 - phoLift()) * PHO_SCALE * s, (br[1] - tl[1]) / 2);
       for (const [c, w] of [['#000', 4], [Y, 2]]) out.push(`<rect x="${tl[0]}" y="${tl[1]}" width="${br[0] - tl[0]}" height="${br[1] - tl[1]}" rx="${r}" fill="none" stroke="${c}" stroke-width="${w}" ${c === '#000' ? 'opacity=".55"' : ''}/>`);
+      if (lit('L') || lit('R') || lit('T') || lit('B')) for (const [k, p, q] of [['L', tl, [tl[0], br[1]]], ['R', [br[0], tl[1]], br], ['T', tl, [br[0], tl[1]]], ['B', [tl[0], br[1]], br]]) if (lit(k)) line(p, q, Y, 4);
       pho.notches.forEach((n, i) => {
         // Only what the keyguard will have there is drawn; with neither, the cut-out is dashed.
         const p = phoNotchPts(n).map(q => phoFlatPt(...q)), on = pho.pick === i, at = phoNotchAt(n), z = phoShapeOf(n), lv = phoLevels(z.q.a0, z.q.b0, z.q.b1, z.q.a1, z.d, phoCurves(n).map(r => r / (1 - phoLift()))), path = 'M' + [...lv.map(([y, l]) => [l, y]), ...lv.slice().reverse().map(([y, , r]) => [r, y])].map(([x, y]) => phoFlatPt(...at(x, z.s * y)).join()).join('L') + 'Z', [fill, much, color, name] = { tab: ['#14b8a6', .6, '#2dd4bf', 'Tab'], notch: ['#fff', .3, '#fff', 'Notch'], '': ['#fff', .05, Y, 'Cut-out'] }[n.kind];
@@ -18754,11 +18843,14 @@ function phoHit(p) {
     const off = { l: line(at[0], at[1]), d: line(at[1], at[2]), r: line(at[2], at[3]) }, k = Object.keys(off).sort((x, y) => off[x] - off[y])[0];
     if (off[k] <= 7) return { key: pho.pick, end: k };
   }
+  // A side of the opening itself slides here too; a new cut-out starts just outside it (below).
+  const inside = p.vx > tl[0] - 6 && p.vx < br[0] + 6 && p.vy > tl[1] - 6 && p.vy < br[1] + 6, edge = Object.keys(off).sort((x, y) => off[x] - off[y])[0];
   const i = pho.notches.findIndex(n => {
     const q = phoNotchPts(n).map(z => phoFlatPt(...z)), x = q.map(z => z[0]), y = q.map(z => z[1]);
     return p.vx > Math.min(...x) - 4 && p.vx < Math.max(...x) + 4 && p.vy > Math.min(...y) - 4 && p.vy < Math.max(...y) + 4;
   });
   if (i >= 0) return { key: i };
+  if (inside && off[edge] <= 6) return { key: edge };
   // Beside the opening, a drag draws a new cut-out on the nearest side.
   const out = { L: b.L - p.u, R: p.u - b.R, T: b.T - p.v, B: p.v - b.B }, k = Object.keys(out).sort((x, y) => out[y] - out[x])[0];
   return out[k] > -2 && out[k] < 16 ? { key: null, side: k } : null;
@@ -18769,7 +18861,7 @@ function phoDown(e) {
   const p = phoPos(e), h = phoHit(p);
   phoEl('view').focus({ preventScroll: true });
   if (!h) { pho.pick = null; phoDraw(); zoomPan(pho, e, phoEl('view')); return; }
-  if (h.key !== null && pho.step === 3) h.deep = phoShapeOf(pho.notches[h.key]).d;
+  if (typeof h.key === 'number' && pho.step === 3) h.deep = phoShapeOf(pho.notches[h.key]).d;
   pho.pick = h.key;
   pho.dot = pho.step === 3 && typeof h.end === 'number' ? { key: h.key, i: h.end } : null;
   pho.drag = { ...h, from: p, moved: false, was: JSON.parse(JSON.stringify([pho.corners, pho.box, pho.notches])) };
@@ -18781,8 +18873,8 @@ function phoMove(e) {
   if (!pho || !pho.geo) return;
   const p = phoPos(e), d = pho.drag;
   if (!d) {
-    const h = phoHit(p), k = h && h.key !== null ? h.key : null, side = h && (h.side || h.key);
-    phoEl('view').style.cursor = !h ? pho.zoom ? 'grab' : 'default' : pho.step === 1 ? 'move' : pho.step === 3 ? h.side ? 'crosshair' : typeof h.end === 'string' ? (h.end === 'd') === /[LR]/.test(pho.notches[h.key].side) ? 'ew-resize' : 'ns-resize' : h.end !== undefined ? 'move' : 'pointer' : side === 'L' || side === 'R' ? 'ew-resize' : 'ns-resize';
+    const h = phoHit(p), k = h && h.key !== null ? h.key : null, side = h && (h.side || h.key), slides = typeof k === 'string';
+    phoEl('view').style.cursor = !h ? pho.zoom ? 'grab' : 'default' : pho.step === 1 ? 'move' : pho.step === 3 && !slides ? h.side ? 'crosshair' : typeof h.end === 'string' ? (h.end === 'd') === /[LR]/.test(pho.notches[h.key].side) ? 'ew-resize' : 'ns-resize' : h.end !== undefined ? 'move' : 'pointer' : side === 'L' || side === 'R' ? 'ew-resize' : 'ns-resize';
     if (k !== pho.hover) { pho.hover = k; phoDraw(); }
     return;
   }
@@ -18793,9 +18885,10 @@ function phoMove(e) {
     const at = [corners[d.key][0] + p.x - d.from.x, corners[d.key][1] + p.y - d.from.y].map((v, i) => Math.max(0, Math.min(i ? pho.photo.h : pho.photo.w, v)));
     pho.corners[d.key] = at;
     phoMagnify(p, at[0], at[1], null, null, '');
-  } else if (pho.step === 2) {
+  } else if (typeof d.key === 'string') {
     const down = d.key === 'L' || d.key === 'R', lim = { L: [-PHO_RIM, 0], R: [pho.sw, pho.sw + PHO_RIM], T: [-PHO_RIM, 0], B: [pho.sh, pho.sh + PHO_RIM] }[d.key];
     pho.box[d.key] = Math.max(lim[0], Math.min(lim[1], box[d.key] + (down ? p.u - d.from.u : p.v - d.from.v)));
+    phoKeepCutOuts(d.key, box, notches);
     const at = z => (z + PHO_RIM) * PHO_SCALE, res = phoResult();
     phoMagnify(p, down ? at(pho.box[d.key]) : p.x, down ? p.y : at(pho.box[d.key]), null, !down, `Opening ${res.W} × ${res.H} mm`);
   } else {
@@ -18847,11 +18940,18 @@ function phoUp() {
   phoTools();
   phoDraw();
 }
+// The cut-outs she has shaped stay where they are on the case when a side of the opening moves:
+// their far ends keep their place, so they get deeper or shallower.
+function phoKeepCutOuts(side, box, notches) {
+  if (!pho.byHand.notches || !pho.notches || !notches) return;
+  const by = (side === 'L' || side === 'T' ? -1 : 1) * (pho.box[side] - box[side]);        // how far out it went
+  pho.notches.forEach((n, i) => { if (n.side === side) n.d = Math.max(1, Math.min(25, notches[i].d - by)); });
+}
 // What the user has set by hand is never suggested over; what follows from it is suggested again.
 function phoChanged() {
   pho.said = null;
   if (pho.step === 1) { pho.byHand.corners = true; phoForget(); }
-  else if (pho.step === 2) { pho.byHand.box = pho.set = true; if (!pho.byHand.radius) pho.radius = null; if (!pho.byHand.notches) pho.notches = null; }
+  else if (pho.step === 2 || typeof pho.pick === 'string') { pho.byHand.box = pho.set = true; if (!pho.byHand.radius) pho.radius = null; if (!pho.byHand.notches) pho.notches = null; if (pho.step === 3) phoLook(); }
   else pho.byHand.notches = true;
 }
 function phoCancelDrag() {
@@ -18883,13 +18983,13 @@ function phoKey(e) {
   if (!pho || !pho.geo) return;
   if (e.key === 'Escape') { if (pho.drag) phoCancelDrag(); else { pho.pick = null; phoDraw(); } return; }
   if (e.target !== phoEl('view') || pho.pick === null || pho.drag) return;
-  if (e.key === 'Delete' && pho.step === 3) { e.preventDefault(); phoAct(''); return; }
+  if (e.key === 'Delete' && typeof pho.pick === 'number' && pho.step === 3) { e.preventDefault(); phoAct(''); return; }
   const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (!by) return;
   e.preventDefault();
   const k = pho.pick, mm = e.shiftKey ? 1 : .1, down = s => s === 'L' || s === 'R';
   if (pho.step === 1) pho.corners[k] = pho.corners[k].map((z, i) => z + by[i] * mm * 5);
-  else if (pho.step === 2) pho.box[k] += by[down(k) ? 0 : 1] * mm;
+  else if (typeof k === 'string') { const box = { ...pho.box }, notches = JSON.parse(JSON.stringify(pho.notches)); pho.box[k] += by[down(k) ? 0 : 1] * mm; phoKeepCutOuts(k, box, notches); }
   else {                                                     // along the side, or deeper and shallower
     const it = pho.notches[k], { q: n, s, d } = phoShapeOf(it), along = by[down(it.side) ? 1 : 0] * mm, deep = by[down(it.side) ? 0 : 1] * mm * (it.side === 'L' || it.side === 'T' ? -s : s);
     for (const z of ['a0', 'a1', 'b0', 'b1']) n[z] += along;
@@ -18914,6 +19014,7 @@ function phoAct(kind) {
 
 document.getElementById('photo-btn').addEventListener('click', () => { if (phoOpen) closePhoto(); else openPhoto(); });
 phoEl('done').addEventListener('click', () => closePhoto());
+phoEl('cancel').addEventListener('click', phoCancel);
 for (const id of ['first', 'other']) phoEl(id).addEventListener('click', () => { phoEl('file').value = ''; phoEl('file').click(); });
 phoEl('file').addEventListener('change', e => phoTake(e.target.files[0]));
 document.getElementById('pho').addEventListener('dragover', e => e.preventDefault());
@@ -18939,7 +19040,10 @@ phoEl('tools').addEventListener('click', e => {
 phoEl('cover').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.q) phoAnswer(b.dataset.q, b.dataset.v); else phoCardOk();
+  if (b.dataset.q) { phoAnswer(b.dataset.q, b.dataset.v); return; }
+  const suggest = 'suggest' in b.dataset;
+  phoCardOk();
+  if (suggest) { phoFindBox(); phoCommit(); phoTools(); phoDraw(); }
 });
 phoEl('tools').addEventListener('change', e => {
   if (!pho || e.target.id !== 'pho-hard') return;

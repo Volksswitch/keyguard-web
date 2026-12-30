@@ -137,7 +137,7 @@ await sleep(300);
 // draw-case-photo.py, so that nobody's own picture is published.
 if (want('um-photo.png')) {
   const PHOTO = path.join(HERE, '..', '..', 'Documents', 'video-pictures', 'tablet-in-case.jpg');
-  const ok = async () => { const b = page.locator('#pho-card [data-ok]'); await sleep(400); if (await b.count()) await b.click(); await sleep(400); };
+  const ok = async () => { const b = page.locator('#pho-card [data-ok]').first(); await sleep(400); if (await b.count()) await b.click(); await sleep(400); };
   await page.click('#photo-btn');
   await page.setInputFiles('#pho-file', PHOTO);
   await page.click('#pho-card [data-v="photo"]');

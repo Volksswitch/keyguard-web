@@ -40,10 +40,12 @@ export default {
   id: '2.7-case-from-a-photo',
   project: { dir: 'Documents/video-samples/case', preset: 'design default values' },
   trouble: [
+    "If a message with a red border says the picture was stretched, check your type of tablet in the Customizer before " +
+    "you go on. A wrong tablet makes every measurement wrong.",
     "If you don't see the camera button, set the skill level to Intermediate.",
     "If the rectangle doesn't start on the edges of the screen, click Fix the screen, and drag the red dots to the " +
     "screen's corners.",
-    "If a cut-out isn't marked, drag across it, from the yellow line outward.",
+    "If a cut-out isn't marked, drag across it, starting just outside the yellow line.",
   ],
   steps: [
     { before: all(closeSections(), openSection('Tablet Case'), view('fit')), highlight: '#photo-btn',
@@ -64,14 +66,15 @@ export default {
     { before: click('#pho-card [data-v="photo"]'), highlight: '#pho-card',
       say: "At each step, a pop-up tells you what to do. Once you know the way, you can turn it off." },
     { before: ok, ringBox: rectangle,
-      page: "Slide each side of the yellow rectangle out to the edge of the case opening. Or click Suggest, and check them.",
       say: "The app knows the size of your tablet's screen, so the screen is its ruler. The yellow rectangle starts on " +
            "the edges of the screen. Slide each side out to the edge of the case opening, where the case begins." },
+    { highlight: tool('box'),
+      say: "The quickest way is to click Suggest the case opening, and the app moves the sides for you." },
     { before: click(tool('box')), ringBox: rectangle,
-      say: "Or click Suggest, and the app moves the sides for you. Check all four. Roll the mouse wheel to zoom in on " +
-           "what you point at." },
+      say: "Check all four. Roll the mouse wheel to zoom in on what you point at. If a side isn't right, slide it." },
     { ringBox: around(row('height_of_opening_in_case'), row('width_of_opening_in_case')),
-      say: "The Customizer is filled in as you go. Here, the opening is 163 millimeters high, and 239 wide." },
+      page: "Click Suggest the case opening, and check all four sides, or slide them yourself. The settings that change turn blue.",
+      say: "The Customizer is filled in as you go, and the settings your last change touched are marked in blue. Here, the opening is 163 millimeters high, and 239 wide." },
     { before: all(click(tool('next')), ok), ringBox: around('#pho-tools [data-f="r-"]', '#pho-tools [data-f="r+"]'),
       say: "Click Next. The app suggests how round the corners are, and marks any cut-outs in the case, for a camera or " +
            "a home button." },
@@ -84,7 +87,7 @@ export default {
       say: "Before you print the whole keyguard, save a case opening test. It's a thin frame that prints quickly. If it " +
            "drops into the case without bending, and leaves no gap, the size is right." },
     { before: async (page) => { await page.click('#pho-done'); await sleep(500); await settled(page, 2500); }, highlight: '#viewport',
-      page: "Click Done, and save the design as a preset.",
-      say: "Click Done to see the keyguard in 3D, and save the design as a preset. {next}" },
+      page: "Click Done, and save the design as a preset. Cancel puts the settings back as they were.",
+      say: "If you change your mind, Cancel puts every setting back as it was. Otherwise, click Done to see the keyguard in 3D, and save the design as a preset. {next}" },
   ],
 };
