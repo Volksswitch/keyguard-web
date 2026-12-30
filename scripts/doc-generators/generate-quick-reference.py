@@ -36,7 +36,7 @@ d.n("**Open a project folder.** Click **Open Project…**, choose a folder and a
 d.n("**Set up the design.** Set **Skill level** to Intermediate, and fill in Tablet and "
     "Tablet Case; the camera button measures the case from a photo. Click **Design on the "
     "picture**, then **Suggest a layout**, and correct it on your screenshot. **Change "
-    "cells** covers, merges or ridges cells. Or type the numbers in App Layout, Bar Info and "
+    "Cells** covers, merges or ridges cells. Or type the numbers in App Layout, Bar Info and "
     "Grid Info.")
 d.n("**Check it.** In Special Actions and Settings, set **include screenshot** to *yes*, then "
     "click the **Top** view button. Each opening should sit over its button.")

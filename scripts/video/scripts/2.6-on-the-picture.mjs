@@ -1,8 +1,8 @@
 // How-to video 2.6: Design on the picture (release 149), on the manual sample's TouchChat
 // WordPower 42 screenshot. It starts from the design default values, whose tablet is the
 // sample's iPad 9th generation, so the 3 by 4 grid it opens on is plainly not this app's.
-// Suggest a layout finds 6 rows by 7 columns; the three steps then show how to check and
-// change each part, and Change cells covers one cell and merges two.
+// Suggest a layout finds 6 rows by 7 columns; the steps then show how to check and
+// change each part, and Change Cells covers one cell and merges two.
 //
 // Nothing here is a typed position on the screen: `spot` turns a point on the screenshot, in
 // its own pixels, into a place in the window from the drawing the app itself made.
@@ -65,7 +65,7 @@ export default {
         await sleep(400);
       }, highlight: '#pic-hint',
       say: "Here, it found six rows and seven columns. It's a starting point, so check it against the " +
-           "picture. There are three steps for changing it." },
+           "picture. Four steps let you change it." },
     { before: openSection('App Layout in px'), ringBox: around(row('bottom_of_status_bar'), row('bottom_of_upper_command_bar')),
       page: "Click Suggest a layout, and check it against the picture. The settings it changed turn blue in the Customizer.",
       say: "Look at the Customizer, too. The settings you just changed are marked in blue, so you can see where your work " +
@@ -78,6 +78,9 @@ export default {
       say: "Each bar has a card, with its name. Tick Leave open on the bars that should have an opening. Here, the message " +
            "bar stays open, so it can be tapped, and the command bar is closed. If your app doesn't have a bar, its card " +
            "says none." },
+    { before: step(1), highlight: '#pic-nav',
+      say: "The first time, click Next to go through the steps in order. When you come back to change something, click the " +
+           "name of its step." },
     { before: step(2), ringBox: onPicture(-45, 135, 2205, 1665),
       page: "In Rows and Columns, put the red lines on the outside edges of the outer buttons.",
       say: "In Rows and Columns, set how many there are. The red lines belong on the outside edges of the outer " +
@@ -86,9 +89,9 @@ export default {
       page: "In Cell Openings, drag the edge of one opening to size them all.",
       say: "In Cell Openings, drag the edge of one opening, and they all change together. For a button outside " +
            "the grid, drag across it, to give it an opening of its own." },
-    { before: all(click('#pic-tabs [data-mode="cells"]'), dragOn([770, 1500], [1080, 1500])), highlight: '#pic-pop',
-      page: "In Change cells, click a cell or drag across several. Cover, merge or add a ridge. Then click Done.",
-      say: "To change single cells, click Change cells. Click a cell, or drag across several, and choose to cover " +
+    { before: all(step(4), dragOn([770, 1500], [1080, 1500])), highlight: '#pic-pop',
+      page: "In Change Cells, click a cell or drag across several. Cover, merge or add a ridge. Then click Done.",
+      say: "To change single cells, use Change Cells. Click a cell, or drag across several, and choose to cover " +
            "them, merge them into one opening, or put a ridge around them." },
     { before: click('#pic-pop [data-act="merge"]'), ringBox: around('#pic-undo', '#pic-over'),
       say: "Undo takes back one step at a time, and Start over clears what you've set." },

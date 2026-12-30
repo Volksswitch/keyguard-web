@@ -75,9 +75,9 @@ export default {
     { ringBox: around(row('height_of_opening_in_case'), row('width_of_opening_in_case')),
       page: "Click Suggest the case opening, and check all four sides, or slide them yourself. The settings that change turn blue.",
       say: "The Customizer is filled in as you go, and the settings your last change touched are marked in blue. Here, the opening is 163 millimeters high, and 239 wide." },
-    { before: all(click(tool('next')), ok), ringBox: around('#pho-tools [data-f="r-"]', '#pho-tools [data-f="r+"]'),
+    { before: all(click('#pho-nav [data-go="next"]'), ok), ringBox: around('#pho-tools [data-f="r-"]', '#pho-tools [data-f="r+"]'),
       say: "Click Next. The app suggests how round the corners are, and marks any cut-outs in the case, for a camera or " +
-           "a home button." },
+           "a home button. To go back and change something later, click the name of its step." },
     { before: all(chooseHomeCutOut, click('#pho-pop [data-act="tab"]')), highlight: '#pho-pop',
       page: "Click Next. For each cut-out, choose Tab, Notch or Neither.",
       say: "Click a cut-out, and choose. A tab fills it with part of the keyguard. A notch cuts the keyguard back, so a " +

@@ -315,7 +315,7 @@ folder and no settings — expect to open the project again.
 - **Design on the picture (Ken, 28 Dec 2026, release 149)** is the `pic…` code: the screenshot
   with the keyguard drawn over it, covering the 3D view and Console. **Hidden from Beginners, like
   Custom Shapes (Ken's decision, 28 Dec 2026).** Steps are named Bars, Rows
-  and Columns, Cell Openings (Ken's names). **The Customizer is the only place anything is kept:**
+  and Columns, Cell Openings, Change Cells (Ken's names). **The Customizer is the only place anything is kept:**
   settings are read by `picRead`, and each action is written by `picCommit` as one Undo step,
   changing only the settings it affects; `picSync` (called by `updateDirty`) picks up changes made
   elsewhere. `doRender` waits until it closes (`picHoldsRender`) unless the screen itself changed.
@@ -326,7 +326,9 @@ folder and no settings — expect to open the project again.
   the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
   together. Checked against the finished mesh of the ready-to-print designs. **Bars (Ken, 30 Dec 2026):** a bar's name and Leave open box are on a card beside the bar itself
   (`picCards`), never on the line at its edge, which has its own handle and number (`picGrips`).
-- **Both picture tools (Ken, 30 Dec 2026):** `picLight` marks in blue the settings the last action
+- **Both picture tools (Ken, 30 Dec 2026):** `stepRow` draws the named steps with Back and Next
+  (his choice: Next leads a first-timer, the names take a returning user straight there); a new
+  picture tool uses it too. `picLight` marks in blue the settings the last action
   changed, Undo and Redo included, and the headings of closed sections holding them. Suggest is the
   big blue button. In the photo, the "picture was stretched" pop-up is red and comes before every
   other question, `phoCancel` puts back the settings (`phoWas`) as one Undo step, the sides of the

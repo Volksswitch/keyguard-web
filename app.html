@@ -188,9 +188,13 @@
   #pic-head b, #pho-head b { font-size: 14px; }
   #pic-tools, #pho-tools { background: #fff; border-bottom: 1px solid #ddd; }
   #pic .grow, #pho .grow { flex: 1; }
-  #pic-tabs, #pic .steps, #pho .steps { display: flex; }
-  #pic-tabs button, #pic .steps button, #pho .steps button { border-radius: 0; margin-left: -1px; background: #fff; }
-  #pic-tabs button[aria-selected=true], #pic-tabs button[aria-selected=true]:hover { background: #0b5fc0; border-color: #0b5fc0; color: #fff; }
+  #pic .steps, #pho .steps { display: flex; }
+  #pic-nav, #pho-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 6px 12px; background: #fff; border-bottom: 1px solid #ddd; }
+  #pic-nav .go2, #pho-nav .go2 { display: flex; gap: 10px; margin-left: auto; }
+  #pic-nav button, #pho-nav button { padding: 6px 12px; }
+  #pic-nav .steps button[aria-current=step], #pho-nav .steps button[aria-current=step] { background: #0b5fc0; border-color: #0b5fc0; color: #fff; font-weight: 600; }
+  #pic-nav .next, #pho-nav .next { min-width: 270px; font-weight: 600; }   /* the longest name, so Back never moves */
+  #pic .steps button, #pho .steps button { border-radius: 0; margin-left: -1px; background: #fff; }
   #pic .steps button[aria-pressed=true], #pho .steps button[aria-pressed=true] { background: #dbe8f8; border-color: #0b5fc0; font-weight: 600; }
   #pic-tools label, #pho-tools label, #pic .count, #pho .count { display: inline-flex; align-items: center; gap: 5px; }
   #pic .count button, #pho .count button { padding: 2px 9px; }
@@ -1001,14 +1005,11 @@
       <div id="pic" role="region" aria-label="Design on the picture" hidden>
         <div id="pic-head">
           <b>Design on the picture</b>
-          <div id="pic-tabs" role="tablist" aria-label="What to do on the picture">
-            <button type="button" role="tab" data-mode="layout" aria-selected="true">Set the layout</button>
-            <button type="button" role="tab" data-mode="cells" aria-selected="false">Change cells</button>
-          </div>
           <label id="pic-shots-wrap" hidden>Screenshot <select id="pic-shots"></select></label>
           <span class="grow"></span>
           <button type="button" class="go" id="pic-done" title="Close the picture and see the keyguard in 3D">Done</button>
         </div>
+        <div id="pic-nav"></div>
         <div id="pic-warn" role="status" hidden></div>
         <div id="pic-hint" role="status"></div>
         <div id="pic-tools"></div>
@@ -1033,6 +1034,7 @@
           <button type="button" id="pho-cancel" title="Close the photo and put the settings back as they were before you opened it">Cancel</button>
           <button type="button" class="go" id="pho-done" title="Close the photo and see the keyguard in 3D">Done</button>
         </div>
+        <div id="pho-nav" style="display:none"></div>
         <div id="pho-tools" style="display:none"></div>
         <div id="pho-none"><p id="pho-why"></p><button type="button" class="go" id="pho-first">Choose a photo…</button></div>
         <div id="pho-view" tabindex="0" aria-label="The photo, with the edges marked on it" style="display:none">
@@ -2358,6 +2360,7 @@ const RELEASE_NOTES = {
     "The mouse wheel zooms in on what you point at. Roll forward to zoom in and back to zoom out, and the spot under the pointer stays where it is. It works in the 3D view, with Custom Shapes too, in Design on the picture, and on the photo of a case. Zoomed in on a picture, drag with the right mouse button to move around it. The 3D view also no longer cuts the keyguard away when you zoom in close."
   ],
   "151": [
+    "The same steps row in both picture tools. Every step is named across the top of Design on the picture and Case opening from a photo. Choose Next to be led through them the first time, or click a step's name to go straight to it when you come back to change something. Change Cells is now the fourth step of Design on the picture.",
     "Each bar has its own card in Design on the picture. The card sits beside the bar, with its name and a Leave open box to tick, in place of the row of boxes at the top. The lines on the bars' edges now have their own handles, on the right, with their numbers.",
     "The Customizer shows what you just changed, in blue. In Design on the picture and Case opening from a photo, the settings your last change touched are marked in blue, Undo and Redo included. If a setting is in a closed section, the section's heading turns blue. The photo opens the case's section for you at your first change.",
     "Suggest is easier to find. It's now the big blue button in both picture tools, and the photo's first instructions offer it too.",
@@ -16468,9 +16471,9 @@ rulerBooted = true;
 
 // ===== Design on the picture =====
 // (Ken, 28 Dec 2026, after trying it on a page of its own.) The screenshot, flat and as
-// large as it will go, with the keyguard drawn over it. Two tools: "Set the layout", in
-// three steps (Bars, Rows and Columns, Cell Openings), and "Change cells" (cover, merge,
-// add a ridge). "Suggest a layout" reads the screenshot and fills in a starting layout.
+// large as it will go, with the keyguard drawn over it. Four steps: Bars, Rows
+// and Columns, Cell Openings (these three are `mode` 'layout'), and Change Cells (`mode`
+// 'cells': cover, merge, add a ridge). "Suggest a layout" reads the screenshot and fills in a starting layout.
 //
 // The Customizer stays in charge. Nothing here is saved anywhere of its own: the settings
 // are read from the form when the picture opens or a setting changes, and each thing done
@@ -16491,7 +16494,7 @@ rulerBooted = true;
 var pic = null;            // the open picture, or null
 var PIC_BARS = ['Status bar', 'Upper message bar', 'Upper command bar', 'Lower message bar', 'Lower command bar'];
 var PIC_EDGES = ['Bottom of the status bar', 'Bottom of the upper message bar', 'Bottom of the upper command bar', 'Top of the lower message bar', 'Top of the lower command bar'];
-var PIC_STEPS = ['Bars', 'Rows and Columns', 'Cell Openings'];
+var PIC_STEPS = ['Bars', 'Rows and Columns', 'Cell Openings', 'Change Cells'];
 var PIC_OPEN = ['expose_status_bar', 'expose_upper_message_bar', 'expose_upper_command_bar',
   'expose_lower_message_bar', 'expose_lower_command_bar'];
 var PIC_LISTS = { cover: 'cover_these_cells', across: 'merge_cells_horizontally_starting_at',
@@ -16908,7 +16911,7 @@ function picSync() {
   const fault = picFault();
   picEl('none').hidden = !fault;
   picEl('none').firstElementChild.textContent = fault || '';
-  for (const id of ['hint', 'tools', 'plate', 'shot', 'svg', 'tabs']) picEl(id).style.display = fault ? 'none' : '';
+  for (const id of ['hint', 'tools', 'plate', 'shot', 'svg', 'nav']) picEl(id).style.display = fault ? 'none' : '';
   picShots();
   picWarn(fault);
   if (fault) { pic.key = null; pic.texture = null; picEl('pop').hidden = true; return; }
@@ -17177,21 +17180,37 @@ function picDraw() {
   if (/^pic-(chip|bar)/.test(focus || '')) { const e = document.getElementById(focus); if (e) e.focus({ preventScroll: true }); }
   picPopup();
 }
+// The row of steps at the top of both picture tools (Ken, 30 Dec 2026): every step by name, to go
+// straight to one when coming back to change something, and Back and Next, always in the same
+// place, to be led through the first time. `at` is the step shown, 0 if it is none of them;
+// `ready` how many can be used yet, and `wait` what to do first for the next one.
+function stepRow(el, names, at, ready = names.length, wait = '') {
+  const had = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.go : null, next = names[at], off = n => n > ready ? `disabled title="${wait}"` : '';
+  el.innerHTML = `<span class="steps" role="group" aria-label="Steps">${names.map((n, i) => `<button type="button" data-go="s${i + 1}" data-step="${i + 1}" ${at === i + 1 ? 'aria-current="step"' : ''} ${off(i + 1)}>${i + 1}. ${n}</button>`).join('')}</span>`
+    + `<span class="go2"><button type="button" data-go="back" data-step="${at - 1}" ${at > 1 ? '' : 'disabled'}>Back</button>`
+    + `<button type="button" class="next" data-go="next" data-step="${at + 1}" ${next ? off(at + 1) : 'disabled title="This is the last step. When it looks right, choose Done."'}>${next ? `Next: ${next}` : 'Next'}</button></span>`;
+  if (had) { const e = el.querySelector(`[data-go="${had}"]`); (e && !e.disabled ? e : el.querySelector('[aria-current]') || el.querySelector('button:not(:disabled)')).focus({ preventScroll: true }); }
+}
+function picGo(n) {
+  if (!pic || !pic.L) return;
+  Object.assign(pic, { mode: n === 4 ? 'cells' : 'layout', step: n === 4 ? 3 : n, hover: null, sel: [], pick: -1, said: null });
+  picTools();
+  picDraw();
+}
 // The step's controls and what to do with them.
 function picTools() {
   if (!pic || !pic.L) return;
   const { L, mode, step } = pic, t = picEl('tools'), keep = document.activeElement && t.contains(document.activeElement) ? document.activeElement.dataset.f : null;
   const count = (k, l) => `<span class="count">${l} <button type="button" data-f="${k}-" data-k="${k}" data-d="-1" aria-label="Fewer ${l.toLowerCase()}">−</button><b>${L[k]}</b><button type="button" data-f="${k}+" data-k="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></span>`;
   const see = `<label>See-through <input type="range" data-f="see" id="pic-see" min="0" max="100" value="${Math.round(100 - pic.see[mode] * 100)}"></label>`;
-  const steps = `<span class="steps" role="group" aria-label="Steps">${PIC_STEPS.map((n, i) => `<button type="button" data-f="s${i}" data-step="${i + 1}" aria-pressed="${step === i + 1}">${i + 1}. ${n}</button>`).join('')}</span>`;
   t.innerHTML = (mode === 'layout' ? '<button type="button" class="go suggest" data-f="sug" id="pic-sug" title="Read the screenshot and fill in a starting layout, for you to check">Suggest a layout</button>' : '')
     + (mode === 'cells' ? `<label><input type="checkbox" data-f="nums" id="pic-nums" ${pic.numbers ? 'checked' : ''}> Cell numbers</label>` + see
-    : steps + (step === 1 ? see : step === 2 ? count('rows', 'Rows') + count('cols', 'Columns') : see))
+    : step === 2 ? count('rows', 'Rows') + count('cols', 'Columns') : see)
     + '<span class="grow"></span><button type="button" data-f="undo" id="pic-undo">Undo</button><button type="button" data-f="redo" id="pic-redo">Redo</button><button type="button" data-f="over" id="pic-over">Start over</button>';
   if (keep) { const e = t.querySelector(`[data-f="${keep}"]`); if (e) e.focus({ preventScroll: true }); }
   document.getElementById('pic-undo').disabled = !histUndo.length;
   document.getElementById('pic-redo').disabled = !histRedo.length;
-  for (const b of picEl('tabs').children) b.setAttribute('aria-selected', b.dataset.mode === mode);
+  stepRow(picEl('nav'), PIC_STEPS, mode === 'cells' ? 4 : step);
   const hint = picEl('hint'), said = mode === 'layout' && step === 1 ? pic.said : null;
   hint.classList.toggle('bad', !!(said && said.bad));
   hint.innerHTML = said ? said.text : mode === 'cells'
@@ -17751,21 +17770,9 @@ function picAct(what) {
     }
   });
 }
-function picMode(mode) {
-  if (!pic || !pic.L) return;
-  Object.assign(pic, { mode, hover: null, sel: [], pick: -1, said: null });
-  picTools();
-  picDraw();
-}
-
 document.getElementById('picture-btn').addEventListener('click', () => { if (pic) closePicture(); else openPicture(); });
 picEl('done').addEventListener('click', () => closePicture());
-picEl('tabs').addEventListener('click', e => { if (e.target.dataset.mode) picMode(e.target.dataset.mode); });
-picEl('tabs').addEventListener('keydown', e => {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  const b = e.target === picEl('tabs').firstElementChild ? picEl('tabs').lastElementChild : picEl('tabs').firstElementChild;
-  b.focus(); picMode(b.dataset.mode);
-});
+picEl('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) picGo(+b.dataset.step); });
 picEl('shots').addEventListener('change', e => {
   const main = document.getElementById('screenshot-picker');
   if (![...main.options].some(o => o.value === e.target.value)) main.add(new Option(e.target.value, e.target.value));
@@ -17775,8 +17782,7 @@ picEl('shots').addEventListener('change', e => {
 picEl('tools').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !pic || !pic.L) return;
-  if (b.dataset.step) { Object.assign(pic, { step: +b.dataset.step, hover: null, pick: -1, said: null }); picTools(); picDraw(); }
-  else if (b.dataset.k) picChange(() => picSetCount(b.dataset.k, pic.L[b.dataset.k] + +b.dataset.d));
+  if (b.dataset.k) picChange(() => picSetCount(b.dataset.k, pic.L[b.dataset.k] + +b.dataset.d));
   else if (b.id === 'pic-undo') undo();
   else if (b.id === 'pic-redo') redo();
   else if (b.id === 'pic-over') picStartOver();
@@ -17851,7 +17857,7 @@ document.getElementById('pic').addEventListener('keydown', e => {
 // left, as the straightened photo is drawn. "True" is flat put right for the edge's height.
 var pho = null;            // what is known about the photo, kept while the project is open
 var phoOpen = false;
-var PHO_STEPS = { 1: 'Mark the screen', 2: 'Step 1 of 2: Case opening', 3: 'Step 2 of 2: Corners, tabs and notches' };   // 1 is marking the screen's corners, when that is needed
+var PHO_STEPS = ['Case Opening', 'Corners, Tabs and Notches'];   // `pho.step` 2 and 3; 1 is marking the screen's corners, when that is needed
 var PHO_SIDES = { L: 'left', R: 'right', T: 'top', B: 'bottom' };
 var PHO_EDGE = { soft: 5, hard: 1 };   // height of the opening's edge above the screen, mm
 var PHO_SCALE = 6, PHO_RIM = 32;       // the flat picture: pixels per mm, and mm shown around the screen
@@ -18656,19 +18662,18 @@ function phoTools() {
   if (!phoOpen) return;
   const t = phoEl('tools'), on = !!pho && !phoFault();
   phoEl('tablet').textContent = phoScreen() && project ? `${allParamValues().type_of_tablet}: screen ${phoScreen().w.toFixed(1)} × ${phoScreen().h.toFixed(1)} mm` : '';
-  t.style.display = phoEl('view').style.display = on ? '' : 'none';
+  t.style.display = phoEl('nav').style.display = phoEl('view').style.display = on ? '' : 'none';
   if (!on) { phoCard(); return; }
   const keep = document.activeElement && t.contains(document.activeElement) ? document.activeElement.dataset.f : null, s = pho.step, res = s > 1 && pho.set ? phoResult() : null;
   const button = (f, label, title = '', more = '') => `<button type="button" data-f="${f}" data-do="${f}" ${title ? `title="${title}"` : ''} ${more}>${label}</button>`;
-  t.innerHTML = `<b class="where">${PHO_STEPS[s]}</b>`
-    + (s === 1 ? button('turn', 'Turn the photo') + button('find', 'Find the screen')
+  stepRow(phoEl('nav'), PHO_STEPS, s - 1, pho.set ? 2 : 1, 'Set the case opening first: choose Suggest, or slide the sides');
+  t.innerHTML = (s === 1 ? '<b class="where">Mark the screen</b>' + button('turn', 'Turn the photo') + button('find', 'Find the screen')
       : s === 2 ? button('box', 'Suggest the case opening', 'Move the sides to where the case seems to begin, for you to check', 'class="go suggest"')
         + `<label><input type="checkbox" data-f="hard" id="pho-hard" ${pho.hard ? 'checked' : ''}> Built-in screen protector with a stiff plastic border</label>`
         + button('upend', 'Turn the photo', 'Turn the photo the other way up') + button('fix', 'Fix the screen…', 'Mark the corners of the screen yourself, if the rectangle didn’t start on its edges')
       : `<span class="count">Corner radius <button type="button" data-f="r-" data-r="-1" aria-label="Smaller corner radius">−</button><b>${res.R} mm</b><button type="button" data-f="r+" data-r="1" aria-label="Larger corner radius">+</button></span>` + button('test', 'Save a case opening test…', 'A thin frame to print and try in the case'))
     + button('undo', 'Undo', 'Ctrl+Z', phoCanUndo() ? '' : 'disabled') + button('redo', 'Redo', 'Ctrl+Y', phoCanRedo() ? '' : 'disabled') + button('help', 'Instructions')
-    + '<span class="end">' + (res ? `<b class="size" title="The size of the case opening, as it is in the Customizer">${res.W} × ${res.H} mm</b>` : '')
-    + (s === 3 ? button('prev', 'Previous') : button('next', 'Next', s === 2 && !pho.set ? 'Slide the sides of the rectangle first' : '', s === 2 && !pho.set ? 'disabled' : '')) + '</span>';
+    + (res ? `<span class="end"><b class="size" title="The size of the case opening, as it is in the Customizer">${res.W} × ${res.H} mm</b></span>` : '');
   if (keep) { const e = t.querySelector(`[data-f="${keep}"]`); if (e) e.focus({ preventScroll: true }); }
   phoCard();
 }
@@ -18711,7 +18716,7 @@ function phoCard() {
   const c = phoCardNow(), html = !c ? '' : (c.title ? `<h3 id="pho-card-title">${c.title}</h3>` : '') + (c.text ? `<p>${c.text}</p>` : '')
     + (c.tip ? `<label><input type="checkbox" id="pho-tip-off" ${c.off ? 'checked' : ''}> Don’t show this again</label>` : '')
     + `<div class="row">${(c.ask || []).map(([v, label]) => `<button type="button" data-q="${c.is}" data-v="${v}">${label}</button>`).join('')}${c.suggest ? '<button type="button" data-ok>I’ll slide the sides myself</button><button type="button" class="go suggest" data-ok data-suggest>Suggest the case opening</button>' : c.ok ? '<button type="button" class="go" data-ok>OK</button>' : ''}</div>`;
-  for (const id of ['tools', 'view', 'none']) phoEl(id).inert = !!c;
+  for (const id of ['nav', 'tools', 'view', 'none']) phoEl(id).inert = !!c;
   if (html === phoCardHtml) return;
   phoCardHtml = html;
   phoEl('card').innerHTML = html;
@@ -19023,8 +19028,6 @@ phoEl('tools').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !pho) return;
   const act = b.dataset.do;
-  if (act === 'next') { phoGo(pho.step + 1); return; }
-  if (act === 'prev') { phoGo(2); return; }
   if (act === 'fix') { phoGo(1); return; }
   if (act === 'undo') { phoUndo(); return; }
   if (act === 'redo') { phoRedo(); return; }
@@ -19037,6 +19040,7 @@ phoEl('tools').addEventListener('click', e => {
   else if (act === 'box') phoFindBox();
   phoCommit(); phoTools(); phoDraw();
 });
+phoEl('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && pho && +b.dataset.step + 1 !== pho.step) phoGo(+b.dataset.step + 1); });
 phoEl('cover').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;

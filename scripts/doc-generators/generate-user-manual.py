@@ -360,8 +360,11 @@ d.p("Click **Suggest a layout**, the big blue button. It's the best place to sta
 d.p("Two things are left to you. It opens the whole of a command bar, even if you want only the "
     "buttons at its ends, and it never suggests covering a cell.")
 d.h3('Setting the layout by hand')
-d.p("**Set the layout** has three steps. Use them to correct a suggested layout or to start your "
-    "own.")
+d.p("There are four steps: Bars, Rows and Columns, Cell Openings, and Change Cells. The first "
+    "three set the layout. Use them to correct a suggested layout or to start your own.")
+d.p("The steps are named across the top. The first time, click **Next** to go through them in "
+    "order; **Back** goes back one. When you return to change something, click the name of "
+    "its step to go straight there.")
 fig('um-picture.png', 'Figure 3. Design on the picture, at its second step. The red lines sit on '
     'the outside edges of the outer buttons.', 5.5)
 d.n("**Bars.** Drag the lines onto the edges of your app's bars, starting at the top; each "
@@ -377,9 +380,9 @@ d.n("**Cell Openings.** Drag the edge of any opening to size them all. For a but
     "grid, drag across it to give it an opening of its own. Click one of those to change or "
     "remove it.")
 d.h3('Changing cells')
-d.p("Click **Change cells**. Then click a cell, or drag across several; Shift-click adds a cell "
-    "to the ones you've chosen. There are no cell numbers to work out. Choose what to do with "
-    "them:")
+d.p("Go to the fourth step, **Change Cells**. Then click a cell, or drag across several; "
+    "Shift-click adds a cell to the ones you've chosen. There are no cell numbers to work "
+    "out. Choose what to do with them:")
 d.b("**Cover** leaves the cell with no opening. **Uncover** brings it back.")
 d.b("**Merge** turns cells that make a rectangle into one opening. **Unmerge** separates them "
     "again.")
@@ -418,14 +421,16 @@ d.p("A picture of the case from a store's website works too. If it was squeezed 
 d.h3('Marking the case opening')
 d.p("Click **Choose a photo…** and pick the photo. If the app asks where the picture came "
     "from, click the answer that fits. The app straightens the photo and puts a yellow "
-    "rectangle on the edges of the screen.")
+    "rectangle on the edges of the screen. There are two steps, Case Opening and Corners, "
+    "Tabs and Notches, named across the top. **Next** and **Back** go through them in order, "
+    "and clicking a step's name goes straight to it.")
 d.n("Click **Suggest the case opening**, then check all four sides. Or slide each side of the "
     "rectangle out yourself, to the edge of the case opening, where you stop seeing the "
     "tablet and start seeing the case. Leave out any cut-outs.")
 d.n("If the case has a built-in screen protector with a stiff plastic border, tick the box "
     "that says so. That border is thinner than the edge of a molded case, and the app allows "
     "for the difference.")
-d.n("Click **Next**.")
+d.n("Click **Next**. It turns on once the case opening is set.")
 d.p("If the rectangle didn't start on the edges of the screen, click **Fix the screen…** and "
     "drag the red dots to the screen's corners. Zoom in to place a side closely: roll the "
     "mouse wheel to zoom in on what you point at, and drag with the right mouse button to "

@@ -26,7 +26,8 @@ quietly waits forever.
 - **Raised:** 2026-12-30, with Ken's changes to Design on the picture and Case opening from a photo
   (blue marks in the Customizer, bar cards, Cancel, and more; `CHANGELOG.md`, Unreleased).
 - **Done already:** the wording in the User Manual (.docx and its generator) and in videos 1.3, 2.6
-  and 2.7, which the training course plays too. The manual's "Last updated" date is NOT moved, so
+  and 2.7, which the training course plays too, and one word in the Quick Reference Card. Neither
+  document's "Last updated" date is moved, so
   nothing publishes it by accident.
 - **Wanted:** after "bump keyguard web app", "sync docs" (new pictures for Figures 3, 4 and 8, and
   the date) and "sync videos".

@@ -13,6 +13,7 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **The same steps row in both picture tools.** Every step is named across the top of Design on the picture and Case opening from a photo. Choose Next to be led through them the first time, or click a step's name to go straight to it when you come back to change something. Change Cells is now the fourth step of Design on the picture.
 - **Each bar has its own card in Design on the picture.** The card sits beside the bar, with its name and a Leave open box to tick, in place of the row of boxes at the top. The lines on the bars' edges now have their own handles, on the right, with their numbers.
 - **The Customizer shows what you just changed, in blue.** In Design on the picture and Case opening from a photo, the settings your last change touched are marked in blue, Undo and Redo included. If a setting is in a closed section, the section's heading turns blue. The photo opens the case's section for you at your first change.
 - **Suggest is easier to find.** It's now the big blue button in both picture tools, and the photo's first instructions offer it too.

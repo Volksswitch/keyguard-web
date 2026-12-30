@@ -143,7 +143,7 @@ if (want('um-photo.png')) {
   await page.click('#pho-card [data-v="photo"]');
   await ok();
   await page.click('#pho-tools [data-do="box"]');
-  await page.click('#pho-tools [data-do="next"]');
+  await page.click('#pho-nav [data-go="next"]');
   await ok();
   await page.click('#pho-pop button:has-text("Notch")');       // the camera, chosen to begin with
   await sleep(300);
