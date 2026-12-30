@@ -36,7 +36,8 @@ export default {
       ringBox: around(row('height_of_opening_in_case'), row('case_opening_corner_radius')),
       page: "In Tablet Case, enter the new case opening: its height, width and corner radius.",
       say: "Measure the new case's opening, and enter its height, width and corner radius in Tablet Case. " +
-           "Here, 165 by 241 millimeters, with 6 millimeter corners." },
+           "Here, 165 by 241 millimeters, with 6 millimeter corners. Case Opening from a Photo shows how the app " +
+           "can measure it for you." },
     { before: all(openSection('Slide-in Tabs Info'), setParam('vertical_slide_in_tab_length', 3)),
       highlight: '.section[data-section="Slide-in Tabs Info"]',
       page: "Choose how it mounts on this case, and set that method's Info section.",

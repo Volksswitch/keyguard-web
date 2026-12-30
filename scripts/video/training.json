@@ -76,6 +76,7 @@
         { "lesson": "t11-model-the-case", "num": "T11", "title": "Keeping the Tablet and App, Replacing the Case",
           "learn": "Start from a ready-to-print design for your tablet and app, and describe a different case." },
         { "video": "2.1-tablet-and-case", "say": "Measuring the case opening: the second half of this video." },
+        { "video": "2.7-case-from-a-photo", "say": "The easy way to measure the case opening: from a photo." },
         { "note": "If the case is unusual:" },
         { "video": "7.5-unequal-case-openings" },
         { "video": "7.6-tight-cases" },
@@ -89,6 +90,7 @@
       "then": "Then any of the Tweak changes the person needs, and Print and Fit.",
       "stops": [
         { "video": "2.1-tablet-and-case", "say": "Identify the tablet, and measure the case opening." },
+        { "video": "2.7-case-from-a-photo", "say": "The easy way to measure the case opening: from a photo." },
         { "note": "If the case is unusual:" },
         { "video": "7.5-unequal-case-openings" },
         { "video": "7.6-tight-cases" },

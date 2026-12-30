@@ -1,5 +1,5 @@
 """Draw the "photo" of a tablet in its case that the User Manual's figure of Case opening
-from a photo opens (figures/case-photo.jpg).
+from a photo opens, and how-to video 2.7 too (Documents/video-pictures/tablet-in-case.jpg).
 
     python scripts/doc-generators/draw-case-photo.py
 
@@ -79,5 +79,5 @@ a = np.asarray(img, float)
 yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
 light = 1.03 - .13 * (xx / a.shape[1]) * (yy / a.shape[0])
 a = a * light[..., None] + np.random.default_rng(1).normal(0, 2.2, a.shape)
-Image.fromarray(np.uint8(np.clip(a, 0, 255))).save(os.path.join(HERE, 'figures', 'case-photo.jpg'), quality=88)
-print('drew figures/case-photo.jpg')
+Image.fromarray(np.uint8(np.clip(a, 0, 255))).save(os.path.join(HERE, '..', '..', 'Documents', 'video-pictures', 'tablet-in-case.jpg'), quality=88)
+print('drew Documents/video-pictures/tablet-in-case.jpg')

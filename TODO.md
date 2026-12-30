@@ -32,13 +32,8 @@ quietly waits forever.
   real case. One squeezed to be taller than wide is taken for a photo on its side: Fix the screen,
   Turn the photo, Straighten puts it right.
 - **Only one case tried.** It needs more cases, and a case opening test printed and tried in a case.
-- **Still to make:** a how-to video. The User Manual (Section 5.6) and the Quick Reference Card
-  cover it since 29 Dec 2026. The video's link goes in the manual through `MAP` in
-  `scripts/video/add-manual-links.py`, beside `5.5  Design on the picture`.
-- **In the other videos:** the camera button now shows in the toolbar, and the wheel zooms to the
-  pointer; "sync videos" re-makes them.
-- **Why not now:** Ken left the videos for later (29 Dec 2026); the rest needs real cases, photos
-  and prints.
+- **Why not now:** it needs real cases, photos and prints. The manual (Section 5.6), the Quick
+  Reference Card and how-to video 2.7 cover the tool since 29 Dec 2026.
 
 ### Design on the picture: what it doesn't do yet
 - **Raised:** 2026-12-28. The tool itself went out in release 149 (Set the

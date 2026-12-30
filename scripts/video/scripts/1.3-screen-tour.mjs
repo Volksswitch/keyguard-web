@@ -7,9 +7,10 @@ export default {
     { before: view('fit'),
       say: "Here's the Keyguard Designer, with a project open." },
     { highlight: '#viewport',
-      page: "The 3D view shows the keyguard. Drag to turn it, scroll to zoom, and right-drag to slide it.",
+      page: "The 3D view shows the keyguard. Drag to turn it, scroll to zoom in on what you point at, and right-drag to slide it.",
       say: "The big area is the 3D view. It shows the keyguard, and redraws it about half a second " +
-           "after you change a setting. Drag to turn it, scroll to zoom, and right-drag to slide it." },
+           "after you change a setting. Drag to turn it, scroll to zoom in on what you point at, and " +
+           "right-drag to slide it." },
     { highlight: '#viewport-toolbar',
       page: "The toolbar runs along the bottom of the 3D view.",
       say: "The toolbar runs along the bottom of the view." },
@@ -20,6 +21,8 @@ export default {
       say: "These show the directions, and a grid the size of your printer's build plate." },
     { highlight: '#picture-btn',
       say: "This one, Design on the picture, sets your app's layout on a screenshot of it." },
+    { highlight: '#photo-btn',
+      say: "The camera measures the opening in the case, from a photo of it." },
     { highlight: '#openings-btn',
       say: "This one opens Custom Shapes, for openings the grid can't make." },
     { ringBox: around('#export-stl', '#export-png'),

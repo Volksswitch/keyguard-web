@@ -26,7 +26,10 @@ clinician saving from Notepad would; the app sees it and redraws (video 7.11).
 `Documents/video-samples/advanced/` is the manual sample with the current keyguard designer
 file (the others keep version 92, and these videos teach behavior from 94 on), and
 `video-samples/inset/` is the WordPower screenshot shrunk inside a white border, a stand-in
-so no client's design is shown. Where Ken's website and the keyguard designer disagree,
+so no client's design is shown. `video-samples/case/` is the manual sample with keyguard file
+112 (videos 2.7 and 5.2: the case opening test needs it), and 2.7's photo of a tablet in its
+case, `Documents/video-pictures/tablet-in-case.jpg`, is a drawing to scale made by
+`scripts/doc-generators/draw-case-photo.py`, so nobody's own photo is published. Where Ken's website and the keyguard designer disagree,
 the videos teach what the designer does (Ken, 11 Nov 2026; the pages are in TODO.md).
 
 **The unit of measure for the screen is not a normal step:** it matters only for openings

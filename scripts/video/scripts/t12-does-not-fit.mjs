@@ -19,7 +19,8 @@ export default {
     { before: openSection('Tablet Case'), ringBox: around(row('height_of_opening_in_case'), row('width_of_opening_in_case')),
       page: "Won't go in, or rattles: the outline is the case opening you measured. Measure again, and change it.",
       say: "If it won't go into the case, or rattles in it: the keyguard's outline is the case opening you " +
-           "measured. Measure again, and change the height or width in Tablet Case." },
+           "measured. Measure again, and change the height or width in Tablet Case. A case opening test, from " +
+           "Testing the Fit, checks the size with a quick print." },
     { before: scrollTo(row('left_edge_compensation_for_tight_cases')),
       ringBox: around(row('top_edge_compensation_for_tight_cases'), row('right_edge_compensation_for_tight_cases')),
       page: "Thin or breaking edges at a tight case: add plastic with the tight case settings.",

@@ -18,7 +18,6 @@
 //   node scripts/doc-generators/capture-manual-figures.mjs https://keyguard.volksswitch.org --only um-check.png
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { launch, openSampleProject, settled as settledOn, sleep } from '../lib/sample-project.mjs';
 
@@ -137,8 +136,7 @@ await sleep(300);
 // After the others, because it changes the design. The "photo" is a drawing, made by
 // draw-case-photo.py, so that nobody's own picture is published.
 if (want('um-photo.png')) {
-  const PHOTO = path.join(OUT, 'case-photo.jpg');
-  if (!fs.existsSync(PHOTO)) execFileSync('python', [path.join(HERE, 'draw-case-photo.py')], { stdio: 'inherit' });
+  const PHOTO = path.join(HERE, '..', '..', 'Documents', 'video-pictures', 'tablet-in-case.jpg');
   const ok = async () => { const b = page.locator('#pho-card [data-ok]'); await sleep(400); if (await b.count()) await b.click(); await sleep(400); };
   await page.click('#photo-btn');
   await page.setInputFiles('#pho-file', PHOTO);

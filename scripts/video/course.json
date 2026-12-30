@@ -16,7 +16,8 @@
       { "num": "2.3", "id": "2.3-millimeters", "title": "Measuring in Millimeters", "learn": "Measure the app on the screen with a ruler." },
       { "num": "2.4", "id": "2.4-data-form", "title": "Filling In the Keyguard Data Form", "learn": "Collect everything a keyguard needs in one place." },
       { "num": "2.5", "id": "2.5-pixels-or-millimeters", "title": "Pixels or Millimeters: Which Numbers Count", "learn": "Know which numbers are used when both are filled in, and when the screen's unit of measure matters." },
-      { "num": "2.6", "id": "2.6-on-the-picture", "title": "Design on the Picture", "learn": "Set the bars, rows, columns and openings with the mouse, on your own screenshot." }
+      { "num": "2.6", "id": "2.6-on-the-picture", "title": "Design on the Picture", "learn": "Set the bars, rows, columns and openings with the mouse, on your own screenshot." },
+      { "num": "2.7", "id": "2.7-case-from-a-photo", "title": "Case Opening from a Photo", "learn": "Let the app measure the case opening from a photo of the tablet in its case." }
     ] },
     { "name": "Shaping the keyguard", "items": [
       { "num": "3.1", "id": "3.1-cover-merge", "title": "Covering and Merging Cells", "learn": "Close cells, or join them into one opening." },

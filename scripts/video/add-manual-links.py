@@ -66,6 +66,7 @@ MAP = [
     ('5.2  Skill levels', ['4.3-skill-levels']),
     ('5.4  Styles', ['7.14-styles']),
     ('5.5  Design on the picture', ['2.6-on-the-picture']),
+    ('5.6  Case opening from a photo', ['2.7-case-from-a-photo']),
     ('6.  Saving Designs as Presets', ['1.5-presets']),
     ('7.  Custom Shapes', ['3.6-free-form']),
     ('7.1  The by eye tab', ['3.2-by-eye', '3.4-ridges-corners']),

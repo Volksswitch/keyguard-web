@@ -2,99 +2,99 @@
   "videos": {
     "1.1-what-for": {
       "signature": "346982144a118139cf8acf7bca9b8bdd0c605f91500b1d56c5a3c2adbdd31ac5",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "1.2-open-and-start": {
       "signature": "a5a3e9f6a299a73ceb1a77cd4c928db2da3b27781340fa927a8ec45a391401d2",
       "published": "2026-12-29"
     },
     "1.3-screen-tour": {
-      "signature": "46265ee131b998e716fbc18f138ec13de0d89bfc4d82a27f61db9faa61271a76",
-      "published": "2026-12-29"
+      "signature": "ffcad496d8c3b8db6f44a7ef0ac8844834e3c36dd9ac51b87cba5f2dbe7609a0",
+      "published": "2026-12-30"
     },
     "1.4-first-grid": {
       "signature": "9043269c16ba29c274daf86cc1660bba4a392b0fc0d0bb251a85a803f65c9f2c",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "1.6-check-screenshot": {
       "signature": "c47e8364abd9e5687e56b22445ade3a3a09a92af3cba4b86ab0d663c60d4acd3",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "1.7-exporting": {
       "signature": "5b025097da33677fc533d5d2e26460863db8d124a141547d1133321e5e56a084",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "2.1-tablet-and-case": {
-      "signature": "1c018e8e8a990f3037f3fbd35906de1ad7cb0141f7600e2d92d20d4bf5a745b9",
-      "published": "2026-12-29"
+      "signature": "61795b2b7c221f6d8fea02c740a1f22125c6a67f12ea7822988dd7c7311b39c4",
+      "published": "2026-12-30"
     },
     "2.2-layout-from-screenshot": {
       "signature": "814d6b57a01d6f2b557ce69810e05a6cb5880350840569817819700ccc706a58",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "2.3-millimeters": {
       "signature": "3a6f02b5e611a5af9eb2ab9949a397c36425e3ed1f0a8033ac8887c6ce9779b5",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "2.4-data-form": {
       "signature": "0bd7cebcc5818be42b9713e90c5fa805e004de91875e76d14ddf1c4576b30a73",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.1-cover-merge": {
       "signature": "4d02046b290d540420f7bba512a98211ea622959cbeefb03b2d31e763bfe2be3",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.2-by-eye": {
       "signature": "d5d2699052dee2674ce97e309489d94ce90136185d463467997565a3393a5d70",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.3-typing-openings": {
       "signature": "ee35b3f3549a8300604dd3132f7bd48ee53f3521c2612bac056fe9c8ea938db7",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.4-ridges-corners": {
       "signature": "1ceeb66d78b4304783c3335e9168c958c60658cde05377d2e1ba8e8084ab062d",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.5-slopes-bars": {
       "signature": "d0689f19a84660708fa5837663601e4f5a48ebfcd0ce920411c3660c78fc1761",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.6-free-form": {
       "signature": "79e06aeb80f4745215d882e796bfc2dcce9e73d5afa10ef6830e68853ef33e95",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.7-splitting": {
       "signature": "340736753f82616538226abb493c180cc7af45b5494f2c2ba7f10bcd6ccecd83",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "3.8-text-braille": {
       "signature": "95c24d9ba22546ccb4d6d2bb51e1ab10ecc1b4622e0e77dec78b24c7121737e5",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "1.5-presets": {
       "signature": "dca309773fd6f389288e6d0fe776739733e3e39c89c4f40f6aadfe384ed1fbaa",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "4.1-sharing": {
       "signature": "b106fdff6d66ede5a8fa6908d8885036158d1059debabf1b980c415ed0ed411d",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "4.2-update-offered": {
       "signature": "8fe91ceedb49066fc706a92618f43538c5545ad2e8092b6accbcffe8b0514e85",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "4.3-skill-levels": {
       "signature": "93df803d9d16fa6afe4a057d4742c2c103762abdbd3d4e6745304a172fdcde0b",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "5.1-printing": {
       "signature": "bfc7cb816a6257de1caba70db99dc80f37a55f0f737c4ace2fa989f511f8e4e9",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "5.2-testing-fit": {
-      "signature": "8dedb9f363b8ff43c505a44959a234b8e81a071efb1d6f3cdd8c2ed42b3ea81b",
-      "published": "2026-12-29"
+      "signature": "3057e1875b0cf1a92f6eef8240d1cae92e50e5e042e34ececd7469083c9c4f27",
+      "published": "2026-12-30"
     },
     "6.1-looks-wrong": {
       "signature": "4b6ef5becb0dce3d4ce1442fe0f114d7e7881d9722bf3e915ea330b3797ccca7",
@@ -110,63 +110,63 @@
     },
     "2.5-pixels-or-millimeters": {
       "signature": "abbb7efa2dbe3a390b9d731bd204cdebec96a87dd5f1bf2641b1610396a7804e",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.1-padding": {
       "signature": "785c5a7936e79d2d724ae6c42be8e40ac9199c5f36674f039cb9b77618e1cec5",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.2-inset": {
       "signature": "daafc34a66fad6f728862f6c5794ff43934d8eeab19f0fb7882f120897a968c5",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.3-openings-off": {
       "signature": "0c0ccf6b93882055f5f2430dc9b0e5273e9125990e5c23b1b73d377a87aeac2f",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.4-bar-edge-slope": {
       "signature": "2c012411859f3c5d789132f2f85ff06238cd769af654188025848e2207074c2d",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.5-unequal-case-openings": {
       "signature": "0090048c6fb1adac37f7bc712c73fdeef5c7f7eab9870f303b30768dd373468e",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.6-tight-cases": {
       "signature": "9c36dbed10db731a0df4d333808638a6fad46f89607d1342287701ee6bfacc59",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.7-posts": {
       "signature": "eec517e70cd609008f3efd70dabf3eb2aa40ea16927852dec92bd610c322bcd8",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.8-frame": {
       "signature": "72d988492df5a3a1d967a043d9a0fbe60792f488516c5ce0f010e28f6bfa2079",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.9-clip-on-straps": {
       "signature": "31bfa34c1e643cad77244c41b47559c4c988fe2394dd9f3b34633e47e8297279",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.10-dovetails": {
       "signature": "ae543008f2de03cf1384fa72b8df61905d83b27f2112575924d37054b6162f4e",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.11-oa-variables": {
       "signature": "a8e82907da0937662cb7329cbe02d28420ef74f85f6e493938dbe63dd3ffe738",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.12-my-boxes": {
       "signature": "6871dd4f7fa24b34f9329a46a4760384af8128b9a6d88e63a37e45b0c04c6dff",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.13-settings-text-or-json": {
       "signature": "b38773c21f551f9a734247f306cd9e11d9e4ba33acef1da8be5d75315f80e52a",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "7.14-styles": {
       "signature": "d4b5675bfdfa17d7c87de0b9b74a57d04319f68ea994f5fc0be7f9c89160c7c3",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t1-find-ready-to-print": {
       "signature": "3879c12b9d4c9c9cec029dba2d7bad3eb64383c9706b22dbde3c3a564e7cf38a",
@@ -174,59 +174,63 @@
     },
     "t2-how-much-to-keep": {
       "signature": "40b40de5e5de59b3766f46704470f3a275256d39b5a752d290723c7b450dbe97",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t3-open-ready-to-print": {
       "signature": "611ca00dec8a4a145b27909c50365d08427b3f6385ef6c1c430c42e039d98dde",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t4-page-layout": {
       "signature": "ea702440f7edbfe61f0bc412cfd4b5007cd3f5cf917db1d8053819b306797e9e",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t5-mounting-method": {
       "signature": "ab9a9038426f04e635c394537b77f667dd6006f83ee519d7c08da498e5542933",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t6-cover-merge-learner": {
       "signature": "a04302b1e3329c1749af7ffedd2171eb4f38e910d110dd0e1926622be6ca3884",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t7-touch-cues": {
       "signature": "a6770146e539f08f2e54308b8e73ec043ad4aaccf346905770d0e57bab775e07",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t8-bigger-window": {
       "signature": "d23924e8836b0826c18b98d50775afad4f891b8c32db13fb88090efd29809d10",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t9-move-add-opening": {
       "signature": "4cfd7eef00b689c5d619824a7ff96ff95155412cac0eb81e4e434beaf69aec25",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t10-model-the-app": {
       "signature": "d3607aaa8fceefee6bc0a5ccdde37db5ee6548b9e77cd2f0fdc7b0a2c83d086a",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t11-model-the-case": {
-      "signature": "25c6a0512db88522eef7ea23227c264abf1863eda2079d42c924f7077ca2dd76",
-      "published": "2026-12-29"
+      "signature": "a2ce5414f950baaab60dfc081033c2ba9a9c372debf31ecec4b8e97598769825",
+      "published": "2026-12-30"
     },
     "t12-does-not-fit": {
-      "signature": "8d6322a47d52c4cf4b0a7dd58e3697751d9c0a53285db432047f0f16670fa99d",
-      "published": "2026-12-29"
+      "signature": "c9d16d8748f9e52704f5f5fcd637156e6443f40a38f91fd387a036b004107a3d",
+      "published": "2026-12-30"
     },
     "t13-when-openings-file": {
       "signature": "6002bcd0c1c0c7741ef4d2bc5458f934cb317127f2b0541488c834a23490dee3",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "t14-openings-file-rows": {
       "signature": "35125a01f1a6e1edc69c7069912662bd3b5ddb465de1745c31f1cf1e10fe09b4",
-      "published": "2026-12-29"
+      "published": "2026-12-30"
     },
     "2.6-on-the-picture": {
-      "signature": "716b2f07434dcc19f6291eafb0738bf2fce97f65a7104cc08addbe2144bdee91",
-      "published": "2026-12-29"
+      "signature": "3bc140575e50e41a7f4122d581980f2c0aed0219a57940b0f360b8dc775d7c77",
+      "published": "2026-12-30"
+    },
+    "2.7-case-from-a-photo": {
+      "signature": "aa4015d4ef660ec26d101ddf86ec190c104e226d1edc1550ad09774aa3b5fbcd",
+      "published": "2026-12-30"
     }
   }
 }

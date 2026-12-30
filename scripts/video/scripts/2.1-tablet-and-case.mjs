@@ -32,6 +32,10 @@ export default {
     { highlight: row('case_opening_corner_radius'),
       page: "Measure the corner radius too. When in doubt, the larger number is safer.",
       say: "Measure how round the corners are, too. When you're in doubt, the larger number is safer." },
+    { highlight: '#photo-btn',
+      page: "Or let the app measure the opening, from a photo of the tablet in its case.",
+      say: "Or let the app measure the opening for you, from a photo of the tablet in its case. Case Opening from a " +
+           "Photo shows how." },
     { highlight: row('have_a_case'),
       say: "If the tablet has no case, set have a case to no. {next}" },
   ],
