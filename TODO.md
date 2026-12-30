@@ -40,6 +40,8 @@ quietly waits forever.
   settings that depend on each other), and one that replaces the pane, with a better idea of
   beginner to advanced that could follow the training course. `keyguard.json` must go on working.
 - **Proposal:** `outputs/try-it/two-approaches.html` (not in git; sketches, nothing in the app).
+  Ken asked to see more of the second (2026-12-30): `outputs/try-it/the-keyguard-itself.html`, with
+  the photo step and edges to drag. Its source and builder are in `outputs/try-it/source/`.
 - **Why not now:** Ken: "we're just planning here." It waits for his choice.
 
 ### Publish the manual and videos for the picture tools' changes
