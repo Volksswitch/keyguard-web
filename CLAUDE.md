@@ -6,7 +6,7 @@ Two project folders exist and they look nearly identical:
 
 | Folder | Repo | What it is |
 |---|---|---|
-| **`keyguard-web`** (this one) | `Volksswitch/keyguard-web` | **THE LIVE APP.** Serves `keyguard.volksswitch.org`. Release 150 public, 151 local. |
+| **`keyguard-web`** (this one) | `Volksswitch/keyguard-web` | **THE LIVE APP.** Serves `keyguard.volksswitch.org`. Release 151 public, 152 local. |
 | `keyguard-designer-web` (sibling) | `Volksswitch/keyguard-designer-web` | **RETIRED.** The old address `volksswitch.github.io/keyguard-designer-web/`, frozen at release 21. Gets no app updates and no keyguard updates, ever. |
 
 **Release numbers tell them apart instantly: ≥100 is here, ≤21 is the old one.**
@@ -126,12 +126,12 @@ push. The full ritual is [`RELEASING.md`](RELEASING.md) — follow it exactly.
 
 **Version numbering — the dev copy leads public by one.**
 - `APP_RELEASE` (in `app.html`) is pre-incremented at the END of each release, so a
-  dev build always reads one ahead of what is deployed. Currently **151** local,
-  **150** public.
+  dev build always reads one ahead of what is deployed. Currently **152** local,
+  **151** public.
 - `CACHE_NAME` (in `sw.js`) is NOT pre-bumped. It moves only during the release
-  ritual, to match. Currently `keyguard-v150`.
+  ritual, to match. Currently `keyguard-v151`.
 - `latest_app_version.json` is NOT pre-bumped either — RELEASE-TIME ONLY, same
-  reason. Currently 150.
+  reason. Currently 151.
 
 **Numbering starts at 100 here.** Releases 3–21 belong to the old address.
 
@@ -326,7 +326,7 @@ folder and no settings — expect to open the project again.
   the keyguard file's sums for the names a layout decides (`gw`, `ucbb`, `hrw`…): change both
   together. Checked against the finished mesh of the ready-to-print designs. **Bars (Ken, 30 Dec 2026):** a bar's name and Leave open box are on a card beside the bar itself
   (`picCards`), never on the line at its edge, which has its own handle and number (`picGrips`).
-- **Both picture tools (Ken, 30 Dec 2026):** `stepRow` draws the named steps with Back and Next
+- **Both picture tools (Ken, 30 Dec 2026, release 151):** `stepRow` draws the named steps with Back and Next
   (his choice: Next leads a first-timer, the names take a returning user straight there); a new
   picture tool uses it too. `picLight` marks in blue the settings the last action
   changed, Undo and Redo included, and the headings of closed sections holding them. Suggest is the
