@@ -22,6 +22,26 @@ quietly waits forever.
 
 ## Open
 
+### Show both picture tools to Beginners
+- **Raised:** 2026-12-30. **DECIDED (Ken, 2026-12-30): "Show both picture tools for beginners."**
+  Design on the picture and Case opening from a photo are hidden from Beginners today. This
+  replaces his decision of 2026-12-28 to keep Design on the picture hidden.
+- **Settle when it is built:** both tools write settings that Beginner hides. After Suggest a
+  layout, a Beginner would see App Layout in mm and the cell size in mm at 0, and not the pixel
+  numbers in use; the padding and merged cells are hidden too, and so are the unequal sides of
+  the case opening and the photo's cut-outs (`my_case_additions`). Suggested rule: at any level,
+  show a setting once it holds something other than its starting value.
+- **Changes with it:** the changelog, the note in `CLAUDE.md` that says it is hidden, and the
+  manual, card and videos 1.3, 2.6 and 2.7 wherever they name the skill levels.
+- **Why not now:** Ken, the same message: "No updates to the app at this time."
+
+### A new way to set a keyguard's properties: two approaches, planning only
+- **Raised:** 2026-12-30 - Ken: an enhanced Customizer (more levels, more kinds of setting,
+  settings that depend on each other), and one that replaces the pane, with a better idea of
+  beginner to advanced that could follow the training course. `keyguard.json` must go on working.
+- **Proposal:** `outputs/try-it/two-approaches.html` (not in git; sketches, nothing in the app).
+- **Why not now:** Ken: "we're just planning here." It waits for his choice.
+
 ### Publish the manual and videos for the picture tools' changes
 - **Raised:** 2026-12-30, with Ken's changes to Design on the picture and Case opening from a photo
   (blue marks in the Customizer, bar cards, Cancel, and more; `CHANGELOG.md`, Unreleased).
