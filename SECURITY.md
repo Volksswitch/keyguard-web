@@ -122,6 +122,10 @@ Nothing in this loop touches a network or a server.
   the clinician copies it, saves it as a file, or opens it in their own email
   program, which is handed a new message addressed to Volksswitch for them to send
   or discard.
+- **Copy for IT**, under Check my setup and on the messages shown when the app can't start,
+  puts the problem, the request, the setup check's results, the browser's version and the date on the
+  clipboard, for the clinician to paste into an email. It names no folder, file or design,
+  and nothing is sent.
 - **Where site storage is blocked,** the app still runs. Its preferences are held in
   memory until the page is closed, and nothing is stored.
 - **Clearing site data** in the browser removes the above completely.

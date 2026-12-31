@@ -156,7 +156,13 @@
   .start-card h2 { font-size: 15px; margin: 16px 0 4px; }
   .start-card p  { margin: 0 0 8px; }
   .start-card .detail { color: #666; font-size: 13px; overflow-wrap: anywhere; }
-  .start-card button { font: inherit; padding: 5px 16px; margin-top: 8px; cursor: pointer; }
+  .start-card button { font: inherit; padding: 5px 16px; margin: 8px 6px 0 0; cursor: pointer; }
+  .start-card button[hidden], .start-card textarea[hidden] { display: none; }
+  .start-card textarea { display: block; box-sizing: border-box; width: 100%; height: 150px; margin-top: 8px; font: 12px/1.4 Consolas, monospace; }
+  .start-card .said { min-height: 1.5em; margin: 6px 0 0; color: #2a7a2a; }
+  .start-card .copy-all { white-space: pre-wrap; font: 13px/1.45 Consolas, monospace; background: #f4f4f4; border: 1px solid #ccc;
+                          padding: 8px 10px; margin: 0; -webkit-user-select: all; user-select: all; }
+  #viewport-status button { font-size: 12px; padding: 3px 10px; margin-top: 6px; cursor: pointer; display: block; }
   #viewport-status.rendering { color: #aa6; background: rgba(255,250,200,0.9); }
   #viewport-status.error { color: #c00; background: rgba(255,220,220,0.9); }
   #viewport-status.warn { color: #7a4a00; background: rgba(255,243,214,0.95); max-width: 34em; }
@@ -781,6 +787,8 @@
   #settings-panel .ts-section > label { display: block; font-weight: bold; margin-bottom: 4px; }
   #settings-panel .ts-note { color: #666; margin-bottom: 8px; }
   #settings-panel .ts-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  #settings-panel .ts-btns[hidden], #settings-panel .ts-it-text[hidden] { display: none; }
+  #settings-panel .ts-it-text { width: 100%; height: 120px; box-sizing: border-box; font: 11px/1.4 Consolas, monospace; }
   #settings-panel .ts-btns button { font-size: 12px; padding: 3px 10px; cursor: pointer; }
   #settings-panel .ts-checks { list-style: none; margin: 6px 0 0; padding: 0; }
   #settings-panel .ts-checks li { margin: 0 0 6px; padding-left: 20px; position: relative; }
@@ -1367,7 +1375,14 @@
     <h2>What to do</h2>
     <p>Turn on JavaScript for this address in the browser’s settings, then reload the page.</p>
     <h2>On a school or hospital computer</h2>
-    <p>Ask your IT department to allow JavaScript for keyguard.volksswitch.org.</p>
+    <p>Send your IT department this. Click it once to select it all, then copy it.</p>
+    <pre class="copy-all">Request for IT: Keyguard Designer (https://keyguard.volksswitch.org)
+
+Problem: JavaScript is turned off for this page, and the app can’t run without it.
+Request: Please allow JavaScript for keyguard.volksswitch.org. In Chrome and Edge, the policy is JavaScriptAllowedForUrls.
+
+About the app: a free, public-domain web app from Volksswitch for designing 3D-printed keyguards for people who use AAC on a tablet. It installs nothing, uploads nothing, and contacts only this address.
+Security overview: https://volksswitch.org/wp-content/uploads/2026/08/SECURITY.pdf</pre>
   </div></div>
 </noscript>
 <div class="start-cover" id="start-problem" role="alertdialog" aria-labelledby="start-title" aria-describedby="start-why" hidden>
@@ -1382,6 +1397,9 @@
     </div>
     <p class="detail" id="start-detail"></p>
     <button type="button" id="start-again">Try again</button>
+    <button type="button" id="start-copy">Copy for IT</button>
+    <p class="said" id="start-said" role="status"></p>
+    <textarea id="start-text" readonly hidden aria-label="The text to copy"></textarea>
   </div>
 </div>
 <script>
@@ -1411,11 +1429,56 @@
     try { Object.defineProperty(window, 'localStorage', { value: standIn, configurable: true }); } catch (e3) {}
   }
 
+  // --- Something to send to IT ---
+  // The problem and the request together, complete enough to be read by someone who
+  // has never heard of the app. Check my setup uses both of these too.
+  // `problems`: [{ problem, ask }]. `extra`: anything else worth sending.
+  // `ours`: it is going to Volksswitch instead.
+  window.kgForIT = function (problems, extra, ours) {
+    var L = [(ours ? 'Problem report: ' : 'Request for IT: ') + 'Keyguard Designer (' + location.origin + ')', ''], d = new Date();
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    for (var i = 0; i < problems.length; i++) {
+      var n = problems.length > 1 ? ' ' + (i + 1) : '';
+      L.push('Problem' + n + ': ' + problems[i].problem);
+      if (problems[i].ask) L.push('Request' + n + ': ' + problems[i].ask);
+      L.push('');
+    }
+    if (extra) L.push(extra, '');
+    L.push('Browser: ' + navigator.userAgent);
+    L.push('Date: ' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()));
+    if (ours) return L.join('\n');
+    L.push('', 'About the app: a free, public-domain web app from Volksswitch for designing 3D-printed keyguards for people who use AAC ' +
+      'on a tablet. It installs nothing, uploads nothing, and contacts only this address.');
+    L.push('Security overview: https://volksswitch.org/wp-content/uploads/2026/08/SECURITY.pdf');
+    return L.join('\n');
+  };
+  // Tells `then` whether the text was copied. A browser can refuse the clipboard.
+  window.kgCopy = function (text, then) {
+    function oldWay() {
+      var t = document.createElement('textarea'), ok = false;
+      t.value = text; t.style.position = 'fixed'; t.style.top = '-1000px';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t);
+      then(ok);
+    }
+    try { navigator.clipboard.writeText(text).then(function () { then(true); }, oldWay); } catch (e) { oldWay(); }
+  };
+
   // --- Saying why ---
-  // `it` empty: nothing for an IT department to do.
-  function show(why, todo, it, detail) {
+  // `ask` is what to ask an IT department for, worded to follow "Please"; empty when
+  // there is nothing for IT to do. `lead`: said to the user before it.
+  var toCopy = '', forIT = true;
+  function show(why, todo, lead, ask, detail, wait) {
     if (started) return;
     shown = true;
+    var it = ask ? (lead ? lead + ' ' : '') + 'Ask your IT department to ' + ask : '';
+    forIT = !!ask;
+    toCopy = window.kgForIT([{ problem: why, ask: ask ? 'Please ' + ask : '' }], detail, !ask);
+    el('start-copy').hidden = !!wait;
+    el('start-copy').textContent = forIT ? 'Copy for IT' : 'Copy for Volksswitch';
+    el('start-said').textContent = '';
+    el('start-text').hidden = true;
     el('start-why').textContent = why;
     el('start-do').textContent = todo;
     el('start-it').textContent = it || '';
@@ -1424,10 +1487,19 @@
     el('start-problem').hidden = false;
     el('start-again').focus();
   }
+  el('start-copy').onclick = function () {
+    window.kgCopy(toCopy, function (ok) {
+      var t = el('start-text');
+      el('start-said').textContent = ok ? 'Copied. Paste it into an email to ' + (forIT ? 'your IT department.' : 'ken@volksswitch.org.')
+        : 'The browser wouldn’t copy it. It is selected below: press Ctrl+C (Command+C on a Mac).';
+      t.hidden = ok;
+      if (!ok) { t.value = toCopy; t.focus(); t.select(); }
+    });
+  };
   function tooOld(detail) {
     show('This browser is too old to run the app.',
       'Update Chrome or Edge to its newest version, then open the app again.',
-      'Ask your IT department to update Chrome or Edge.', detail);
+      '', 'update Chrome or Edge on this computer to the newest version.', detail);
   }
 
   // The app's own files that must arrive before it can start.
@@ -1444,22 +1516,22 @@
   // stopping as soon as an answer begins, to learn which.
   function fileMissing(detail) {
     var blocked = [], left = FILES.length + 1, reached = false;
-    show('Part of the app didn’t arrive. Finding out which part…', 'Wait a moment.', '', '');
+    show('Part of the app didn’t arrive. Finding out which part…', 'Wait a moment.', '', '', '', true);
     function done() {
       if (--left) return;
       if (!reached && blocked.length === FILES.length) {
         show('The app couldn’t reach its own address (' + host + ').',
           'Check that this computer is connected to the internet, then choose Try again.',
-          'If other websites open, the network is blocking the app. Ask your IT department to allow ' + host + '.', detail);
+          'If other websites open, the network is blocking the app.', 'allow ' + host + ', including its JavaScript files.', detail);
       } else if (blocked.length) {
         show('This page arrived, but something blocked part of the app. It is usually the network, or an extension in the browser.',
           'Choose Try again. If this message comes back, try another network, such as home or a phone’s hotspot.',
-          'Ask your IT department to allow every file at ' + host + ', including its JavaScript files. The largest is 14 MB.',
+          '', 'allow every file at ' + host + ', including its JavaScript files. The largest is 14 MB.',
           'Blocked: ' + (blocked.length === FILES.length ? 'all of the app’s JavaScript files' : blocked.join(', ')));
       } else {
         show('Part of the app didn’t arrive complete.',
           'Choose Try again. On a slow connection it can take a few tries.',
-          'If this keeps happening, ask your IT department to allow every file at ' + host +
+          'If this keeps happening, the network may be the cause.', 'allow every file at ' + host +
           ', including its JavaScript files. The largest is 14 MB, which some networks cut short.', detail);
       }
     }
@@ -1501,7 +1573,7 @@
     if (/SyntaxError/.test(msg) && !ours) fileMissing(msg);      // cut short, or swapped for something else
     else if (/SyntaxError|module specifier/.test(msg)) tooOld(msg);
     else show('Something went wrong as the app started.',
-      'Choose Try again. If this message comes back, email a picture of it to ken@volksswitch.org.', '', msg);
+      'Choose Try again. If this message comes back, choose Copy for Volksswitch and paste it into an email to ken@volksswitch.org.', '', '', msg);
   }, true);
   if (!('noModule' in document.createElement('script'))) tooOld('');
 
@@ -1513,6 +1585,17 @@
       'If this doesn’t change, the network may be holding part of the app back: ask your IT department to allow every file at ' +
       host + '.';
     el('viewport-status').className = 'warn';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Copy for IT';
+    b.onclick = function () {
+      var text = window.kgForIT([{ problem: 'The page opens, but the app has not finished loading. The network may be holding part of it back.',
+        ask: 'Please allow every file at ' + host + ', including its JavaScript files. The largest is 14 MB.' }]);
+      window.kgCopy(text, function (ok) {
+        b.textContent = ok ? 'Copied: paste it into an email to IT' : 'The browser wouldn’t copy it';
+      });
+    };
+    el('viewport-status').appendChild(b);
   }, 15000);
 
   // Called by the app's last line.
@@ -2600,7 +2683,8 @@ const RELEASE_NOTES = {
   ],
   "152": [
     "The app tells you why it can't start. If a network, a browser setting or an old browser stops the app, it used to look normal while every button did nothing. Now a message says what is wrong, what to try, and what to ask your IT department for, with a Try again button.",
-    "Check my setup opens even when 3D drawing or site storage is turned off. The app starts without them, tells you what is missing, and points you to Check my setup for what to do. You can still open a project and export the STL."
+    "Check my setup opens even when 3D drawing or site storage is turned off. The app starts without them, tells you what is missing, and points you to Check my setup for what to do. You can still open a project and export the STL.",
+    "Copy for IT. One click copies what's wrong together with what to ask for, ready to paste into an email to your IT department. The button is under the results of Check my setup, and on the messages about the app not starting."
   ]
 };
 const RELEASE_DATES = {
@@ -9576,6 +9660,11 @@ const SETTINGS_PANELS = {
       </div>
       <div class="ts-btns"><button id="ts-check-btn" type="button">Check my setup</button></div>
       <ul class="ts-checks" id="ts-checks">${setupCheckHTML()}</ul>
+      <div class="ts-btns" id="ts-it" ${lastSetupCheck ? '' : 'hidden'}>
+        <button id="ts-it-copy" type="button" title="Copy what's wrong, what to ask for, and all the results">Copy for IT</button>
+      </div>
+      <div class="ts-msg" id="ts-it-msg" role="status"></div>
+      <textarea class="ts-it-text" id="ts-it-text" readonly hidden aria-label="The text to copy"></textarea>
     </div>
     <div class="ts-section">
       <label>Report a problem</label>
@@ -10037,8 +10126,13 @@ async function runSetupCheck() {
   setupCheckRunning = true;
   const list = settingsPanel.querySelector('#ts-checks');
   if (list) list.innerHTML = '<li class="info"><span class="what">Checking…</span></li>';
+  for (const id of ['#ts-it', '#ts-it-text']) { const e = settingsPanel.querySelector(id); if (e) e.hidden = true; }
+  const said = settingsPanel.querySelector('#ts-it-msg');
+  if (said) said.textContent = '';
   const items = [];
-  const add = (state, what, todo = '') => items.push({ state, what, todo });
+  // `ask`: the same advice as a request to an IT department, for Copy for IT. The
+  // policy names are the ones Chrome and Edge share.
+  const add = (state, what, todo = '', ask = '') => items.push({ state, what, todo, ask });
   const host = location.host;
 
   const br = browserInfo();
@@ -10047,14 +10141,16 @@ async function runSetupCheck() {
   else if (br.supported === 'maybe') add('warn', `Browser: ${brName}.`,
     'The app is made for Chrome and Edge. This browser may work, but it isn’t tested.');
   else add('bad', `Browser: ${brName}.`,
-    'This browser can’t open a project folder. Use Chrome or Edge.');
+    'This browser can’t open a project folder. Use Chrome or Edge.',
+    'Please make Chrome or Edge available on this computer.');
 
   if (window.isSecureContext) add('ok', 'The app’s address is secure.');
   else add('bad', 'The app’s address isn’t secure, so the browser blocks folder access.',
     'Open the app at https://keyguard.volksswitch.org/.');
 
   if ('showDirectoryPicker' in window) add('ok', 'The browser can open a project folder.');
-  else add('bad', 'The browser can’t open a project folder.', 'Use Chrome or Edge.');
+  else add('bad', 'The browser can’t open a project folder.', 'Use Chrome or Edge.',
+    `Please make Chrome or Edge available on this computer, with the File System Access API allowed for ${host}.`);
 
   if (project && project.dirHandle && project.dirHandle.queryPermission) {
     let perm = 'unknown';
@@ -10063,7 +10159,8 @@ async function runSetupCheck() {
     else if (perm === 'prompt') add('warn', 'The browser will ask before the app saves in your project folder.',
       'Choose Allow when it asks.');
     else add('bad', 'The app isn’t allowed to save in your project folder.',
-      'Use Open Project to choose the folder again, and choose Allow.');
+      'Use Open Project to choose the folder again, and choose Allow.',
+      `If policy stops websites from using folders, please allow it for ${host} (FileSystemReadAskForUrls and FileSystemWriteAskForUrls).`);
   } else add('info', 'No project is open, so the folder wasn’t checked.');
 
   let latestDesigner = null;
@@ -10077,7 +10174,8 @@ async function runSetupCheck() {
   } else {
     add('bad', `The app couldn’t reach its own address (${host}).`,
       'You may be offline. If you are online, your network is blocking this address — ' +
-      `ask your IT department to allow ${host}. Until then the app works, but can’t offer updates.`);
+      `ask your IT department to allow ${host}. Until then the app works, but can’t offer updates.`,
+      `Please allow ${host} on the network.`);
   }
   if (scadMan.status === 'fulfilled') {
     keepDesignerHistory(scadMan.value);
@@ -10103,7 +10201,8 @@ async function runSetupCheck() {
   if (storageOk) add('ok', 'The browser keeps the app’s settings between visits.');
   else if (window.kgStorageOff) add('bad', 'The browser won’t let the app keep its settings.',
     `Cookies and site data are blocked, or the browser has run out of room. Allow them for ${host} in the browser’s settings, `
-    + 'or ask your IT department to. Until then the app works, but forgets your settings and your folder each time.');
+    + 'or ask your IT department to. Until then the app works, but forgets your settings and your folder each time.',
+    `Please allow cookies and site data for ${host} (CookiesAllowedForUrls).`);
   else add('bad', 'The browser isn’t keeping the app’s settings.',
     'It may be a private window, or set to clear site data. Your settings and remembered folder will be forgotten each time.');
 
@@ -10117,11 +10216,13 @@ async function runSetupCheck() {
     'Give it a few minutes. If it stays blank, save your design, then use Reload the app below.');
   else if (gl) add('ok', '3D drawing (WebGL) is working.');
   else add('bad', 'The browser’s 3D drawing (WebGL) is off or unavailable.',
-    'In the browser’s settings, turn on “Use graphics acceleration when available”, or ask IT.');
+    'In the browser’s settings, turn on “Use graphics acceleration when available”, or ask IT.',
+    `Please allow WebGL and graphics acceleration for ${host} (Disable3DAPIs off, HardwareAccelerationModeEnabled on).`);
 
   if (typeof WebAssembly === 'object') add('ok', 'The 3D engine (WebAssembly) can run.');
   else add('bad', 'WebAssembly is turned off, so the 3D engine can’t run.',
-    `Some managed browsers turn it off. Ask your IT department to allow WebAssembly for ${host}.`);
+    `Some managed browsers turn it off. Ask your IT department to allow WebAssembly for ${host}.`,
+    `Please allow WebAssembly for ${host} (JavaScriptJitAllowedForSites).`);
 
   if (navigator.serviceWorker && navigator.serviceWorker.controller)
     add('ok', 'The app is saved for working offline.');
@@ -10132,6 +10233,8 @@ async function runSetupCheck() {
   setupCheckRunning = false;
   const live = settingsPanel.querySelector('#ts-checks');
   if (live) live.innerHTML = setupCheckHTML();
+  const itRow = settingsPanel.querySelector('#ts-it');
+  if (itRow) itRow.hidden = false;
   refreshReport();
 }
 
@@ -10140,6 +10243,28 @@ function setupCheckHTML() {
   return lastSetupCheck.items.map(i =>
     `<li class="${i.state}"><span class="what">${tsEsc(i.what)}</span>`
     + (i.todo ? `<span class="todo">${tsEsc(i.todo)}</span>` : '') + '</li>').join('');
+}
+
+// What's wrong, each with its request, then every result: complete by itself in an
+// email, and what the IT Request Letter's results box is for.
+function setupCheckForIT() {
+  const wrong = lastSetupCheck.items.filter(i => i.state === 'bad' || i.state === 'warn');
+  const mark = { ok: '✓', warn: '!', bad: '✗', info: '–' };
+  return window.kgForIT(wrong.map(i => ({ problem: i.what, ask: i.ask || i.todo })),
+    (wrong.length ? '' : 'Check my setup found nothing wrong.\n\n')
+    + 'All the results from Check my setup:\n' + lastSetupCheck.items.map(i => `  ${mark[i.state]} ${i.what}`).join('\n'));
+}
+function copySetupForIT() {
+  if (!lastSetupCheck || !lastSetupCheck.items) return;
+  const text = setupCheckForIT();
+  window.kgCopy(text, ok => {
+    const say = settingsPanel.querySelector('#ts-it-msg'), box = settingsPanel.querySelector('#ts-it-text');
+    if (!say) return;
+    say.textContent = ok ? 'Copied. Paste it into an email to your IT department.'
+                         : `It is selected below. Press ${HELP_MOD}+C to copy it.`;
+    box.hidden = ok;
+    if (!ok) { box.value = text; box.focus(); box.select(); }
+  });
 }
 
 // ---- Recent problems ----
@@ -10315,6 +10440,7 @@ function wireTroubleshooting(root) {
   const checkBtn = root.querySelector('#ts-check-btn');
   if (!checkBtn) return;
   checkBtn.addEventListener('click', runSetupCheck);
+  root.querySelector('#ts-it-copy').addEventListener('click', copySetupForIT);
   root.querySelector('#ts-what').addEventListener('input', refreshReport);
   root.querySelector('#ts-copy').addEventListener('click', async () => {
     if (await copyReport()) tsSay(`Copied. Paste it into an email to ${SUPPORT_EMAIL}.`);

@@ -304,7 +304,9 @@ folder and no settings — expect to open the project again.
   included. Keep it in old-fashioned JavaScript that needs no other file, keep its `FILES` list in
   step with the app's `import` lines, and keep `kgStarted()` the app's last line. Never let
   missing 3D drawing or storage stop startup: `NO_RENDERER` and the `localStorage` stand-in
-  (`kgStorageOff`) are there so Check my setup always opens.
+  (`kgStorageOff`) are there so Check my setup always opens. **Every recommendation can be copied
+  with its problem (Ken, 30 Dec 2026):** a new check that IT could act on gets an `ask` in
+  `runSetupCheck`'s `add()`, worded as a request, for Copy for IT.
 - **Styles (release 138, Ken, 8 Dec 2026)** live in the project folder as
   `keyguard-styles.json` (`"kind": "keyguard-styles"`), never inside `keyguard.json`,
   which desktop OpenSCAD must go on reading. It must never gain a `parameterSets` key:

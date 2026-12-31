@@ -30,6 +30,14 @@ quietly waits forever.
   narration of video 6.3: if the app won't open, or shows "The Keyguard Designer can't start", send IT
   the letter with that message; the check's results aren't needed. Say too that volksswitch.org,
   where the letter and videos are, may be blocked on the same network, so get them at home.
+- **Two more causes to cover (Ken, 2026-12-30: "Add both"),** which happen before the app arrives,
+  so only the documents can help: a **certificate warning** from the browser (don't click past it;
+  send IT a picture of it with the letter), and **no internet on the first visit** (connect and open
+  the app once; after that it opens without internet).
+- **Easy to copy (Ken, the same message):** the app's own messages have a Copy for IT button. For the
+  causes only the documents can cover, give the problem and the request as short text ready to
+  copy, in the manual and beside video 6.3. Say in the letter and the manual that Copy for IT, in Check my
+  setup, fills the letter's results box.
 - **Also:** where IT stops websites from using folders, Check my setup probably still says "The
   browser can open a project folder", because it looks for the feature without trying it. Read in
   the app, not tested. It belongs with "Explain a folder refusal" below.
