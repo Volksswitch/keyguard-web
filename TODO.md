@@ -22,6 +22,20 @@ quietly waits forever.
 
 ## Open
 
+### When the app can't start: the documents and the videos
+- **Raised:** 2026-12-30 - Ken asked what could keep someone from reaching Check my setup. The app
+  now says why it can't start (unreleased at the time of writing); the material doesn't mention it.
+- **What's wanted:** in the manual (2.4, 13.2 and troubleshooting), the Quick Reference Card
+  ("Something is blocked" sends her only to Check my setup), the IT Request Letter, and the
+  narration of video 6.3: if the app won't open, or shows "The Keyguard Designer can't start", send IT
+  the letter with that message; the check's results aren't needed. Say too that volksswitch.org,
+  where the letter and videos are, may be blocked on the same network, so get them at home.
+- **Also:** where IT stops websites from using folders, Check my setup probably still says "The
+  browser can open a project folder", because it looks for the feature without trying it. Read in
+  the app, not tested. It belongs with "Explain a folder refusal" below.
+- **Why not now:** Ken, the same day: "documents wait". Do them after the release that carries the
+  fix, with "sync docs" and "sync videos".
+
 ### Show both picture tools to Beginners
 - **Raised:** 2026-12-30. **DECIDED (Ken, 2026-12-30): "Show both picture tools for beginners."**
   Design on the picture and Case opening from a photo are hidden from Beginners today. This

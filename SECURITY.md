@@ -122,6 +122,8 @@ Nothing in this loop touches a network or a server.
   the clinician copies it, saves it as a file, or opens it in their own email
   program, which is handed a new message addressed to Volksswitch for them to send
   or discard.
+- **Where site storage is blocked,** the app still runs. Its preferences are held in
+  memory until the page is closed, and nothing is stored.
 - **Clearing site data** in the browser removes the above completely.
 
 ---
@@ -166,6 +168,10 @@ Everything the app fetches comes from there:
   app still reaches its own address. It requests the same two small version files
   described above — the app's and the keyguard designer's — from the same origin,
   and nothing else.
+- **When the app can't start.** If one of the app's own files doesn't arrive, the page
+  asks for those files and the app's version file once more, from the same origin, to
+  tell the clinician which was blocked. *Try again* asks for the version file, clears the
+  app's stored copy of itself if that arrives, and reloads the page.
 - **Any failure is harmless.** If a check or a download cannot complete — offline,
   say, or a folder that turns out not to be writable — the app says so in its Console
   and carries on. The clinician keeps working with the file

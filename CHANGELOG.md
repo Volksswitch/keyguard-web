@@ -13,6 +13,9 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+- **The app tells you why it can't start.** If a network, a browser setting or an old browser stops the app, it used to look normal while every button did nothing. Now a message says what is wrong, what to try, and what to ask your IT department for, with a Try again button.
+- **Check my setup opens even when 3D drawing or site storage is turned off.** The app starts without them, tells you what is missing, and points you to Check my setup for what to do. You can still open a project and export the STL.
+
 ## Release 151
 
 - **The same steps row in both picture tools.** Every step is named across the top of Design on the picture and Case opening from a photo. Choose Next to be led through them the first time, or click a step's name to go straight to it when you come back to change something. Change Cells is now the fourth step of Design on the picture.

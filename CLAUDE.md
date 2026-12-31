@@ -299,6 +299,12 @@ folder and no settings — expect to open the project again.
   reference to either, and add canvas listeners with `onCanvas()`, or they die with the old
   canvas. Test with CDP `Browser.crashGpuProcess` twice: Chrome and Edge then refuse the
   site WebGL for two minutes, and only a NEW canvas gets it back.
+- **The safety net (30 Dec 2026)** is a separate script just above the app's own, for when
+  that one can't run: one error at the top of the app's script leaves every button dead, `?`
+  included. Keep it in old-fashioned JavaScript that needs no other file, keep its `FILES` list in
+  step with the app's `import` lines, and keep `kgStarted()` the app's last line. Never let
+  missing 3D drawing or storage stop startup: `NO_RENDERER` and the `localStorage` stand-in
+  (`kgStorageOff`) are there so Check my setup always opens.
 - **Styles (release 138, Ken, 8 Dec 2026)** live in the project folder as
   `keyguard-styles.json` (`"kind": "keyguard-styles"`), never inside `keyguard.json`,
   which desktop OpenSCAD must go on reading. It must never gain a `parameterSets` key:

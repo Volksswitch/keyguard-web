@@ -145,6 +145,18 @@
                             background: rgba(255,255,255,0.85); padding: 4px 8px;
                             border-radius: 3px; font-size: 12px; color: #333; }
   #screenshot-picker { font-size: 12px; max-width: 240px; }
+  /* The app couldn't start: see "The safety net" above the app's own script. */
+  .start-cover { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 5000; overflow: auto;
+                 background: #f4f4f4; color: #222; padding: 40px 16px;
+                 font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .start-cover[hidden] { display: none; }
+  .start-card { max-width: 600px; margin: 0 auto; background: #fff; border: 1px solid #ccc; border-top: 4px solid #c00;
+                border-radius: 4px; padding: 20px 26px; user-select: text; }
+  .start-card h1 { font-size: 20px; margin: 0 0 10px; }
+  .start-card h2 { font-size: 15px; margin: 16px 0 4px; }
+  .start-card p  { margin: 0 0 8px; }
+  .start-card .detail { color: #666; font-size: 13px; overflow-wrap: anywhere; }
+  .start-card button { font: inherit; padding: 5px 16px; margin-top: 8px; cursor: pointer; }
   #viewport-status.rendering { color: #aa6; background: rgba(255,250,200,0.9); }
   #viewport-status.error { color: #c00; background: rgba(255,220,220,0.9); }
   #viewport-status.warn { color: #7a4a00; background: rgba(255,243,214,0.95); max-width: 34em; }
@@ -840,7 +852,7 @@
               <div id="screenshot-fit-text"></div>
               <div id="screenshot-fit-buttons"></div>
             </div>
-            <div id="viewport-status">Click <b>Open Project…</b> to begin.</div>
+            <div id="viewport-status">Starting the app…</div>
             <div id="viewport-lost" hidden>The 3D view stopped because the computer’s graphics were
               interrupted. The app is bringing it back, which can take two or three minutes. Your design
               is not affected, and you can still save it. To get the view back sooner, save your
@@ -1342,6 +1354,194 @@
   </div>
 </div>
 
+<!-- ===== The safety net =====
+     Everything on this page is connected by the one script below this one. If that
+     script can't run, the page still looks right and every button is dead, Help
+     included, so nobody could reach Check my setup to find out why (30 Dec 2026).
+     This part is separate, needs no other file, and is written in old-fashioned
+     JavaScript on purpose, so that it runs when the app itself can't. -->
+<noscript>
+  <div class="start-cover"><div class="start-card">
+    <h1>The Keyguard Designer can’t start</h1>
+    <p>JavaScript is turned off for this page, and the app can’t run without it.</p>
+    <h2>What to do</h2>
+    <p>Turn on JavaScript for this address in the browser’s settings, then reload the page.</p>
+    <h2>On a school or hospital computer</h2>
+    <p>Ask your IT department to allow JavaScript for keyguard.volksswitch.org.</p>
+  </div></div>
+</noscript>
+<div class="start-cover" id="start-problem" role="alertdialog" aria-labelledby="start-title" aria-describedby="start-why" hidden>
+  <div class="start-card">
+    <h1 id="start-title">The Keyguard Designer can’t start</h1>
+    <p id="start-why"></p>
+    <h2>What to do</h2>
+    <p id="start-do"></p>
+    <div id="start-it-part">
+      <h2>On a school or hospital computer</h2>
+      <p id="start-it"></p>
+    </div>
+    <p class="detail" id="start-detail"></p>
+    <button type="button" id="start-again">Try again</button>
+  </div>
+</div>
+<script>
+(function () {
+  var host = location.host, started = false, shown = false;
+  function el(id) { return document.getElementById(id); }
+
+  // --- Storage the browser refuses ---
+  // With cookies blocked, merely mentioning localStorage is an error. Stand in for
+  // it for this visit, so that the app runs and Check my setup can say so.
+  // (sessionStorage is left alone: its only use is to stop an update from
+  // reloading the page forever, which a stand-in that forgets could not do.)
+  var real = null;
+  try {
+    real = window.localStorage;
+    real.setItem('keyguard:probe', '1');
+    real.removeItem('keyguard:probe');
+  } catch (e) {
+    window.kgStorageOff = true;
+    var kept = {};
+    try { for (var i = 0; i < real.length; i++) kept['$' + real.key(i)] = real.getItem(real.key(i)); } catch (e2) {}
+    var standIn = {
+      getItem: function (k) { return kept.hasOwnProperty('$' + k) ? kept['$' + k] : null; },
+      setItem: function (k, v) { kept['$' + k] = String(v); },
+      removeItem: function (k) { delete kept['$' + k]; }
+    };
+    try { Object.defineProperty(window, 'localStorage', { value: standIn, configurable: true }); } catch (e3) {}
+  }
+
+  // --- Saying why ---
+  // `it` empty: nothing for an IT department to do.
+  function show(why, todo, it, detail) {
+    if (started) return;
+    shown = true;
+    el('start-why').textContent = why;
+    el('start-do').textContent = todo;
+    el('start-it').textContent = it || '';
+    el('start-it-part').style.display = it ? '' : 'none';
+    el('start-detail').textContent = detail || '';
+    el('start-problem').hidden = false;
+    el('start-again').focus();
+  }
+  function tooOld(detail) {
+    show('This browser is too old to run the app.',
+      'Update Chrome or Edge to its newest version, then open the app again.',
+      'Ask your IT department to update Chrome or Edge.', detail);
+  }
+
+  // The app's own files that must arrive before it can start.
+  var FILES = [
+    'vendor/three/build/three.module.min.js',
+    'vendor/three/examples/jsm/controls/OrbitControls.js',
+    'vendor/three/examples/jsm/controls/TrackballControls.js',
+    'vendor/three/examples/jsm/controls/ArcballControls.js',
+    'vendor/three/examples/jsm/loaders/STLLoader.js',
+    'openscad-wasm/openscad.js',
+    'openscad-wasm/openscad.fonts.js'
+  ];
+  // The browser says only that something didn't arrive. Ask for each file again,
+  // stopping as soon as an answer begins, to learn which.
+  function fileMissing(detail) {
+    var blocked = [], left = FILES.length + 1, reached = false;
+    show('Part of the app didn’t arrive. Finding out which part…', 'Wait a moment.', '', '');
+    function done() {
+      if (--left) return;
+      if (!reached && blocked.length === FILES.length) {
+        show('The app couldn’t reach its own address (' + host + ').',
+          'Check that this computer is connected to the internet, then choose Try again.',
+          'If other websites open, the network is blocking the app. Ask your IT department to allow ' + host + '.', detail);
+      } else if (blocked.length) {
+        show('This page arrived, but something blocked part of the app. It is usually the network, or an extension in the browser.',
+          'Choose Try again. If this message comes back, try another network, such as home or a phone’s hotspot.',
+          'Ask your IT department to allow every file at ' + host + ', including its JavaScript files. The largest is 14 MB.',
+          'Blocked: ' + (blocked.length === FILES.length ? 'all of the app’s JavaScript files' : blocked.join(', ')));
+      } else {
+        show('Part of the app didn’t arrive complete.',
+          'Choose Try again. On a slow connection it can take a few tries.',
+          'If this keeps happening, ask your IT department to allow every file at ' + host +
+          ', including its JavaScript files. The largest is 14 MB, which some networks cut short.', detail);
+      }
+    }
+    function ask(name) {
+      var over = false, ctl = window.AbortController ? new AbortController() : null;
+      function end(ok) {
+        if (over) return;
+        over = true; clearTimeout(timer);
+        if (ctl) try { ctl.abort(); } catch (e) {}
+        if (!ok) blocked.push(name);
+        done();
+      }
+      var timer = setTimeout(function () { end(false); }, 10000);
+      fetch('./' + name, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+        // A filter often answers with a page of its own in the file's place.
+        end(r.ok && /javascript/i.test(r.headers.get('content-type') || ''));
+      }, function () { end(false); });
+    }
+    if (!window.fetch) { left = 1; done(); return; }
+    // A small file that isn't a script, to tell a blocked address from blocked scripts.
+    var probed = false;
+    function probe(ok) { if (!probed) { probed = true; reached = ok; done(); } }
+    setTimeout(function () { probe(false); }, 10000);
+    fetch('./latest_app_version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function () { probe(true); }, function () { probe(false); });
+    for (var i = 0; i < FILES.length; i++) ask(FILES[i]);
+  }
+
+  window.addEventListener('error', function (e) {
+    if (started || shown) return;
+    var t = e.target;
+    if (t && t !== window) {                       // a file, not a fault in the app
+      if (t.tagName === 'SCRIPT' && t.type === 'module') fileMissing('');
+      return;
+    }
+    var msg = String(e.message || 'Unknown error');
+    var ours = !e.filename || e.filename.split(/[?#]/)[0] === location.href.split(/[?#]/)[0];
+    if (/SyntaxError/.test(msg) && !ours) fileMissing(msg);      // cut short, or swapped for something else
+    else if (/SyntaxError|module specifier/.test(msg)) tooOld(msg);
+    else show('Something went wrong as the app started.',
+      'Choose Try again. If this message comes back, email a picture of it to ken@volksswitch.org.', '', msg);
+  }, true);
+  if (!('noModule' in document.createElement('script'))) tooOld('');
+
+  // Nothing has failed, but nothing has started either. The first visit brings
+  // down about 23 MB, so this is a note and not the full message.
+  var slow = setTimeout(function () {
+    if (started || shown) return;
+    el('viewport-status').textContent = 'Still starting. The first visit can take a few minutes on a slow connection. ' +
+      'If this doesn’t change, the network may be holding part of the app back: ask your IT department to allow every file at ' +
+      host + '.';
+    el('viewport-status').className = 'warn';
+  }, 15000);
+
+  // Called by the app's last line.
+  window.kgStarted = function () {
+    started = true;
+    clearTimeout(slow);
+    el('start-problem').hidden = true;
+  };
+
+  // A stored copy of the app may be the damaged part, so clear it, but only when a
+  // fresh one can be had: offline it is the only copy there is.
+  el('start-again').onclick = function () {
+    this.disabled = true;
+    function again() { location.reload(); }
+    setTimeout(again, 8000);
+    try {
+      fetch('./latest_app_version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function () {
+        return Promise.all([
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            return Promise.all(rs.map(function (r) { return r.unregister(); })); }),
+          caches.keys().then(function (ks) {
+            return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+        ]);
+      }).then(again, again);
+    } catch (e) { again(); }
+  };
+})();
+</script>
+
 <script type="module">
 // ===== Three.js viewport setup =====
 import * as THREE from 'three';
@@ -1369,7 +1569,19 @@ camera.up.set(0, 0, 1);   // Z-up to match OpenSCAD convention
 // so canvas.toBlob() in exportPNG() captures the current view reliably across
 // browsers. The perf cost is negligible for this mostly-static viewport.
 const RENDERER_OPTS = { antialias: true, preserveDrawingBuffer: true };
-let renderer = new THREE.WebGLRenderer({ canvas, ...RENDERER_OPTS });
+// With 3D drawing turned off (by IT, or by a graphics fault), there is no renderer
+// to be had. That must not stop the app from starting, or Check my setup, which says
+// what to do about it, could never be opened. So something that draws nothing stands
+// in, and the retry below ("Losing the 3D view") puts in a real one if it can.
+let glNever = false;            // 3D drawing hasn't worked since the app opened
+const NO_RENDERER = {
+  domElement: canvas, autoClear: true,
+  setPixelRatio() {}, setSize() {}, getSize: v => v.set(0, 0), render() {}, clearDepth() {},
+  setScissorTest() {}, setScissor() {}, setViewport() {}, dispose() {},
+};
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, ...RENDERER_OPTS }); }
+catch { renderer = NO_RENDERER; glNever = true; }
 renderer.setPixelRatio(window.devicePixelRatio);
 
 // Listeners on the canvas go through here, so a replacement canvas gets them too.
@@ -1390,6 +1602,7 @@ function onCanvas(type, fn, opts) {
 // same scene, and keep trying until the browser allows it.
 const GL_FIRST_RETRY_MS = 2500;
 const GL_RETRY_MS = 5000;
+const GL_NEVER_RETRY_MS = 30000;
 let glLost = false;
 let glRetryTimer = 0;
 
@@ -1409,6 +1622,7 @@ function onContextRestored(e) {
 function graphicsBack() {
   clearTimeout(glRetryTimer);
   glLost = false;
+  if (glNever) { glNever = false; document.getElementById('viewport-lost').textContent = GL_LOST_TEXT; }
   canvas.style.visibility = '';
   document.getElementById('viewport-lost').hidden = true;
   renderer.setPixelRatio(window.devicePixelRatio);
@@ -1422,7 +1636,7 @@ function retryGraphics() {
   let next;
   try { next = new THREE.WebGLRenderer({ canvas: fresh, ...RENDERER_OPTS }); }
   catch {                                      // still refused
-    glRetryTimer = setTimeout(retryGraphics, GL_RETRY_MS);
+    glRetryTimer = setTimeout(retryGraphics, glNever ? GL_NEVER_RETRY_MS : GL_RETRY_MS);
     return;
   }
   const old = canvas, oldRenderer = renderer;
@@ -1442,6 +1656,15 @@ function watchContext() {
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 }
 watchContext();
+const GL_LOST_TEXT = document.getElementById('viewport-lost').textContent;
+if (glNever) {
+  glLost = true;
+  document.getElementById('viewport-lost').textContent =
+    'The browser’s 3D drawing is turned off, so the app can’t show your keyguard here. ' +
+    'To see what to do about it, click ?, then Check my setup.';
+  document.getElementById('viewport-lost').hidden = false;
+  glRetryTimer = setTimeout(retryGraphics, GL_FIRST_RETRY_MS);
+}
 
 // Frees a replaced model's graphics memory. Taking it out of the scene does not:
 // every render would otherwise leave its predecessor's buffers on the card. The
@@ -1986,6 +2209,11 @@ function logRaw(text) {
   consoleEl.scrollTop = consoleEl.scrollHeight;
 }
 
+// What the app is doing without, said once at the start.
+if (glNever) logLine('The browser’s 3D drawing is turned off. To see what to do about it, click ?, then Check my setup.');
+if (window.kgStorageOff) logLine('The browser isn’t keeping the app’s settings, so they will be forgotten when you close it. '
+  + 'To see what to do about it, click ?, then Check my setup.');
+
 // Errors nothing caught. They never reached the Console, so without this the
 // Troubleshooting tab's "Recent problems" (and a problem report) could not show
 // the very failures that leave the app looking stuck. Kept in memory only.
@@ -2369,6 +2597,10 @@ const RELEASE_NOTES = {
     "A warning you can't miss when the picture doesn't match your tablet. The message that the picture was stretched now has a red border and comes first, because the right tablet matters to every measurement.",
     "The suggested corner radius is 1 mm larger. The app's suggestions were coming out too small.",
     "The camera button now comes before Design on the picture on the toolbar, in the order you make those decisions."
+  ],
+  "152": [
+    "The app tells you why it can't start. If a network, a browser setting or an old browser stops the app, it used to look normal while every button did nothing. Now a message says what is wrong, what to try, and what to ask your IT department for, with a Try again button.",
+    "Check my setup opens even when 3D drawing or site storage is turned off. The app starts without them, tells you what is missing, and points you to Check my setup for what to do. You can still open a project and export the STL."
   ]
 };
 const RELEASE_DATES = {
@@ -5929,6 +6161,7 @@ async function writeSaveLocation(target, data, { suggestedName, mime }) {
 // dialog (defaults to the session/project folder).
 async function exportPNG() {
   if (!project) { alert('Open a project first.'); return; }
+  if (glNever) { alert('The browser’s 3D drawing is turned off, so there is no picture to save.'); return; }
   if (glLost) { alert('The 3D view has stopped, so there is no picture to save yet. Try again when it is back.'); return; }
   const blob = await captureViewportPNG();
   if (!blob) {
@@ -9864,10 +10097,13 @@ async function runSetupCheck() {
   let storageOk = false;
   try {
     localStorage.setItem('keyguard:probe', '1');
-    storageOk = localStorage.getItem('keyguard:probe') === '1';
+    storageOk = !window.kgStorageOff && localStorage.getItem('keyguard:probe') === '1';
     localStorage.removeItem('keyguard:probe');
   } catch {}
   if (storageOk) add('ok', 'The browser keeps the app’s settings between visits.');
+  else if (window.kgStorageOff) add('bad', 'The browser won’t let the app keep its settings.',
+    `Cookies and site data are blocked, or the browser has run out of room. Allow them for ${host} in the browser’s settings, `
+    + 'or ask your IT department to. Until then the app works, but forgets your settings and your folder each time.');
   else add('bad', 'The browser isn’t keeping the app’s settings.',
     'It may be a private window, or set to clear site data. Your settings and remembered folder will be forgotten each time.');
 
@@ -9877,7 +10113,7 @@ async function runSetupCheck() {
   // oldest, which is the viewport's.
   const glRelease = gl && gl.getExtension('WEBGL_lose_context');
   if (glRelease) glRelease.loseContext();
-  if (glLost) add('bad', 'The 3D view has stopped, and the app is bringing it back.',
+  if (glLost && !glNever) add('bad', 'The 3D view has stopped, and the app is bringing it back.',
     'Give it a few minutes. If it stays blank, save your design, then use Reload the app below.');
   else if (gl) add('ok', '3D drawing (WebGL) is working.');
   else add('bad', 'The browser’s 3D drawing (WebGL) is off or unavailable.',
@@ -19121,6 +19357,10 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
   }
 }
+
+// Everything is connected. Keep this last: see "The safety net" above.
+if (statusEl.textContent === 'Starting the app…' || statusEl.className === 'warn') setStatus('Click <b>Open Project…</b> to begin.');
+window.kgStarted();
 </script>
 </body>
 </html>
