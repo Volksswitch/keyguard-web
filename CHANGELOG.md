@@ -13,6 +13,8 @@ notes, because nothing at this address could have been missed yet.
 
 ## Unreleased (next release)
 
+## Release 152
+
 - **The app tells you why it can't start.** If a network, a browser setting or an old browser stops the app, it used to look normal while every button did nothing. Now a message says what is wrong, what to try, and what to ask your IT department for, with a Try again button.
 - **Check my setup opens even when 3D drawing or site storage is turned off.** The app starts without them, tells you what is missing, and points you to Check my setup for what to do. You can still open a project and export the STL.
 - **Copy for IT.** One click copies what's wrong together with what to ask for, ready to paste into an email to your IT department. The button is under the results of Check my setup, and on the messages about the app not starting.
