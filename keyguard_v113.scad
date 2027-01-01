@@ -27,10 +27,11 @@
 //   keyguard_frame()                    2407  Keyguard frame
 //
 // SPLITTING
-//   split_keyguard()                    2661  Split keyguard into halves for printing
-//   show_line_split_location()          2776  Visualise the split line
-//   split_keyguard_frame()              2856  Split keyguard frame into halves
-//   dovetails()                         2887  Dovetail joint geometry
+//   split_cut()                               Split the keyguard, or its frame, into halves
+//   split_cut_2d()                            Dovetail joint geometry
+//   dt_fit()                                  Dovetails fitted to the strips of plastic along the split
+//   show_line_split_location()                Visualise the split line
+//   echo_dovetails()                          Tell the Console what the dovetails are
 //
 // FRAME & SNAP-IN MOUNTING
 //   add_keyguard_frame_post_slots()     2540  Slots in frame for post mounting
@@ -363,11 +364,14 @@ cut_cell_openings_and_bars_through_frame = "yes"; //[yes,no]
 /*[Split Keyguard Info]*/
 split_line_location = 0; // [-300:.1:300]
 show_split_line = "no"; //[yes,no]
-split_line_type = "flat"; //[flat,dovetails]
-dovetail_width = 4.0; //[3:.1:6]
-slide_dovetails = 0; // [-3:.1:3]
+//the "automatic" types choose the width and location of the dovetails, or trapezoids, for you
+split_line_type = "flat"; //[flat,dovetails,automatic dovetails,automatic trapezoids]
+//used when split line type is "dovetails"
+dovetail_width = 4.0; //[3:.1:8]
+//used when split line type is "dovetails"
+slide_dovetails = 0; // [-7:.1:7]
 //the larger the number the tighter the fit, affects only the second half of the keyguard
-tightness_of_dovetail_joint = 0; // [-.5:.1:.5]
+tightness_of_dovetail_joint = 0; // [-1:.1:1]
 
 
 /*[Sloped Keyguard Edge Info]*/
@@ -628,7 +632,7 @@ if (echo_dims=="yes") echo("__KG_DIMS__", swm=swm, shm=shm, awm=awm, ahm=ahm, sa
 //   tablet selection → screen/case geometry → grid geometry → bar geometry →
 //   cell geometry → opening/addition helpers → mounting geometry → text/SVG helpers
 
-keyguard_designer_version = 112; //*****************************
+keyguard_designer_version = 113; //*****************************
 
 
 // Boolean shorthands for the most-used string comparisons.
@@ -2199,7 +2203,7 @@ else if (generate=="first half of keyguard frame" && !is_laser_cut){
 		color("Turquoise")
 		difference(){
 			keyguard_frame("no");
-			split_keyguard_frame("first");
+			split_cut("first",true);
 		}
 
 		color("Turquoise")
@@ -2213,7 +2217,7 @@ else if (generate=="second half of keyguard frame" && !is_laser_cut){
 		color("Turquoise")
 		difference(){
 			keyguard_frame("no");
-			split_keyguard_frame("second");
+			split_cut("second",true);
 		}
 
 		color("Turquoise")
@@ -2284,6 +2288,13 @@ else { //Customizer settings
 }
 
   
+
+// what the dovetails are, for the halves, and for the whole part when the split line is shown
+if (split_line_type!="flat" && is_3d_printed && only_oa_highlights!="yes" && (!splitting_frame || has_frame) &&
+    (generate=="first half of keyguard" || generate=="second half of keyguard" ||
+	 generate=="first half of keyguard frame" || generate=="second half of keyguard frame" ||
+	 (show_split_line=="yes" && (generate=="keyguard" || generate=="keyguard frame"))))
+	echo_dovetails(splitting_frame);
 
 // ---------------------Modules----------------------------
 
@@ -2635,7 +2646,7 @@ module keyguard(cheat){
 		
 		//splitting the keyguard
 		if (generate=="first half of keyguard" || generate=="second half of keyguard"){
-			split_keyguard();
+			split_cut((generate=="first half of keyguard") ? "first" : "second",false);
 		}
 		
 		//trim down to the first two layers
@@ -3255,244 +3266,358 @@ module add_mounting_posts(){
 	}
 }
 
-// Produces the cutting tool that splits the keyguard into first and second halves,
-// optionally adding dovetail interlocks at the split line.
-module split_keyguard(){
-	half = (generate == "first half of keyguard") ? "first" : "second";
+// =============================================================================
+// SPLITTING THE KEYGUARD OR THE KEYGUARD FRAME IN TWO
+//
+// Both halves of both parts are cut by split_cut(), in one set of coordinates: v runs across
+// the split, from the first half (left in landscape, top in portrait) into the second, with 0
+// on the split line, and t runs along it (y in landscape, x in portrait).
+//
+// "automatic dovetails" (Ken, 31 Dec 2026) works out where the bars, cells and other
+// openings cross the split line, which leaves strips of plastic between them, and gives each
+// strip its own whole teeth: at least one wherever one fits, and none cut through by an
+// opening, so no slivers. Between the rows of the grid the teeth are spaced evenly, with one
+// on every horizontal rail, where there is most plastic behind it.
+//
+// "automatic trapezoids" (Ken, 31 Dec 2026) lays its teeth out the same way, but they
+// narrow towards their tips, so the halves push straight together. They don't lock, and need
+// glue. They have no narrow neck, so they can be shallower and go on thinner rails.
+// =============================================================================
+
+dt_wall = 0.8;       // the least plastic between a fitted tooth and an opening beside it
+dt_max_w = 8;        // the widest fitted tooth
+dt_min_strip = 3.4;  // the shortest strip of plastic that gets a tooth
+dt_min_gain = 10;    // how much more plastic a rail beside the middle one needs to be split on instead
+dt_max_half = 170;   // the longest half that choosing such a rail may make, so it fits a 180 mm printer
+dt_blunt = 0.3;      // radius of the teeth's outer corners
+dt_chamfer = 0.4;    // chamfer along the bottom edges of the joint
+
+dt_trapezoids = split_line_type=="automatic trapezoids";
+dt_fitted = split_line_type=="automatic dovetails" || dt_trapezoids;
+dt_min_u = (dt_trapezoids) ? 0.35 : 0.5;    // the least a tooth widens or narrows on each side; it is twice as deep as this
+splitting_frame = generate=="keyguard frame" || generate=="first half of keyguard frame" || generate=="second half of keyguard frame";
+
+// The part being split, as [x0,x1,y0,y1], and all the openings through it, the same way.
+// Shapes other than rectangles are taken as the rectangle around them.
+function dt_part(frame) =
+	(frame) ? [-fw/2-unequal_left_side_offset, fw/2-unequal_left_side_offset,
+	           -fh/2-unequal_bottom_side_offset, fh/2-unequal_bottom_side_offset] :
+	let(cx = (has_frame) ? kg_slide[0] : -unequal_left_side_offset,
+	    cy = (has_frame) ? kg_slide[1] : -unequal_bottom_side_offset,
+	    trim = len(t_t_r_ll)==2 && len(t_t_r_ur)==2 && hide_screen_region=="no",
+	    y0 = max(cy-kh/2-post_overhang, (posts_lower_bars) ? cy+kg_lower_cl : -9999),
+	    y1 = min(cy+kh/2, (on_frame_posts) ? cy+kg_post_cl : 9999))
+	(!trim) ? [cx-kw/2,cx+kw/2,y0,y1] :
+	          [max(cx-kw/2,kx0+t_t_r_ll[0]), min(cx+kw/2,kx0+t_t_r_ur[0]), max(y0,ky0+t_t_r_ll[1]), min(y1,ky0+t_t_r_ur[1])];
+
+// How much wider an opening with a sloped side is halfway up the screen area, on that side.
+// The openings are measured there, so a tooth isn't shaved thin above a sloped cell.
+function dt_slope(angle) = (is_num(angle) && angle>0 && angle<90) ? sat/2/tan(angle) : 0;
+
+function dt_centered(x,y,w,h) = [x-w/2,x+w/2,y-h/2,y+h/2];
+
+function dt_bar(show,top,height,slope=90) = (show && height>0) ?
+	[dt_centered(adj_lec/2-adj_rec/2, top-(height+dt_slope(slope))/2, bar_width, height+dt_slope(slope))] : [];
+function dt_bars() = (column_count==0 || row_count==0) ? [] : concat(
+	dt_bar(expose_status_bar=="yes", ahm/2-adj_tec, sbh_adjust),
+	dt_bar(expose_upper_message_bar=="yes", ahm/2-max(sbhm,adj_tec), umbh_adjust, bar_edge_slope_inc_acrylic),
+	dt_bar(expose_upper_command_bar=="yes", ahm/2-max(sbhm+umbhm,adj_tec), ucbh_adjust),
+	dt_bar(expose_lower_message_bar=="yes", -ahm/2+lcbhm+lmbhm, lmbh_adjust, bar_edge_slope_inc_acrylic),
+	dt_bar(expose_lower_command_bar=="yes", -ahm/2+lcbhm, lcbh_adjust));
+
+function dt_cells(sloped=true) = (column_count==0 || row_count==0) ? [] :
+	let(pw = grid_width/column_count, ph = grid_height/row_count,
+	    w = (cell_shape=="rectangular") ? cw : cell_diameter,
+	    h = (cell_shape=="rectangular") ? ch : cell_diameter,
+	    gx0 = grid_x0+col_first_trim+vrw/2, gx1 = grid_x0+grid_width-col_last_trim-vrw/2,
+	    gy0 = grid_y0+row_first_trim+hrw/2, gy1 = grid_y0+grid_height-row_last_trim-hrw/2,
+	    sx = (sloped) ? dt_slope(rs_inc_acrylic) : 0, st = (sloped) ? dt_slope(cts) : 0, sb = (sloped) ? dt_slope(cbs) : 0)
+	[for (i=[0:row_count-1], j=[0:column_count-1])
+		let(n = j+1+i*column_count)
+		if (!search(n,c_t_c))
+		let(across = search(n,m_cell_h) && j!=column_count-1,
+		    up = search(n,m_c_v) && i!=row_count-1,
+		    x = grid_x0+(j+0.5)*pw, y = grid_y0+(i+0.5)*ph)
+		each concat(
+			[[max(x-w/2,gx0)-sx, min(x+w/2+((across) ? pw : 0),gx1)+sx, max(y-h/2,gy0)-sb, min(y+h/2,gy1)+st]],
+			(up) ? [[max(x-w/2,gx0)-sx, min(x+w/2,gx1)+sx, max(y-h/2,gy0)-sb, min(y+h/2+ph,gy1)+st]] : [])];
+
+// one row of an openings vector, in either column order; x0,y0 is the corner it is measured
+// from. Ridges, bumps, text, pictures and anything raised aren't openings.
+dt_flat = ["r","rr","cr","crr","c","hd","r1","r2","r3","r4","oa1","oa2","oa3","oa4"];
+function dt_opening(r,v2,x0,y0,k,screen) =
+	let(shape = (v2) ? r[1] : r[5],
+	    known = is_string(shape) && len([for (s=dt_flat) if (s==shape) 1])>0)
+	(!known || (v2 && r[7]>0)) ? [] :
+	let(c = (v2) ? r[4] : r[10],
+	    arc = shape=="oa1" || shape=="oa2" || shape=="oa3" || shape=="oa4",
+	    corner = shape=="r1" || shape=="r2" || shape=="r3" || shape=="r4",
+	    h = k*((arc) ? c : (v2) ? r[2] : r[4]),
+	    w = (shape=="c") ? h : k*((arc) ? c : (v2) ? r[3] : r[3]),
+	    y = (v2) ? r[6] : r[2],
+	    px = x0+k*((v2) ? r[5] : r[1]),
+	    py = y0+((!screen || starting_corner_for_screen_measurements!="upper-left") ? k*y : (using_px) ? (shp-y)*k : ahm-y),
+	    centered = shape=="c" || shape=="cr" || shape=="crr" || (v2 && (r[8]=="C" || r[8]=="c")),
+	    rot = (v2 && len(r[13])>0 && is_num(r[13][0])) ? r[13][0] : 0,
+	    slope = max([for (i=[0:3]) dt_slope((v2) ? v2_slope(r[12],i,shape) : r[6+i])]),
+	    lx = (centered) ? -w/2 : 0, ly = (centered) ? -h/2 : 0,
+	    ends = [for (a=[lx,lx+w], b=[ly,ly+h]) [a*cos(rot)-b*sin(rot),a*sin(rot)+b*cos(rot)]])
+	(arc || corner) ? [[px-w-slope,px+w+slope,py-h-slope,py+h+slope]] :
+	[[px+min([for (e=ends) e[0]])-slope, px+max([for (e=ends) e[0]])+slope, py+min([for (e=ends) e[1]])-slope, py+max([for (e=ends) e[1]])+slope]];
+function dt_openings(v,x0,y0,k=1,screen=false) = (is_undef(v) || len(v)==0) ? [] :
+	let(v2 = is_v2(v)) [for (r=v) each dt_opening(r,v2,x0,y0,k,screen)];
+// tablet openings are measured in landscape and turn with the tablet
+function dt_turned(rects) = (is_landscape) ? rects : [for (r=rects) [tx0+r[2],tx0+r[3],-ty0-r[1],-ty0-r[0]]];
+function dt_tablet_openings(v) = dt_turned(dt_openings(v,(is_landscape) ? tx0 : 0,(is_landscape) ? ty0 : 0));
+// notches cut from the edge of the case opening, all the way through
+function dt_notches(v) = (is_undef(v) || len(v)==0 || !is_v2(v)) ? [] :
+	[for (r=v) let(p=v2_parse_addition(r))
+		if (p[12] && p[7]==0 && is_num(p[2]) && is_num(p[3])) [cox0+p[5]-p[3],cox0+p[5]+p[3],coy0+p[6]-p[2],coy0+p[6]+p[2]]];
+function dt_moved(rects,dx,dy) = [for (r=rects) [r[0]+dx,r[1]+dx,r[2]+dy,r[3]+dy]];
+
+function dt_cuts(frame,sloped=true) =
+	let(ux = -unequal_left_side_offset, uy = -unequal_bottom_side_offset,
+	    screen_too = !frame || cut_cell_openings_and_bars_through_frame=="yes",
+	    k = (using_px) ? mpp : 1,
+	    home = concat(
+			(home_button_location!=0 && expose_home_button=="yes" && home_button_height>0 && home_button_width>0) ?
+				[dt_centered(home_x_loc,home_y_loc,home_button_width+2,home_button_height+2)] : [],
+			(camera_location!=0 && expose_camera=="yes" && camera_height>0 && camera_width>0) ?
+				[dt_centered(cam_x_loc,cam_y_loc,camera_width+4,camera_height+4)] : [],
+			(expose_ambient_light_sensors=="yes") ? dt_tablet_openings(ttao) : []),
+	    // the frame's opening for the keyguard, and the grooves in it for the keyguard's latches
+	    top = max(keyguard_height/2, (on_frame_posts) ? kg_post_cl+post_hole_dia/2 : 0),
+	    bottom = max(keyguard_height/2, (post_overhang>0) ? kg_post_cl+post_hole_dia/2 : 0),
+	    side = keyguard_width/2,
+	    groove = groove_width/2+dt_wall,
+	    opening = [[-side,side,-bottom,top],
+	               [-groove,groove,-bottom-((bottom_groove) ? groove_size : 0),top+((top_groove) ? groove_size : 0)],
+	               [-side-((side_latches) ? groove_size : 0),side+((side_latches) ? groove_size : 0),-groove,groove]])
+	concat(
+		(screen_too) ? dt_bars() : [],
+		(screen_too) ? dt_cells(sloped) : [],
+		(screen_too && type_of_tablet!="blank") ? concat(dt_openings(screen_openings,osx0,osy0,k,true),dt_openings(m_s_o,osx0,osy0,k,true)) : [],
+		(has_case && (frame || !has_frame)) ? dt_moved(concat(dt_openings(case_openings,cox0,coy0),dt_openings(m_c_o,cox0,coy0),
+		                                                      dt_notches(case_additions),dt_notches(m_c_a)),ux,uy) : [],
+		(frame || !has_frame) ? concat(dt_tablet_openings(tablet_openings),dt_tablet_openings(m_t_o)) : [],
+		home,
+		(add_symmetric_openings=="yes" && !has_frame) ? [for (r=home) [-r[1],-r[0],-r[3],-r[2]]] : [],
+		(hide_screen_region=="yes") ? [[screen_x0,screen_x0+swm,screen_y0,screen_y0+shm]] : [],
+		(hide_app_region=="yes") ? [[app_x0,app_x0+awm,app_y0,app_y0+ahm]] : [],
+		(hide_grid_region=="yes" && column_count>0 && row_count>0) ? [[grid_x0,grid_x0+grid_width,grid_y0,grid_y0+grid_height]] : [],
+		(frame) ? dt_moved(opening,kg_slide[0],kg_slide[1]) : []);
+
+// The same rectangles as [v0,v1,t0,t1], measured from a split at x or y = at.
+function dt_vt(r,at) = (is_landscape) ? [r[0]-at,r[1]-at,r[2],r[3]] : [at-r[3],at-r[2],r[0],r[1]];
+
+// Where the split is, in x (landscape) or y (portrait). At 0 a keyguard with a grid is split on
+// a rail: the middle one, or the one just right of or above the middle. The automatic types choose
+// the rail with split_choice().
+function split_at(frame) =
+	(frame || split_line_location!=0 || row_count==0 || column_count==0) ? split_line_location :
+	let(n = (is_landscape) ? column_count : row_count,
+	    g0 = (is_landscape) ? grid_x0 : grid_y0,
+	    p = ((is_landscape) ? grid_width : grid_height)/n)
+	(!dt_fitted || n<3) ? g0+ceil(n/2)*p : split_choice()[0];
+
+// The rail the automatic types split on (Ken, 31 Dec 2026): the one nearest the middle of the
+// keyguard, or the one on either side of it if that has at least dt_min_gain more solid plastic
+// along it and neither half would be longer than dt_max_half, tabs included. Of two as near the middle, the one with more plastic is the middle one.
+// [where, where the middle rail is, how much more plastic, -1 or 1 when moved left/down or right/up]
+function split_choice() =
+	let(n = (is_landscape) ? column_count : row_count,
+	    g0 = (is_landscape) ? grid_x0 : grid_y0,
+	    p = ((is_landscape) ? grid_width : grid_height)/n,
+	    part = dt_part(false),
+	    middle = (is_landscape) ? (part[0]+part[1])/2 : (part[2]+part[3])/2,
+	    t0 = (is_landscape) ? part[2] : part[0],
+	    t1 = (is_landscape) ? part[3] : part[1],
+	    // (cells without their slopes, which can meet over a thin rail and hide the plastic in it)
+	    cuts = dt_cuts(false,false),
+	    solid = [for (j=[1:n-1]) dt_solid(dt_strips(t0,t1,dt_in_band([for (r=cuts) dt_vt(r,g0+j*p)],0,0)))],
+	    far = [for (j=[1:n-1]) round(2*abs(g0+j*p-middle))],
+	    near = [for (j=[1:n-1]) if (far[j-1]==min(far)) j],
+	    m = dt_most(near,solid),
+	    // (a half already too long at the middle rail may stay as long as it is)
+	    add = (has_frame) ? 0 : split_add,
+	    half = [for (j=[1:n-1]) abs(g0+j*p-middle)+((is_landscape) ? part[1]-part[0] : part[3]-part[2])/2+add],
+	    beside = [for (j=[m-1,m+1]) if (j>=1 && j<=n-1 && half[j-1]<=max(dt_max_half,half[m-1])+0.01) j],
+	    k = (len(beside)==0) ? m : dt_most(beside,solid),
+	    gain = solid[k-1]-solid[m-1],
+	    best = (gain>=dt_min_gain-0.01) ? k : m)
+	[g0+best*p, g0+m*p, gain, best-m];
+
+function dt_solid(strips,i=0) = (i>=len(strips)) ? 0 : strips[i][1]-strips[i][0]+dt_solid(strips,i+1);
+// of the rails given, the one with the most plastic; of equals, the last
+function dt_most(rails,solid) =
+	let(most = max([for (j=rails) solid[j-1]]), as_good = [for (j=rails) if (solid[j-1]>most-0.05) j])
+	as_good[len(as_good)-1];
+
+// The strips left of t0 to t1 once the cuts, [from,to], are taken out.
+function dt_strips(t0,t1,cuts) =
+	[for (s=concat([t0],[for (i=[0:1:len(cuts)-1]) if (len([for (j=[0:1:i-1]) if (cuts[j][1]==cuts[i][1]) 1])==0) cuts[i][1]]))
+		if (s>=t0 && s<t1 && len([for (c=cuts) if (c[0]<=s && c[1]>s) 1])==0)
+		let(e = min(concat([t1],[for (c=cuts) if (c[0]>s) c[0]])))
+		if (e-s>0.01) [s,e]];
+
+// Teeth, [middle, width, u], evenly spaced in a strip, with half a tooth's width of plastic
+// left at each end. A strip shorter than 8 mm gets one smaller tooth.
+function dt_fill(s,u) =
+	let(len_s = s[1]-s[0], k = min(u,max(dt_min_u,len_s/8)))
+	(len_s<dt_min_strip) ? [] :
+	let(n = max(1,ceil((len_s-2*k)/(2*(dt_max_w-k)))),
+	    w = (n==1) ? min(dt_max_w,max(len_s/2,4*dt_min_u)) : (len_s-2*k)/(2*n)+k,
+	    pitch = 2*w-2*k,
+	    first = (s[0]+s[1])/2-(n-1)*pitch/2)
+	[for (i=[0:n-1]) [first+i*pitch,w,k]];
+
+function dt_in_band(rects,v0,v1) = [for (r=rects) if (r[1]>v0+0.01 && r[0]<v1-0.01) [r[2],r[3]]];
+
+// The automatic dovetails: [base, teeth, u beside the cells, strips without a tooth]. The halves meet
+// in a straight line at v = base, and the first half's teeth reach 2*u past it.
+function dt_fit(frame,at) =
+	let(part = dt_vt(dt_part(frame),at),
+	    cuts = [for (r=dt_cuts(frame)) dt_vt(r,at)],
+	    in_grid = !frame && row_count>0 && column_count>0,
+	    n = (is_landscape) ? row_count : column_count,
+	    g0 = (is_landscape) ? grid_y0 : grid_x0,
+	    g1 = g0+((is_landscape) ? grid_height : grid_width),
+	    p = (g1-g0)/n,
+	    // (sloped sides can meet over a thin rail, so a cell can reach a little past the split)
+	    lean = max(dt_slope(rs_inc_acrylic),dt_slope(cts),dt_slope(cbs)),
+	    beside = [for (c=(in_grid) ? dt_cells() : []) let(q=dt_vt(c,at)) if (q[0]>=-lean || q[1]<=lean) (q[0]>=-lean) ? q[0] : -q[1]],
+	    room = (len(beside)==0) ? 0 : min(beside)-dt_wall,
+	    u = (room<dt_min_u-0.001) ? 0 : min(1,room),
+	    base = (u==0) ? 0 : -u,
+	    // clear of the grid, with full size teeth
+	    outside = dt_strips(part[2],part[3],concat(dt_in_band(cuts,base-dt_wall,base+2+dt_wall),(u>0) ? [[g0,g1]] : [])),
+	    // on the rail between two columns of cells
+	    inside = (u==0) ? [] : dt_strips(max(g0,part[2]),min(g1,part[3]),dt_in_band(cuts,base-dt_wall,base+2*u+dt_wall)),
+	    m = (p>0) ? ceil(p/(2*(dt_max_w-u))) : 1,
+	    w = p/(2*m)+u,
+	    teeth_inside = [for (s=inside)
+			let(rows = [for (i=[1:1:n*m-1]) let(c=g0+i*p/m) if (c-w/2-1>=s[0] && c+w/2+1<=s[1]) [c,w,u]])
+			(len(rows)>0) ? rows : dt_fill(s,u)],
+	    teeth_outside = [for (s=outside) dt_fill(s,1)],
+	    all = concat(teeth_inside,teeth_outside))
+	[base, [for (a=all) each a], u, len([for (a=all) if (len(a)==0) 1])];
+
+// The dovetails of one fixed width, all the way along: [base, teeth].
+function dt_regular() =
+	let(cut_len = ((!has_case) ? tablet_height : kh)*2+ff*2)
+	[-1, [for (i=[-cut_len/2+dovetail_width/2-1:dovetail_width*2-2:cut_len/2]) [i+dovetail_width/2+slide_dovetails,dovetail_width,1]]];
+
+// What the half given loses, seen from above. The first half has the teeth and the second the
+// sockets, which "tightness of dovetail joint" makes narrower or wider, never so narrow that
+// less than half of a socket's mouth is left.
+module split_cut_2d(half,joint){
+	far = 1000;
+	module teeth(tightness)
+		for (d=joint[1]){
+			g = min(tightness/2,(d[1]-2*d[2])/4);
+			root = d[1]/2-g-((dt_trapezoids) ? 0 : d[2]);    // half its width where it starts, and at its tip
+			tip = d[1]/2-g-((dt_trapezoids) ? d[2] : 0);
+			translate([joint[0],d[0]])
+			polygon([[-ff,-root],[0,-root],[2*d[2],-tip],[2*d[2],tip],[0,root],[-ff,root]]);
+		}
+
+	// (filling the cut's inner corners rounds the teeth's outer ones)
+	offset(r=-dt_blunt,$fn=16) offset(r=dt_blunt,$fn=16)
+	if (half=="first")
+		difference(){
+			translate([joint[0],-far]) square([far,2*far]);
+			teeth(0);
+		}
+	else
+		union(){
+			translate([joint[0]-far,-far]) square([far,2*far]);
+			teeth(tightness_of_dovetail_joint);
+		}
+}
+
+// The cutting tool that leaves one half of the keyguard, or of the keyguard frame.
+// @param half   "first" or "second", the half to keep
+// @param frame  true for the keyguard frame
+module split_cut(half,frame){
+	at = split_at(frame);
+	far = 1000;
+	bottom = -((frame) ? keyguard_frame_thickness : kt)/2;
 	
-	if (is_landscape){
-		maskwidth = (!has_case) ? tablet_width : kw;
-		maskheight = (!has_case) ? tablet_height : kh;
-		
-		if (split_line_location==0 && row_count > 0 && column_count > 0){
-			odd_num_columns = column_count/2 - floor(column_count/2) > 0;
-			max_cell_w=grid_width/column_count;
-			cut_line = (odd_num_columns) ? 
-				(column_count/2 + 0.5)*max_cell_w :
-				(column_count/2)*max_cell_w;
-			split_x0 = (generate=="first half of keyguard")?
-				grid_x0+cut_line:
-				grid_x0+cut_line-(maskwidth*2);
-			if (split_line_type=="flat"){
-				translate([maskwidth+split_x0,0,0])
-				cube([maskwidth*2,maskheight*2,100],center=true);
-			}
-			else{
-				translate([maskwidth+split_x0-1,slide_dovetails,0])
-				difference(){
-					union(){
-						cube([maskwidth*2,maskheight*2,100],center=true);
-						translate([maskwidth+1-ff,0,0])
-						rotate([0,0,90])
-						dovetails(half);
-					}
-					translate([-maskwidth+1-ff,0,0])
-					rotate([0,0,90])
-					dovetails(half);
-				}
-			}
-		}
-		else{
-			split_x0 = (generate=="first half of keyguard")? (maskwidth*2)/2 + split_line_location : -(maskwidth*2)/2 + split_line_location;
-			if (split_line_type=="flat"){
-				translate([split_x0,0,0])
-				cube([maskwidth*2,maskheight*2,100],center=true);
-			}
-			else{
-				translate([split_x0-1,slide_dovetails,0])
-				difference(){
-					union(){
-						cube([maskwidth*2,maskheight*2,100],center=true);
-						translate([maskwidth+1-ff,0,0])
-						rotate([0,0,90])
-						dovetails(half);
-					}
-					translate([-maskwidth+1-ff,0,0])
-					rotate([0,0,90])
-					dovetails(half);
-				}
-			}
-		}
+	translate((is_landscape) ? [at,0,0] : [0,at,0])
+	rotate((is_landscape) ? 0 : -90)
+	if (split_line_type=="flat"){
+		translate([(half=="first") ? far/2 : -far/2,0,0]) cube([far,far*2,100],center=true);
 	}
 	else{
-		maskwidth = (!has_case) ? tablet_width : kw;
-		maskheight = (!has_case) ? tablet_height : kh;
+		joint = (dt_fitted) ? dt_fit(frame,at) : dt_regular();
+		// a chamfer along the bottom edges, in two steps, guides the halves together and leaves
+		// room for a first layer that spreads (Ken, 31 Dec 2026)
+		c = min(concat([dt_chamfer],[for (d=joint[1]) (d[1]-2*d[2])/5]));
 
-		if (split_line_location==0 && row_count > 0 && column_count > 0){
-			odd_num_rows = row_count/2 - floor(row_count/2) > 0;
-			max_cell_h=grid_height/row_count;
-			cut_line = (odd_num_rows) ? 
-				(row_count/2 + 0.5)*max_cell_h :
-				(row_count/2)*max_cell_h;
-				
-			split_y0 = (generate=="first half of keyguard")? -maskwidth+grid_y0+cut_line : maskwidth+grid_y0+cut_line;
-
-			if (split_line_type=="flat"){
-				translate([0,split_y0,0])
-				cube([maskheight*2,maskwidth*2,100],center=true);
-			}
-			else{
-				translate([slide_dovetails,split_y0+0.5,0])
-				difference(){
-					union(){
-						cube([maskheight*2,maskwidth*2,100],center=true);
-						translate([0,-maskwidth+ff,0])
-						rotate([0,0,0])
-						dovetails(half);
-					}
-					translate([0,maskwidth+ff,0])
-					rotate([0,0,0])
-					dovetails(half);
-				}
-			}
-		}
-		else{
-			split_y0 = (generate=="first half of keyguard")? -(maskwidth*2)/2 + split_line_location : (maskwidth*2)/2 + split_line_location;
-			if (split_line_type=="flat"){
-				translate([0,split_y0,0])
-				cube([maskheight*2,maskwidth*2,100],center=true);
-			}
-			else{
-				translate([slide_dovetails,split_y0+1,0])
-				difference(){
-					union(){
-						cube([maskheight*2,maskwidth*2,100],center=true);
-						translate([0,-maskwidth-1+ff,0])
-						rotate([0,0,0])
-						dovetails(half);
-					}
-					translate([0,maskwidth-1-ff,0])
-					rotate([0,0,0])
-					dovetails(half);
-				}
-			}
-		}
+		linear_extrude(height=100,center=true) split_cut_2d(half,joint);
+		for (i=[1,2])
+			translate([0,0,bottom-50])
+			linear_extrude(height=50+i*c/2) offset(delta=c*(3-i)/2) split_cut_2d(half,joint);
 	}
 }
 
 // Renders a highlighted 1 mm slab at the split-line position for visual inspection,
 // and echoes the distance from each edge to the console.
 module show_line_split_location(){
-	if (is_landscape){
-		if(generate=="keyguard frame" || generate=="first half of keyguard frame" ||generate=="second half of keyguard frame"){
-			translate([split_line_location,0,0])
-			#cube([1,coh+10,10],center=true);
-			
-			echo();
-			echo(str("split is located ", cow/2+split_line_location+split_add, " mm from left side of frame and ", cow/2-split_line_location+split_add, " mm from right side of frame"));
-			echo();
-		}
-		else{
-			if (split_line_location==0 && row_count > 0 && column_count > 0){
-				odd_num_columns = column_count/2 - floor(column_count/2) > 0;
-				max_cell_w=grid_width/column_count;
-				cut_line = (odd_num_columns) ? 
-					(column_count/2 + 0.5)*max_cell_w :
-					(column_count/2)*max_cell_w;
-				split_x0 = cut_line-grid_width/2;
+	frame = splitting_frame;
+	name = (frame) ? "frame" : "keyguard";
+	at = split_at(frame);
+	cx = (!frame && has_frame) ? kg_slide[0] : -unequal_left_side_offset;
+	cy = (!frame && has_frame) ? kg_slide[1] : -unequal_bottom_side_offset;
+	w = (frame) ? fw : kw;
+	h = (frame) ? fh : kh;
+	add = (!frame && has_frame) ? 0 : split_add;    // with a frame, the tabs are on the frame
 
-				translate([split_x0,0,0])
-				#cube([1,kh+10,10],center=true);
-				
-				echo();
-				echo(str("split is located ", kw/2+split_x0+split_add, " mm from left side of keyguard and ", kw/2-split_x0+split_add, " mm from right side of keyguard"));
-				echo();
-			}
-			else{
-				translate([split_line_location,0,0])
-				#cube([1,kh+10,10],center=true);
-				
-				echo();
-				echo(str("split is located ", kw/2+split_line_location+split_add, " mm from left side of keyguard and ", kw/2-split_line_location+split_add, " mm from right side of keyguard"));
-				echo();
-			}
-			
-		}
-	}
-	else{
-		if(generate=="keyguard frame" || generate=="first half of keyguard frame" ||generate=="second half of keyguard frame"){
-			translate([0,split_line_location,0])
-			#cube([cow+10,1,10],center=true);
-			
-			echo();
-			echo(str("split is located ", coh/2-split_line_location+split_add, " mm from top side of frame and ", coh/2+split_line_location, " mm from bottom side of frame"));
-			echo();
-		}
-		else{
-			if (split_line_location==0 && row_count > 0 && column_count > 0){
-				odd_num_rows = row_count/2 - floor(row_count/2) > 0;
-				max_cell_h=grid_height/row_count;
-				cut_line = (odd_num_rows) ? 
-					(row_count/2 + 0.5)*max_cell_h :
-					(row_count/2)*max_cell_h;
-					
-				split_y0 = cut_line-grid_height/2;
+	translate((is_landscape) ? [at,cy,0] : [cx,at,0])
+	#cube((is_landscape) ? [1,h+10,10] : [w+10,1,10],center=true);
 
-				translate([0,split_y0,0])
-				#cube([kw+10,1,10],center=true);
-				
-				echo();
-				echo(str("split is located ", kh/2-split_y0+split_add, " mm from top side of keyguard and ", kh/2+split_y0+split_add, " mm from bottom side of keyguard"));
-				echo();
-			}
-			else{
-				translate([0,split_line_location,0])
-				#cube([kw+10,1,10],center=true);
-				
-				echo();
-				echo(str("split is located ", kh/2-split_line_location+split_add, " mm from top side of keyguard and ", kh/2+split_line_location+split_add, " mm from bottom side of keyguard"));
-				echo();
-			}
-		}
-	}
+	echo();
+	if (is_landscape)
+		echo(str("split is located ", w/2+at-cx+add, " mm from left side of ", name, " and ", w/2-at+cx+add, " mm from right side of ", name));
+	else
+		echo(str("split is located ", h/2-at+cy+add, " mm from top side of ", name, " and ", h/2+at-cy+add, " mm from bottom side of ", name));
+	echo();
 }
 
-
-
-// Produces the cutting tool that splits the keyguard frame into first and second halves,
-// with optional dovetail interlocks at the split line.
-// @param half  "first" or "second" — selects which half of the frame to keep
-module split_keyguard_frame(half){
-	maskwidth = fw;
-	maskheight = fh;
-		
-	rot = (is_landscape) ? [0,0,0] : [0,0,-90];
-	split_at = (is_landscape) ? split_line_location : -split_line_location;    // the -90 turns x into -y; the keyguard and the split line use +y
-	split_x0 = (half=="first")? maskwidth + split_at : -maskwidth + split_at;
+// Tells the Console what the dovetails are, and when the plastic is too thin for them.
+module echo_dovetails(frame){
+	at = split_at(frame);
+	lean = (is_landscape) ? 2*dt_slope(rs_inc_acrylic) : dt_slope(cts)+dt_slope(cbs);
+	rail = max(0,((is_landscape) ? vrw : hrw)-lean);    // halfway up, if the cells have sloped sides
+	where = (lean>0) ? " mm wide halfway up their sloped sides" : " mm wide";
+	name = (is_landscape) ? "vertical" : "horizontal";
+	tooth = (dt_trapezoids) ? "trapezoid" : "dovetail";
 	
-	rotate(rot)
-	if (split_line_type=="flat"){
-		translate([split_x0,0,0])
-		cube([maskwidth*2,maskheight*2,100],center=true);
-	}
-	else{
-		translate([split_x0-1,slide_dovetails,0])
-		difference(){
-			union(){
-				cube([maskwidth*2,maskheight*2,100],center=true);
-				translate([maskwidth+1-ff,0,0])
-				rotate([0,0,90])
-				dovetails(half);
-			}
-			translate([-maskwidth+1-ff,0,0])
-			rotate([0,0,90])
-			dovetails(half);
+	if (dt_fitted){
+		fit = dt_fit(frame,at);
+		widths = [for (d=fit[1]) d[1]];
+		echo();
+		if (len(widths)==0) echo(str("!!!!!!! ISSUE !!!!!!! -- There is no room for ",tooth,"s along this split line, so it is a straight cut. Try a different split line location."));
+		else echo(str("The split has ", len(widths), " ", tooth, (len(widths)==1) ? ", " : "s, ", round(min(widths)*10)/10,
+		              (max(widths)-min(widths)<0.1) ? "" : str(" to ", round(max(widths)*10)/10), " mm wide.", (dt_trapezoids) ? " Trapezoids don't lock together, so glue the joint." : ""));
+		if (!frame && row_count>0 && column_count>0 && split_line_location==0 && ((is_landscape) ? column_count : row_count)>2){
+			choice = split_choice();
+			back = round(choice[1]*10)/10;
+			if (choice[3]!=0)
+				echo(str("The split is one rail ", (is_landscape) ? ((choice[3]>0) ? "right of" : "left of") : ((choice[3]>0) ? "above" : "below"),
+				         " the middle one, because that rail has ", round(choice[2]), " mm more solid plastic to join. This makes one half bigger. If it won't fit your printer, set split line location to ",
+				         (back==0) ? 0.1 : back, " to split on the middle rail."));
 		}
+		if (!frame && row_count>0 && column_count>0 && split_line_location==0 && fit[2]==0 && len(widths)>0)
+			echo(str("The ", name, " rails are ", round(rail*10)/10, where, ", too thin for ", tooth, "s, so between the cells the split is a straight cut. They need rails at least ",
+			         2*(dt_min_u+dt_wall), " mm wide, and are strongest at 4 mm or more.", (dt_trapezoids) ? "" : " Glue the joint."));
+		echo();
 	}
-}
-
-// Generates a row of dovetail teeth or sockets along the split line for joining
-// the two halves of a split keyguard or frame.
-// @param half  "first" produces teeth; "second" produces sockets (with tightness gap)
-module dovetails(half){
-	cutLen = (!has_case) ? tablet_height*2+ff*2 : kh*2+ff*2 ;
-	doveTailWidth=dovetail_width;
-	doveTailHeight = 100;
-	gap = (half == "second") ? tightness_of_dovetail_joint/2 : 0;
-	for (i=[-cutLen/2+doveTailWidth/2-1:doveTailWidth*2-2:cutLen/2]){
-		translate([i,-1,-doveTailHeight/2])
-		linear_extrude(height=doveTailHeight)
-		polygon([[0+gap,0],[doveTailWidth-gap,0],[doveTailWidth-1-gap,2],[1+gap,2]]);
+	else if (split_line_type!="flat" && !frame && row_count>0 && column_count>0 && split_line_location==0 && rail<4){
+		echo();
+		echo(str("The ", name, " rails are ", round(rail*10)/10, where, ". Dovetails work best on rails at least 4 mm wide.",
+		         (rail<2) ? " Dovetails are 2 mm deep, so pieces of these rails will come loose. Choose automatic trapezoids or automatic dovetails." : ""));
+		echo();
 	}
 }
 
@@ -8304,11 +8429,7 @@ has_print_fins = wants_print_fins && add_sloped_keyguard_edge=="yes" && hsew>0 &
 
 // The keyguard's print fins, moved and trimmed as the keyguard is.
 module keyguard_print_fins(){
-	split = (generate=="keyguard") ? undef :
-			(split_line_location==0 && row_count>0 && column_count>0) ?
-				((is_landscape) ? grid_x0+ceil(column_count/2)*grid_width/column_count :
-								  grid_y0+ceil(row_count/2)*grid_height/row_count) :
-			split_line_location;
+	split = (generate=="keyguard") ? undef : split_at(false);
 	slide = (!has_frame) ? [-unequal_left_side_offset,-unequal_bottom_side_offset,0] : [0,0,0];
 	
 	if (wants_print_fins){
@@ -8339,7 +8460,7 @@ module keyguard_print_fins(){
 module frame_print_fins(){
 	split = (generate=="keyguard frame") ? undef :
 			(is_landscape) ? split_line_location+unequal_left_side_offset :
-			                 split_line_location+unequal_bottom_side_offset;    // as split_keyguard_frame() cuts it
+			                 split_line_location+unequal_bottom_side_offset;    // as split_cut() cuts it
 	
 	if (wants_print_fins){
 		translate([-unequal_left_side_offset,-unequal_bottom_side_offset,0]){

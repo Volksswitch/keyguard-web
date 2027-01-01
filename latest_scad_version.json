@@ -1,13 +1,34 @@
 {
-  "version": 112,
-  "scad_filename": "keyguard_v112.scad",
-  "scad_url": "./keyguard_v112.scad",
+  "version": 113,
+  "scad_filename": "keyguard_v113.scad",
+  "scad_url": "./keyguard_v113.scad",
   "oa_filename": "openings_and_additions.txt",
   "oa_url": "./openings_and_additions.txt",
   "notes": [
-    "**You can now print a case opening test before you print a keyguard.** Set \"generate\" to \"case opening test\" for a thin frame, 1 mm thick and 15 mm wide, the size and shape of your case opening, with its rounded corners and any tabs or notches you added to its edge. It prints quickly. Lay it in the case: if it drops in without bending and leaves no gap, your case measurements are right. It needs \"have a case\" set to \"yes\"."
+    "**The designer can now choose the dovetails for you.** Set \"split line type\" to \"automatic dovetails\". The designer finds where the bars, cells and other openings cross the split line, and gives each piece of plastic between them its own whole dovetails, with at least one wherever one fits, including the top and bottom edges. No dovetail is cut through by an opening, so there are no loose slivers. Along the grid they are evenly spaced, with one wherever a rail meets the split, if the rail the split runs along is wide enough. With \"split line location\" at 0, the split is on the rail nearest the middle of the keyguard, or on the next rail to either side if that one has at least 10 mm more solid plastic to join, for example because a merged cell or a wide opening crosses the middle one. That makes one half bigger, so it is only done when neither half would be longer than 170 mm, and the Console tells you when it happens, and what to set \"split line location\" to if you want the middle rail instead. The Console tells you how many dovetails there are and how wide. \"Dovetail width\" and \"slide dovetails\" aren't used.",
+    "**New: trapezoids, a joint that is easier to put together.** Set \"split line type\" to \"automatic trapezoids\". They are placed the same way as automatic dovetails, but they get narrower toward their tips, so the two halves push straight together. They don't lock, so you need to glue them, and they hold better than a glued flat edge. They also work on thinner rails: 2.3 mm, where automatic dovetails need 2.6 mm.",
+    "**Dovetails can now be up to 8 mm wide**, and \"slide dovetails\" now goes from -7 to 7, so you can still place the wider ones anywhere.",
+    "**Dovetail joints are easier to put together.** The bottom edges of the joint now have a small chamfer, on both halves, and the sharp corners of the dovetails are slightly rounded. This includes designs you have already saved.",
+    "**\"Tightness of dovetail joint\" now goes from -1 to 1.** Use the looser settings if your printer puts down too much plastic and the halves won't go together.",
+    "**Dovetails in portrait are now full size when \"split line location\" is 0.** They were only half as deep as they should be. If you have already printed one half of a keyguard like this, print both halves again, because the new half won't fit the old one.",
+    "**\"Show split line\" now shows where the keyguard is really split** when the split line location is 0 and the grid isn't in the middle of the screen, and the distances in the Console are right when the case opening has unequal sides.",
+    "The Console tells you when the rails at the split line are thinner than the 4 mm that dovetails work best on."
   ],
   "history": [
+    {
+      "version": 113,
+      "date": "2026-12-31",
+      "notes": [
+        "**The designer can now choose the dovetails for you.** Set \"split line type\" to \"automatic dovetails\". The designer finds where the bars, cells and other openings cross the split line, and gives each piece of plastic between them its own whole dovetails, with at least one wherever one fits, including the top and bottom edges. No dovetail is cut through by an opening, so there are no loose slivers. Along the grid they are evenly spaced, with one wherever a rail meets the split, if the rail the split runs along is wide enough. With \"split line location\" at 0, the split is on the rail nearest the middle of the keyguard, or on the next rail to either side if that one has at least 10 mm more solid plastic to join, for example because a merged cell or a wide opening crosses the middle one. That makes one half bigger, so it is only done when neither half would be longer than 170 mm, and the Console tells you when it happens, and what to set \"split line location\" to if you want the middle rail instead. The Console tells you how many dovetails there are and how wide. \"Dovetail width\" and \"slide dovetails\" aren't used.",
+        "**New: trapezoids, a joint that is easier to put together.** Set \"split line type\" to \"automatic trapezoids\". They are placed the same way as automatic dovetails, but they get narrower toward their tips, so the two halves push straight together. They don't lock, so you need to glue them, and they hold better than a glued flat edge. They also work on thinner rails: 2.3 mm, where automatic dovetails need 2.6 mm.",
+        "**Dovetails can now be up to 8 mm wide**, and \"slide dovetails\" now goes from -7 to 7, so you can still place the wider ones anywhere.",
+        "**Dovetail joints are easier to put together.** The bottom edges of the joint now have a small chamfer, on both halves, and the sharp corners of the dovetails are slightly rounded. This includes designs you have already saved.",
+        "**\"Tightness of dovetail joint\" now goes from -1 to 1.** Use the looser settings if your printer puts down too much plastic and the halves won't go together.",
+        "**Dovetails in portrait are now full size when \"split line location\" is 0.** They were only half as deep as they should be. If you have already printed one half of a keyguard like this, print both halves again, because the new half won't fit the old one.",
+        "**\"Show split line\" now shows where the keyguard is really split** when the split line location is 0 and the grid isn't in the middle of the screen, and the distances in the Console are right when the case opening has unequal sides.",
+        "The Console tells you when the rails at the split line are thinner than the 4 mm that dovetails work best on."
+      ]
+    },
     {
       "version": 112,
       "date": "2026-12-29",
